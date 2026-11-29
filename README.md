@@ -27,7 +27,6 @@ oak.uz API + OAK rasmiy ro‘yxati ──► GitHub Actions (har dushanba) ─�
                                    Storage, Realtime)  ◄────────────── bepul *.github.io domen)
 ```
 
-Batafsil: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · O‘rnatish: [docs/SETUP.md](docs/SETUP.md) · Ma’lumot formati: [docs/DATA.md](docs/DATA.md)
 
 ## Mahalliy ishga tushirish
 
@@ -44,4 +43,4 @@ OAK rasmiy ro‘yxati (oak.uz/pages/31738), OAK e’lonlari (oak.uz/page/23), OA
 
 ## Litsenziya
 
-Kod — MIT ([LICENSE](LICENSE)). Ma’lumotlar rasmiy ochiq manbalardan olingan; tuzilgan to‘plam — CC BY 4.0 (manbani ko‘rsating: “Jurnallar atlasi”).
+© 2026 M. M. Bobokandov. Barcha huquqlar himoyalangan. Tijoriy maqsadda foydalanish, nusxalash, qayta tarqatish va o‘zgartirish faqat muallifning yozma ruxsati bilan ([LICENSE](LICENSE)).

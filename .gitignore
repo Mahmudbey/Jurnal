@@ -8,3 +8,11 @@ __pycache__/
 node_modules/
 .DS_Store
 supabase/.temp/
+
+# private: kept locally, not published
+docs/
+supabase/
+AUDIT*.md
+*.bundle
+*.zip
+.claude/

@@ -28,6 +28,11 @@ jobs:
         env:
           OPENALEX_MAILTO: ${{ vars.OPENALEX_MAILTO }}
         run: python scripts/enrich_openalex.py --cache raw/openalex.json
+      - name: Estimate issues/year from Crossref (rotating ~3000 oldest per week)
+        env:
+          CROSSREF_MAILTO: ${{ vars.CROSSREF_MAILTO }}
+        run: python scripts/enrich_crossref.py --max 3000 --stale-days 120
+        timeout-minutes: 40
       - name: Verify
         run: python -m pytest -q tests
       - name: Summary

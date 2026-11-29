@@ -80,7 +80,7 @@ def apply(J: list, oa: dict, today: str) -> dict:
             j['wy3'] = round(sum(cby.get(y, 0) for y in three) / 3)     # 3-year mean
             stats['wy'] += 1
         full_oa = bool(s.get('is_in_doaj') or s.get('is_oa'))
-        if s.get('apc_usd') is not None and j.get('apa') is None:  # keep amounts verified by hand
+        if s.get('apc_usd') is not None and (j.get('apa') is None or str(j.get('apsrc', '')).startswith('OpenAlex')):  # keep amounts verified by hand
             usd = int(s['apc_usd'])
             pr = (s.get('apc_prices') or [{}])[0]
             if full_oa:                       # gold / diamond open access: the fee is what authors pay
@@ -101,9 +101,10 @@ def apply(J: list, oa: dict, today: str) -> dict:
             j['oa'] = bool(s['is_oa'])
         if s.get('is_in_doaj'):
             j['doaj'] = True
-            ix = j.setdefault('ix', []) if isinstance(j.get('ix'), list) else None
-            if ix is not None and 'DOAJ' not in ix:
-                ix.append('DOAJ')
+            if not isinstance(j.get('ix'), list) or not j['ix']:
+                j['ix'] = ['Scopus'] if j.get('sc') else []
+            if 'DOAJ' not in j['ix']:
+                j['ix'].append('DOAJ')
         if s.get('homepage_url') and not j.get('site'):
             j['site'] = s['homepage_url']
             stats['site'] += 1
