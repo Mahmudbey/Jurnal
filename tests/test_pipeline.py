@@ -1,0 +1,86 @@
+import json, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+import oaklib as L
+import sync
+
+
+def test_pdate():
+    assert L.pdate('24.09.2025') == '2025-09-24'
+    assert L.pdate('8 май 2026 й,') == '2026-05-08'
+    assert L.pdate('30 сентябрь 2022 йил') == '2022-09-30'
+    assert L.pdate('2019 йил') == ''
+    assert L.iso_or_year('2019 йил') == '2019-01-01'
+
+
+def test_keys_merge_scripts():
+    assert L.tkey('Бухоро давлат университети илмий ахбороти') == L.tkey('Buxoro davlat universiteti ilmiy axboroti')
+    assert L.key('Вoпрoсы') == L.key('Вопросы')  # Latin 'o' homoglyph
+    assert L.clean_name('Termiz ... xabarnomasi (https://xabarnoma.terdpi.uz)') == 'Termiz ... xabarnomasi'
+
+
+def test_validity_and_status():
+    cd = [['02', 'Chiqarildi', '27.09.2024', '10.06.2026', ''], ['01', 'Aktiv', '2019 йил', '', ''],
+          ['03', 'Oldin chiqarilgan', '2019 йил', '22.12.2015', '219/5'], ['04', 'Chiqarildi', '2019 йил', '', '']]
+    iv = L.validity(cd)
+    assert iv[0] == ['02', '2024-09-27', '2026-06-10']
+    assert iv[2] == ['03', '', '2015-12-22']          # removal before the 2019 list
+    assert iv[3] == ['04', '2019-01-01', '?']
+    assert L.status_at(iv, '02', '2026-05-01') == 'ok'
+    assert L.status_at(iv, '02', '2026-06-10') == 'no'  # removal day itself no longer counts
+    assert L.status_at(iv, '02', '2024-01-01') == 'no'
+    assert L.status_at(iv, '01', '2018-03-01') == 'unk'  # before an approximate start
+    assert L.status_at(iv, '03', '2014-01-01') == 'ok'
+    assert L.status_at(iv, '04', '2025-01-01') == 'unk'
+    assert L.status_at(iv, '09', '2025-01-01') == 'no'
+
+
+def test_decision_keys():
+    assert L.decision_key('Қарор № 219/5 (22.12.2015)') == ('219', '219/5')
+    assert L.decision_key('№ 388/5') == ('388', '388/5')
+    assert L.decision_key('10.06.2026 қарори')[0] == 'D2026-06-10'
+    assert L.decision_key('') == (None, None)
+    assert list(L.decisions_in_text('ОАК Раёсатининг 2026 йил 5 мартдаги 382/5-сон қарори')) == [('382', '2026-03-05')]
+
+
+def test_payload_parse():
+    payload = {"payload": {"total": 1, "columns": ["name", "code"], "dicts": {"name": ["A"]}, "rows": [[0, "01.00.00"]]}}
+    inner = json.dumps('4:["$","$Le",null,' + json.dumps(payload) + ']')[1:-1]
+    html = f'<script>self.__next_f.push([1,"{inner}"])</script>'
+    p = L.parse_next_payload(html)
+    assert L.decode_rows(p) == [{'name': 'A', 'code': '01.00.00'}]
+
+
+def _row(name, code, status='Актив', added='2019 йил', removed='', decision='', kind='Миллий'):
+    return {'name': name, 'place': 'Тошкент', 'org': 'Org', 'code': code, 'area': '', 'note': '', 'kind': kind,
+            'status': status, 'added': added, 'year': 2019, 'removed': removed, 'decision': decision, 'src': '', 'link': ''}
+
+
+def test_diff_and_merge():
+    J = [{'id': 'oak1', 'n': 'Mexanika muammolari jurnali', 't': 'M', 'cd': [['01', 'Aktiv', '2019 йил', '', '']]},
+         {'id': 'oak2', 'n': 'Уголь', 't': 'R', 'cd': [['04', 'Aktiv', '2019 йил', '', '']]},
+         {'id': 'oak3', 'n': 'Уголь', 't': 'R', 'cd': [['05', 'Aktiv', '2019 йил', '', '']]}]
+    merged = sync.merge_duplicates(J, {})
+    assert merged == [('oak2', 'oak3')] and len(J) == 2 and J[1]['aliases'] == ['oak3']
+    rows = [_row('Mexanika muammolari jurnali', '01.00.00'), _row('Mexanika muammolari jurnali', '05.00.00', 'Қўшилди', '10.04.2026', '', '№384'),
+            _row('Yangi jurnal', '13.00.00', 'Қўшилди', '26.08.2026', '', '№ 388/5'),
+            _row('Уголь', '04.00.00', 'Чиқарилди', '2019 йил', '10.06.2026', '10.06.2026 қарори', 'МДҲ')]
+    patches, _ = sync.diff_oak(J, rows, '2026-11-29', {})
+    assert patches['oak1']['op'] == 'update' and ['05', 'Qo‘shildi', '10.04.2026', '', '№384'] in patches['oak1']['fields']['cd']
+    assert patches['oak2']['fields']['cd'][0][1] == 'Chiqarildi'
+    new = [p for k, p in patches.items() if p['op'] == 'add']
+    assert len(new) == 1 and new[0]['fields']['n'] == 'Yangi jurnal' and new[0]['date'] == '2026-08-26'
+    sync.apply(J, patches)
+    assert any(j['n'] == 'Yangi jurnal' for j in J)
+
+
+def test_data_file_integrity():
+    d = json.loads((Path(__file__).resolve().parents[1] / 'data' / 'jurnal_data.json').read_text(encoding='utf-8'))
+    ids = [j['id'] for j in d['j']]
+    assert len(ids) == len(set(ids))
+    aliases = {a for j in d['j'] for a in j.get('aliases', [])}
+    assert not aliases & set(ids)
+    for j in d['j']:
+        assert j['t'] in ('M', 'R', 'X', 'I') and j['n']
+        if j['t'] != 'I':
+            assert isinstance(j.get('iv'), list)

@@ -1,0 +1,46 @@
+name: Sync OAK data
+on:
+  schedule:
+    - cron: '17 4 * * 1'      # every Monday 09:17 Asia/Tashkent
+  workflow_dispatch:
+    inputs:
+      push_db:
+        description: 'Push to Supabase even without changes'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -r requirements.txt pytest
+      - name: Fetch official sources and rebuild
+        id: sync
+        run: python scripts/sync.py --raw raw
+      - name: Verify
+        run: python -m pytest -q tests
+      - name: Summary
+        run: |
+          echo "### OAK sync $(date -u +%F)" >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"; cat data/last_sync.json >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit data
+        run: |
+          git config user.name "atlas-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then echo "no data change"; exit 0; fi
+          git commit -m "data: OAK sync $(date -u +%F) (${{ steps.sync.outputs.patches || 0 }} patches)"
+          git push
+      - name: Push to Supabase
+        if: vars.SUPABASE_URL != '' && (steps.sync.outputs.changed == 'true' || inputs.push_db)
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python scripts/push_supabase.py

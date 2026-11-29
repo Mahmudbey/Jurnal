@@ -1,0 +1,25 @@
+Copyright (c) 2026 M. M. Bobokandov. All rights reserved.
+
+Jurnallar atlasi — source code, compiled dataset, design and documentation
+("the Work").
+
+1. No licence is granted except as stated here. The Work is protected by
+   copyright law and international treaties.
+2. Permitted without asking: viewing the published website and using its
+   search results for personal, non-commercial academic purposes, with
+   attribution ("Jurnallar atlasi, M. M. Bobokandov").
+3. Prohibited without prior written permission of the copyright holder:
+   (a) any commercial use, including use in paid products, services,
+       consulting, advertising, or by for-profit organisations;
+   (b) copying, redistributing, mirroring, re-publishing or selling the Work
+       or any substantial part of the dataset;
+   (c) modifying, forking for deployment, or creating derivative works;
+   (d) automated bulk extraction (scraping) of the dataset.
+4. Public facts taken from official sources (e.g. oak.uz) remain public; this
+   notice covers the selection, arrangement, enrichment, code and design.
+5. THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. Final decisions
+   on publications rest with scientific councils and the Higher Attestation
+   Commission (OAK).
+
+Permission requests: open an issue at https://github.com/Mahmudbey/Jurnal
+or contact the author.

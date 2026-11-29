@@ -1,0 +1,1056 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Jurnallar atlasi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: frosted sticky bar → segmented tabs → sidebar filters + result list; detail opens as a side sheet. Apple HIG-like. */
+:root{
+  --bg:#f5f5f7; --surface:#ffffff; --surface2:#f0f0f3; --fg:#1d1d1f; --fg2:#6e6e73; --fg3:#8e8e93;
+  --sep:rgba(60,60,67,.14); --accent:#0071e3; --accent-soft:rgba(0,113,227,.10); --glass:rgba(250,250,252,.78);
+  --q1:#1f9d47; --q1b:rgba(52,199,89,.16); --q2:#8a7a00; --q2b:rgba(255,204,0,.22); --q3:#c25e00; --q3b:rgba(255,149,0,.18); --q4:#c9302c; --q4b:rgba(255,59,48,.14);
+  --ok:#248a3d; --warn:#b25000; --bad:#d70015; --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.06);
+  --f-display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;
+  --f-text:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --f-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --r:14px; --r-s:9px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#000000; --surface:#1c1c1e; --surface2:#2c2c2e; --fg:#f5f5f7; --fg2:#a1a1a6; --fg3:#8e8e93; --sep:rgba(84,84,88,.55);
+  --accent:#2997ff; --accent-soft:rgba(41,151,255,.16); --glass:rgba(22,22,24,.78);
+  --q1:#30d158; --q1b:rgba(48,209,88,.18); --q2:#ffd60a; --q2b:rgba(255,214,10,.16); --q3:#ff9f0a; --q3b:rgba(255,159,10,.18); --q4:#ff6961; --q4b:rgba(255,69,58,.18);
+  --ok:#30d158; --warn:#ff9f0a; --bad:#ff6961; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.35); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#000000; --surface:#1c1c1e; --surface2:#2c2c2e; --fg:#f5f5f7; --fg2:#a1a1a6; --fg3:#8e8e93; --sep:rgba(84,84,88,.55);
+  --accent:#2997ff; --accent-soft:rgba(41,151,255,.16); --glass:rgba(22,22,24,.78);
+  --q1:#30d158; --q1b:rgba(48,209,88,.18); --q2:#ffd60a; --q2b:rgba(255,214,10,.16); --q3:#ff9f0a; --q3b:rgba(255,159,10,.18); --q4:#ff6961; --q4b:rgba(255,69,58,.18);
+  --ok:#30d158; --warn:#ff9f0a; --bad:#ff6961; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.35); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-text);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--glass)}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent-soft);outline-offset:1px;border-radius:8px}
+.wrap{max-width:1360px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+/* header */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--sep)}
+.bar .wrap{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto}
+.mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(160deg,var(--accent),#5e5ce6);display:grid;place-items:center;color:#fff;font:700 13px/1 var(--f-display);letter-spacing:-.02em;flex:none}
+.brand h1{font:600 17px/1.15 var(--f-display);letter-spacing:-.022em;margin:0;white-space:nowrap}
+.brand small{display:block;color:var(--fg2);font-size:11.5px;font-weight:400;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--surface2);border-radius:9px;padding:2px;gap:2px}
+.seg button{border:0;background:transparent;padding:5px 11px;border-radius:7px;font-size:12.5px;font-weight:500;color:var(--fg2);cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.btn{border:1px solid var(--sep);background:var(--surface);border-radius:980px;padding:6px 13px;font-size:13px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{background:var(--surface2)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{filter:brightness(1.07)}
+.btn.on{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.badge{background:#ff3b30;color:#fff;border-radius:980px;font-size:11px;font-weight:600;padding:0 6px;min-width:18px;text-align:center;line-height:18px}
+.ico{width:15px;height:15px;flex:none}
+.spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}*{transition:none!important}}
+.sync{font-size:11.5px;color:var(--fg2);white-space:nowrap}
+/* tabs */
+.tabs{display:flex;justify-content:center;padding-block:14px 6px}
+.tabs .seg{overflow-x:auto;max-width:100%}
+.tabs .seg button{padding:7px 16px;font-size:13.5px}
+/* main grid */
+.main{display:grid;grid-template-columns:290px minmax(0,1fr);gap:22px;padding-block:10px 60px;align-items:start}
+@media (max-width:920px){.main{grid-template-columns:minmax(0,1fr)}}
+aside.filters{position:sticky;top:calc(env(safe-area-inset-top,0px) + 70px);max-height:calc(100vh - 90px);overflow:auto;background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:6px 0 10px}
+@media (max-width:920px){aside.filters{position:fixed;inset:auto 0 0 0;top:auto;max-height:82vh;border-radius:18px 18px 0 0;z-index:50;transform:translateY(105%);transition:transform .28s ease;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}aside.filters.open{transform:none}}
+.fhead{display:flex;justify-content:space-between;align-items:center;padding:10px 16px 6px}
+.fhead b{font:600 15px var(--f-display)}
+.linkbtn{border:0;background:none;color:var(--accent);cursor:pointer;font-size:13px;padding:2px 4px}
+details.fs{border-top:1px solid var(--sep)}
+details.fs summary{list-style:none;cursor:pointer;padding:11px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:13px}
+details.fs summary::-webkit-details-marker{display:none}
+details.fs summary .cnt{color:var(--accent);font-weight:500;font-size:12px}
+details.fs summary::after{content:"";width:7px;height:7px;border-right:2px solid var(--fg3);border-bottom:2px solid var(--fg3);transform:rotate(-45deg);transition:transform .2s;margin-left:8px}
+details.fs[open] summary::after{transform:rotate(45deg)}
+details.fs summary span{flex:1}
+.fbody{padding:0 16px 13px;display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--sep);background:var(--surface);border-radius:980px;padding:4px 10px;font-size:12px;cursor:pointer;display:inline-flex;gap:5px;align-items:center;white-space:nowrap}
+.chip .n{color:var(--fg3);font-variant-numeric:tabular-nums;font-size:11px}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip[aria-pressed="true"] .n{color:rgba(255,255,255,.75)}
+.chk{display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;padding:3px 0}
+.chk input{accent-color:var(--accent);width:15px;height:15px;margin:0}
+.chk .n{margin-left:auto;color:var(--fg3);font-size:11.5px;font-variant-numeric:tabular-nums}
+.chk code{font-family:var(--f-mono);font-size:11px;color:var(--fg2)}
+.flist{max-height:240px;overflow:auto;display:flex;flex-direction:column}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.rangev{display:flex;justify-content:space-between;font-size:12px;color:var(--fg2);font-variant-numeric:tabular-nums}
+.rangev b{color:var(--fg);font-weight:600}
+select.sel,input.inp{width:100%;border:1px solid var(--sep);background:var(--surface2);border-radius:var(--r-s);padding:7px 10px;font-size:13px}
+.modeswitch{font-size:11.5px;color:var(--fg2);display:flex;gap:6px;align-items:center}
+/* search & toolbar */
+.search{position:relative}
+.search input{width:100%;border:0;background:var(--surface);box-shadow:var(--shadow);border-radius:12px;padding:12px 14px 12px 40px;font-size:15px}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--fg3)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.toolbar .grow{flex:1}
+.count{font-size:13px;color:var(--fg2)} .count b{color:var(--fg);font-variant-numeric:tabular-nums}
+.active-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.achip{background:var(--accent-soft);color:var(--accent);border:0;border-radius:980px;padding:3px 9px;font-size:12px;cursor:pointer}
+.achip::after{content:" ×";opacity:.7}
+.mobile-only{display:none}@media (max-width:920px){.mobile-only{display:inline-flex}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.32);z-index:45}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:14px}
+@media (max-width:1100px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.stat{background:var(--surface);border-radius:var(--r);padding:11px 13px;box-shadow:var(--shadow);border:0;text-align:left;cursor:pointer;min-width:0}
+.stat:hover{outline:2px solid var(--accent-soft)}
+.stat .v{font:600 22px/1.1 var(--f-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat .l{font-size:11.5px;color:var(--fg2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat .bar2{height:3px;border-radius:2px;background:var(--surface2);margin-top:8px;overflow:hidden}
+.stat .bar2 i{display:block;height:100%;background:var(--accent);border-radius:2px}
+/* list */
+.list{margin-top:14px;background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:13px 16px;border-bottom:1px solid var(--sep);cursor:pointer;align-items:center}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--surface2)}
+.row .t{font-weight:600;font-size:14.5px;letter-spacing:-.01em;line-height:1.3}
+.row .s{color:var(--fg2);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.row .side{display:flex;flex-direction:column;align-items:flex-end;gap:5px;text-align:right}
+@media (max-width:620px){.row{grid-template-columns:minmax(0,1fr)}.row .side{flex-direction:row;align-items:center;flex-wrap:wrap;justify-content:flex-start}}
+.tag{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:6px;background:var(--surface2);color:var(--fg2);white-space:nowrap;letter-spacing:.01em}
+.tag.code{font-family:var(--f-mono);font-weight:500}
+.tag.ix{background:var(--accent-soft);color:var(--accent)}
+.tag.new{background:rgba(255,59,48,.12);color:var(--bad)}
+.tag.rm{background:rgba(142,142,147,.2);color:var(--fg2);text-decoration:line-through}
+.tag.warn{background:var(--q3b);color:var(--q3)}
+.q{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:24px;border-radius:7px;font:700 12px var(--f-display);padding:0 7px}
+.q.Q1{background:var(--q1b);color:var(--q1)}.q.Q2{background:var(--q2b);color:var(--q2)}.q.Q3{background:var(--q3b);color:var(--q3)}.q.Q4{background:var(--q4b);color:var(--q4)}
+.q.none{background:var(--surface2);color:var(--fg3);font-weight:500}
+.apc{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.apc.free{color:var(--ok)} .apc.paid{color:var(--warn)} .apc.unk{color:var(--fg3);font-weight:400}
+.meta-s{font-size:11.5px;color:var(--fg2);white-space:nowrap}
+.more{display:flex;justify-content:center;padding:16px}
+.empty{padding:50px 20px;text-align:center;color:var(--fg2)}
+.empty b{display:block;color:var(--fg);font:600 17px var(--f-display);margin-bottom:6px}
+/* drawer */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--bg);z-index:60;box-shadow:-10px 0 40px rgba(0,0,0,.18);transform:translateX(102%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-right:env(safe-area-inset-right,0px)}
+.drawer.open{transform:none}
+.dhead{padding:14px 18px 12px;display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--sep);background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.dhead h2{font:700 20px/1.2 var(--f-display);letter-spacing:-.022em;margin:0;text-wrap:balance}
+.dhead .sub{color:var(--fg2);font-size:12.5px;margin-top:4px}
+.close{border:0;background:var(--surface2);width:30px;height:30px;border-radius:50%;cursor:pointer;flex:none;font-size:16px;line-height:30px;color:var(--fg2)}
+.dbody{overflow:auto;padding:14px 18px calc(30px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+.card{background:var(--surface);border-radius:var(--r);padding:4px 14px}
+.card h3{font:600 12px var(--f-text);text-transform:uppercase;letter-spacing:.06em;color:var(--fg2);margin:12px 0 4px}
+.kv{display:grid;grid-template-columns:140px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--sep);font-size:13px}
+.kv:first-of-type{border-top:0}
+.kv .k{color:var(--fg2)} .kv .v{min-width:0;word-break:break-word}
+@media (max-width:480px){.kv{grid-template-columns:minmax(0,1fr)}.kv .k{font-size:11.5px}}
+.copy{border:0;background:var(--accent-soft);color:var(--accent);border-radius:6px;font-size:11px;padding:2px 7px;margin-left:6px;cursor:pointer}
+.mono{font-family:var(--f-mono);font-size:12.5px}
+.hero-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.checklist{list-style:none;margin:6px 0 12px;padding:0;display:flex;flex-direction:column;gap:7px;font-size:13px}
+.checklist li{display:flex;gap:9px;align-items:flex-start}
+.dot{width:18px;height:18px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff;margin-top:1px}
+.dot.ok{background:var(--ok)} .dot.no{background:var(--bad)} .dot.mid{background:var(--warn)}
+.verify{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 12px}
+/* docs tabs */
+.doc{max-width:900px;margin:0 auto;padding-block:16px 70px;display:flex;flex-direction:column;gap:16px}
+.doc .card{padding:6px 20px 16px}
+.doc h2{font:700 26px/1.15 var(--f-display);letter-spacing:-.025em;margin:6px 0 2px;text-wrap:balance}
+.doc .lead{color:var(--fg2);font-size:15px;max-width:68ch;margin:0}
+.doc h3{font:600 17px var(--f-display);letter-spacing:-.015em;margin:16px 0 6px;color:var(--fg);text-transform:none}
+.doc p,.doc li{max-width:72ch;font-size:14px}
+.doc ol,.doc ul{padding-left:20px;display:flex;flex-direction:column;gap:5px}
+.tbl{overflow-x:auto}
+.tbl table{border-collapse:collapse;width:100%;font-size:12.5px;min-width:640px}
+.tbl th{text-align:left;color:var(--fg2);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;padding:8px 10px;border-bottom:1px solid var(--sep)}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--sep);vertical-align:top}
+.cat{display:inline-block;font:700 11px var(--f-display);border-radius:6px;padding:2px 8px;background:var(--accent-soft);color:var(--accent)}
+.timeline{display:flex;flex-direction:column}
+.tl{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--sep)}
+.tl:first-child{border-top:0}
+.tl time{font-variant-numeric:tabular-nums;color:var(--fg2);font-size:12.5px;font-weight:600}
+.tl b{display:block;font-size:14px}
+.tl p{margin:3px 0 0;color:var(--fg2);font-size:13px}
+.ai textarea{width:100%;min-height:120px;border:1px solid var(--sep);background:var(--surface2);border-radius:12px;padding:12px;font-size:14px;resize:vertical}
+.ai .res{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.ai .pick{background:var(--surface2);border-radius:12px;padding:10px 12px;cursor:pointer}
+.ai .pick b{display:block}
+.note{font-size:12px;color:var(--fg2)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;transition:all .25s;z-index:90;pointer-events:none;max-width:calc(100% - 32px)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.menu{position:relative}
+.menu .pop{position:absolute;right:0;top:calc(100% + 6px);background:var(--surface);border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.2);padding:6px;min-width:220px;z-index:35;display:flex;flex-direction:column}
+.menu .pop button{border:0;background:none;text-align:left;padding:9px 11px;border-radius:8px;cursor:pointer;font-size:13px}
+.menu .pop button:hover{background:var(--surface2)}
+.menu .pop small{display:block;color:var(--fg2);font-size:11.5px}
+.sk{height:58px;border-bottom:1px solid var(--sep);background:linear-gradient(90deg,var(--surface) 0,var(--surface2) 50%,var(--surface) 100%);background-size:200% 100%;animation:sh 1.4s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+
+/* v2: checker, decisions, provenance */
+.tag.bad{background:var(--q4b);color:var(--q4);font-weight:600}
+.lvl{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:6px;font:700 12px var(--f-display);padding:0 6px}
+.lvl.A{background:var(--q1b);color:var(--q1)}.lvl.B{background:var(--q2b);color:var(--q2)}.lvl.C,.lvl.D{background:var(--q4b);color:var(--q4)}
+.vd{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:12.5px;white-space:nowrap}
+.vd i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.vd.ok i{background:var(--ok)}.vd.no i{background:var(--bad)}.vd.mid i{background:var(--warn)}.vd.unk i{background:var(--fg3)}
+.ck-grid{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:14px;padding:6px 0 14px}
+@media (max-width:700px){.ck-grid{grid-template-columns:minmax(0,1fr)}}
+.ck-grid textarea{width:100%;min-height:170px;border:1px solid var(--sep);background:var(--surface2);border-radius:12px;padding:12px;font:13px/1.5 var(--f-mono);resize:vertical}
+.fld{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--fg2);margin-bottom:10px}
+.fld input,.fld select{border:1px solid var(--sep);background:var(--surface2);border-radius:9px;padding:8px 10px;font-size:14px;color:var(--fg);min-height:40px}
+.sumrow{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.sumrow .pill{background:var(--surface2);border-radius:999px;padding:5px 12px;font-size:12.5px}
+.ck-tbl td .mono{font-size:12px}
+.ck-tbl td small{display:block;color:var(--fg2);font-size:11.5px;margin-top:2px}
+.dec{border-top:1px solid var(--sep);padding:10px 0}
+.dec:first-child{border-top:0}
+.dec summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline;list-style:none}
+.dec summary::-webkit-details-marker{display:none}
+.dec .no{font:700 14px var(--f-display);min-width:74px}
+.dec .dt{font-family:var(--f-mono);font-size:12.5px;color:var(--fg2)}
+.dec .ct{font-size:12px;color:var(--fg2)}
+.dec .ct b.p{color:var(--ok)}.dec .ct b.m{color:var(--bad)}
+.dec ul{margin:8px 0 2px;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:4px}
+.dec a.jl{cursor:pointer}
+.bars{display:flex;flex-direction:column;gap:5px;padding:6px 0 12px}
+.bars .br{display:grid;grid-template-columns:48px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:12px}
+.bars .tr{height:10px;background:var(--surface2);border-radius:5px;overflow:hidden;display:flex}
+.bars .tr span{display:block;height:100%}
+.bars .tr .p{background:var(--ok)}.bars .tr .m{background:var(--bad)}
+.tt-res{padding:8px 0 12px;font-size:13px}
+.tt-row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.tt-row .fld{margin:0}
+.nv{color:var(--fg2);font-size:12px;margin-top:4px}
+.decl{border:0;background:none;color:var(--accent);cursor:pointer;padding:0;font:inherit}
+
+/* v3 */
+.star{border:0;background:var(--surface2);border-radius:999px;padding:3px 10px;font-size:13px;cursor:pointer;color:var(--fg2)}
+.star[aria-pressed="true"]{background:var(--q2b);color:var(--q2)}
+.acct input,.acct textarea{width:100%;border:1px solid var(--sep);background:var(--surface2);border-radius:9px;padding:9px 11px;font-size:15px;color:var(--fg)}
+.acct .rowx{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--sep);padding:8px 0;font-size:13px}
+.acct .rowx:first-child{border-top:0}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+</style>
+
+<header class="bar">
+  <div class="wrap">
+    <div class="brand"><div class="mark">OAK</div><div style="min-width:0"><h1 id="appTitle">Jurnallar atlasi</h1><small id="appSub"></small></div></div>
+    <div class="actions">
+      <div class="seg" role="group" aria-label="Language" id="langSeg">
+        <button data-l="uz">UZ</button><button data-l="ru">RU</button><button data-l="en">EN</button>
+      </div>
+      <button class="btn" id="btnNew" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg><span data-t="new"></span><span class="badge" id="newBadge">0</span></button>
+      <button class="btn" id="btnRefresh" title=""><svg class="ico" id="refIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span data-t="refresh"></span></button>
+      <button class="btn" id="btnAcct" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span id="acctLbl"></span></button>
+      <div class="menu" id="expMenu">
+        <button class="btn pri" id="btnExport"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span data-t="export"></span></button>
+        <div class="pop" id="expPop" hidden>
+          <button data-x="xlsx"><span>Excel (.xlsx)</span><small data-t="expHint"></small></button>
+          <button data-x="csv"><span>CSV (.csv)</span><small data-t="expHint"></small></button>
+          <button data-x="json"><span>JSON (.json)</span><small data-t="expHint"></small></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="tabs"><div class="seg" role="tablist" id="tabSeg">
+    <button data-tab="j" data-t="tabJ"></button><button data-tab="k" data-t="tabK"></button><button data-tab="q" data-t="tabQ"></button><button data-tab="a" data-t="tabA"></button><button data-tab="b" data-t="tabB"></button><button data-tab="n" data-t="tabN"></button>
+  </div></nav>
+  <div class="sync" id="syncLine" style="text-align:center"></div>
+</div>
+
+<!-- JOURNALS -->
+<section id="tab-j" class="wrap">
+  <div class="main">
+    <aside class="filters" id="filters" aria-label="Filters">
+      <div class="fhead"><b data-t="filters"></b><button class="linkbtn" id="resetAll" data-t="reset"></button></div>
+      <div id="fsets"></div>
+    </aside>
+    <div style="min-width:0">
+      <div class="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" autocomplete="off"></div>
+      <div class="toolbar">
+        <button class="btn mobile-only" id="openFilters"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span data-t="filters"></span> <span id="fCount"></span></button>
+        <span class="count" id="countLine"></span><span class="grow"></span>
+        <label class="meta-s" for="sort" data-t="sort"></label>
+        <select class="sel" id="sort" style="width:auto"></select>
+        <button class="btn" id="sortDir" aria-label="direction">↓</button>
+      </div>
+      <div class="active-chips" id="activeChips"></div>
+      <div class="stats" id="stats"></div>
+      <div class="list" id="list"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+      <div class="more" id="moreWrap" hidden><button class="btn" id="moreBtn"></button></div>
+    </div>
+  </div>
+</section>
+
+<!-- AUTHOR GUIDE -->
+<section id="tab-k" class="wrap" hidden><div class="doc" id="docK"></div></section>
+
+<section id="tab-q" class="wrap" hidden><div class="doc" id="docQ"></div></section>
+
+<section id="tab-a" class="wrap" hidden><div class="doc" id="docA"></div></section>
+<!-- DATABASES -->
+<section id="tab-b" class="wrap" hidden><div class="doc" id="docB"></div></section>
+<!-- NEWS -->
+<section id="tab-n" class="wrap" hidden><div class="doc" id="docN"></div></section>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-hidden="true"><div class="dhead"><div style="flex:1;min-width:0" id="dTitle"></div><button class="close" id="dClose" aria-label="Close">✕</button></div><div class="dbody" id="dBody"></div></aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="config.js"></script>
+<script src="cloud.js"></script>
+<script>
+"use strict";
+/* ───────── i18n ───────── */
+const FIELDS={"01":["Fizika-matematika","Физико-математические","Physics & Mathematics"],"02":["Kimyo","Химические","Chemistry"],"03":["Biologiya","Биологические","Biology"],"04":["Geologiya-mineralogiya","Геолого-минералогические","Geology & Mineralogy"],"05":["Texnika","Технические","Engineering"],"06":["Qishloq xo‘jaligi","Сельскохозяйственные","Agriculture"],"07":["Tarix","Исторические","History"],"08":["Iqtisodiyot","Экономические","Economics"],"09":["Falsafa","Философские","Philosophy"],"10":["Filologiya","Филологические","Philology"],"11":["Geografiya","Географические","Geography"],"12":["Yuridik","Юридические","Law"],"13":["Pedagogika","Педагогические","Education"],"14":["Tibbiyot","Медицинские","Medicine"],"15":["Farmatsevtika","Фармацевтические","Pharmacy"],"16":["Veterinariya","Ветеринарные","Veterinary"],"17":["San’atshunoslik","Искусствоведение","Art Studies"],"18":["Arxitektura","Архитектура","Architecture"],"19":["Psixologiya","Психологические","Psychology"],"21":["Harbiy","Военные","Military"],"22":["Sotsiologiya","Социологические","Sociology"],"23":["Siyosiy","Политические","Political Science"],"24":["Islomshunoslik","Исламоведение","Islamic Studies"]};
+const FKEYS=Object.keys(FIELDS).sort();
+const REG={UZ:["O‘zbekiston","Узбекистан","Uzbekistan"],CIS:["MDH (SNG)","СНГ","CIS"],EU:["Yevropa","Европа","Europe"],NA:["AQSh va Kanada","США и Канада","USA & Canada"],AS:["Osiyo","Азия","Asia"],ME:["Yaqin Sharq va Turkiya","Ближний Восток и Турция","Middle East & Türkiye"],AF:["Afrika","Африка","Africa"],LA:["Lotin Amerikasi","Латинская Америка","Latin America"],OC:["Okeaniya","Океания","Oceania"],"?":["Noma’lum","Не указано","Unknown"]};
+const TYPES={M:["Milliy (OAK)","Национальные (ВАК)","National (OAK)"],R:["MDH (OAK)","СНГ (ВАК)","CIS (OAK)"],X:["Xorijiy (OAK)","Зарубежные (ВАК)","Foreign (OAK)"],I:["Xalqaro Scopus/WoS","Международные Scopus/WoS","International Scopus/WoS"]};
+const T={
+uz:{sub:"OAK ro‘yxati, Scopus va Web of Science jurnallari bitta joyda",new:"Yangi",refresh:"Yangilash",export:"Eksport",expHint:"Joriy filtr bo‘yicha",tabJ:"Jurnallar",tabA:"Muallif uchun",tabB:"Bazalar va OAK talablari",tabN:"Yangiliklar",filters:"Filtrlar",reset:"Tozalash",search:"Jurnal nomi, ISSN, nashriyot, mavzu…",sort:"Saralash",
+ f_field:"Fan tarmog‘i",f_type:"Nashr turi",f_status:"OAK holati",f_region:"Mintaqa",f_country:"Davlat",f_ix:"Indeks bazalari",f_q:"Kvartil (SJR)",f_apc:"Nashr to‘lovi (APC)",f_freq:"Chastota (son/yil)",f_review:"Taqriz turi",f_more:"Qo‘shimcha",
+ st_all:"Barchasi",st_a:"Aktiv",st_r:"Chiqarilgan",anyall_any:"istalgani",anyall_all:"hammasi",free:"Bepul",paid:"Pullik",unk:"Noma’lum",maxApc:"Maks. APC",incUnk:"Noma’lum APC’ni ham ko‘rsat",minFreq:"Kamida",noq:"Kvartilsiz",
+ oa:"Ochiq kirish (OA)",hasSite:"Sayti bor",hasMail:"E-pochtasi bor",hideDisc:"Scopus’dan chiqarilganlarni yashirish",onlyEn:"Faqat to‘liq ma’lumotli",allCountries:"Barcha davlatlar",
+ res:"natija",of:"dan",showMore:"Yana {n} ta ko‘rsatish",noRes:"Hech narsa topilmadi",noResHint:"Filtrlarni yumshating yoki qidiruvni o‘zgartiring.",
+ s_name:"Nomi",s_q:"Kvartil",s_sjr:"SJR",s_h:"H-indeks",s_apc:"APC narxi",s_freq:"Chastota",s_date:"OAK sanasi",s_rel:"Moslik",
+ k_total:"Jurnal",k_active:"OAK aktiv",k_scopus:"Scopus",k_q1:"Q1–Q2",k_free:"Bepul nashr",k_new:"Yangi (12 oy)",
+ contact:"Bog‘lanish",site:"Veb-sayt",submit:"Maqola yuborish",email:"E-pochta",phone:"Telefon",pubinfo:"Nashr ma’lumotlari",publisher:"Nashriyot / muassis",country:"Davlat",issnP:"ISSN (bosma)",issnE:"ISSN (onlayn)",freq:"Chastota",perYear:"son/yil",lang:"Til",oaL:"Ochiq kirish",review:"Taqriz",accept:"Qabul darajasi",days:"Qaror muddati",daysU:"kun",apcL:"APC (nashr to‘lovi)",index:"Indekslash",quart:"Kvartil",cat:"Scopus toifasi",oakL:"OAK ro‘yxatida",code:"Fan tarmog‘i",status:"Holat",added:"Qo‘shilgan",removed:"Chiqarilgan",decision:"Qaror",forAuthor:"Muallif uchun",sources:"Manbalar",verify:"Mustaqil tekshirish",yes:"Ha",no:"Yo‘q",copy:"Nusxa",copied:"Nusxa olindi",
+ ch_oak:"OAK ro‘yxatida, tanlangan fan tarmog‘ida aktiv",ch_oak_no:"OAK ro‘yxatida emas: dissertatsiya uchun faqat A/B/C toifali bazadagi jurnal hisoblanadi",ch_oak_rm:"OAK ro‘yxatidan chiqarilgan — yangi maqola dissertatsiya uchun hisoblanmaydi",ch_scopus:"Scopus’da indekslanadi",ch_scopus_no:"Scopus/WoS’da tasdiqlanmagan",ch_disc:"Scopus’dan chiqarilgan yoki faoliyati to‘xtagan",ch_apc:"Nashr to‘lovi",ch_apc_free:"Nashr bepul",
+ steps:"Yuborish tartibi",step1:"Jurnal saytidagi «Mualliflar uchun» qoidalari va shablonni yuklab oling.",step2:"Maqolani shablon bo‘yicha rasmiylashtiring (annotatsiya, kalit so‘zlar, adabiyotlar uslubi).",step3:"Yuborish platformasida ro‘yxatdan o‘ting yoki tahririyat e-pochtasiga yuboring.",step4:"Taqriz natijasiga ko‘ra tuzatishlar kiritib, qayta yuboring.",step5:"Nashrdan keyin DOI, URL va sonni ORCID va dissertatsiya ro‘yxatiga kiriting.",
+ typeL:"Turi",regionL:"Mintaqa",fieldsL:"Fan tarmoqlari",topics:"Mavzular",guideL:"Talablar",notVerified:"Ma’lumot hali tekshirilmagan. Quyidagi havolalar orqali tekshiring.",
+ synced:"Ma’lumot: OAK {d} · Yangilangan {s}",syncNever:"Ma’lumot: OAK {d} ro‘yxati",refreshing:"Yangilanmoqda…",refreshed:"Yangilandi: {n} ta o‘zgarish",refreshFail:"Yangilash bazasiga ulanib bo‘lmadi. Asosiy ro‘yxat ko‘rsatilmoqda.",
+ expDone:"Fayl tayyor: {n} ta jurnal",expNo:"Bu ko‘rinishda yuklab olish mavjud emas. CSV vaqtinchalik xotiraga nusxalandi.",expDecl:"Yuklab olish bekor qilindi",
+ newOn:"Faqat yangi va o‘zgargan jurnallar",aiT:"Maqolam uchun jurnal tanlash",aiL:"Maqola nomi va annotatsiyasini kiriting. Claude joriy filtrdagi jurnallardan eng mosini tanlaydi.",aiBtn:"Mos jurnallarni topish",aiWait:"Tahlil qilinmoqda…",aiNo:"Bu ko‘rinishda Claude so‘rovi mavjud emas.",aiErr:"So‘rov bajarilmadi. Birozdan keyin qayta urinib ko‘ring.",aiPh:"Masalan: Nochiziqli diffuziya tenglamasi uchun avtomodel yechimlar va sonli tahlil…"
+},
+ru:{sub:"Перечень ВАК, журналы Scopus и Web of Science в одном месте",new:"Новые",refresh:"Обновить",export:"Экспорт",expHint:"По текущему фильтру",tabJ:"Журналы",tabA:"Автору",tabB:"Базы и требования ВАК",tabN:"Новости",filters:"Фильтры",reset:"Сбросить",search:"Название, ISSN, издатель, тема…",sort:"Сортировка",
+ f_field:"Отрасль науки",f_type:"Тип издания",f_status:"Статус в ВАК",f_region:"Регион",f_country:"Страна",f_ix:"Базы индексирования",f_q:"Квартиль (SJR)",f_apc:"Оплата публикации (APC)",f_freq:"Периодичность (номеров/год)",f_review:"Тип рецензирования",f_more:"Дополнительно",
+ st_all:"Все",st_a:"Действующие",st_r:"Исключённые",anyall_any:"любая",anyall_all:"все",free:"Бесплатно",paid:"Платно",unk:"Неизвестно",maxApc:"Макс. APC",incUnk:"Показывать с неизвестным APC",minFreq:"Не менее",noq:"Без квартиля",
+ oa:"Открытый доступ (OA)",hasSite:"Есть сайт",hasMail:"Есть e-mail",hideDisc:"Скрыть исключённые из Scopus",onlyEn:"Только с полными данными",allCountries:"Все страны",
+ res:"результатов",of:"из",showMore:"Показать ещё {n}",noRes:"Ничего не найдено",noResHint:"Ослабьте фильтры или измените запрос.",
+ s_name:"Название",s_q:"Квартиль",s_sjr:"SJR",s_h:"H-индекс",s_apc:"Стоимость APC",s_freq:"Периодичность",s_date:"Дата ВАК",s_rel:"Релевантность",
+ k_total:"Журналов",k_active:"Действуют в ВАК",k_scopus:"Scopus",k_q1:"Q1–Q2",k_free:"Бесплатная публикация",k_new:"Новые (12 мес.)",
+ contact:"Контакты",site:"Сайт",submit:"Подача статьи",email:"E-mail",phone:"Телефон",pubinfo:"Сведения об издании",publisher:"Издатель / учредитель",country:"Страна",issnP:"ISSN (печатный)",issnE:"ISSN (онлайн)",freq:"Периодичность",perYear:"номеров/год",lang:"Язык",oaL:"Открытый доступ",review:"Рецензирование",accept:"Доля принятых",days:"Срок решения",daysU:"дн.",apcL:"APC (оплата публикации)",index:"Индексирование",quart:"Квартиль",cat:"Категория Scopus",oakL:"В перечне ВАК",code:"Отрасль",status:"Статус",added:"Включён",removed:"Исключён",decision:"Решение",forAuthor:"Автору",sources:"Источники",verify:"Проверить самостоятельно",yes:"Да",no:"Нет",copy:"Копировать",copied:"Скопировано",
+ ch_oak:"В перечне ВАК, действует по выбранной отрасли",ch_oak_no:"Не в перечне ВАК: для диссертации засчитываются только журналы из баз категорий A/B/C",ch_oak_rm:"Исключён из перечня ВАК — новые статьи не засчитываются",ch_scopus:"Индексируется в Scopus",ch_scopus_no:"Индексация в Scopus/WoS не подтверждена",ch_disc:"Исключён из Scopus или прекратил выпуск",ch_apc:"Оплата публикации",ch_apc_free:"Публикация бесплатна",
+ steps:"Порядок подачи",step1:"Скачайте правила для авторов и шаблон на сайте журнала.",step2:"Оформите статью по шаблону (аннотация, ключевые слова, стиль ссылок).",step3:"Зарегистрируйтесь в системе подачи или отправьте на e-mail редакции.",step4:"Внесите правки по итогам рецензии и отправьте снова.",step5:"После выхода внесите DOI, URL и номер в ORCID и список трудов.",
+ typeL:"Тип",regionL:"Регион",fieldsL:"Отрасли",topics:"Тематика",guideL:"Требования",notVerified:"Данные ещё не проверены. Проверьте по ссылкам ниже.",
+ synced:"Данные: ВАК {d} · Обновлено {s}",syncNever:"Данные: перечень ВАК от {d}",refreshing:"Обновление…",refreshed:"Обновлено: изменений {n}",refreshFail:"Не удалось подключиться к базе обновлений. Показан основной перечень.",
+ expDone:"Файл готов: {n} журналов",expNo:"Скачивание в этом окне недоступно. CSV скопирован в буфер обмена.",expDecl:"Скачивание отменено",
+ newOn:"Только новые и изменённые",aiT:"Подбор журнала для статьи",aiL:"Введите название и аннотацию. Claude выберет подходящие журналы из текущего фильтра.",aiBtn:"Подобрать журналы",aiWait:"Анализ…",aiNo:"Запрос к Claude в этом окне недоступен.",aiErr:"Запрос не выполнен. Повторите чуть позже.",aiPh:"Например: автомодельные решения и численный анализ нелинейного уравнения диффузии…"
+},
+en:{sub:"OAK list, Scopus and Web of Science journals in one place",new:"New",refresh:"Refresh",export:"Export",expHint:"Current filter",tabJ:"Journals",tabA:"For authors",tabB:"Databases & OAK rules",tabN:"News",filters:"Filters",reset:"Reset",search:"Title, ISSN, publisher, topic…",sort:"Sort",
+ f_field:"Field of science",f_type:"Publication type",f_status:"OAK status",f_region:"Region",f_country:"Country",f_ix:"Indexing databases",f_q:"Quartile (SJR)",f_apc:"Publication fee (APC)",f_freq:"Frequency (issues/year)",f_review:"Peer review",f_more:"More",
+ st_all:"All",st_a:"Active",st_r:"Removed",anyall_any:"any",anyall_all:"all",free:"Free",paid:"Paid",unk:"Unknown",maxApc:"Max APC",incUnk:"Include unknown APC",minFreq:"At least",noq:"No quartile",
+ oa:"Open access (OA)",hasSite:"Has website",hasMail:"Has e-mail",hideDisc:"Hide titles discontinued in Scopus",onlyEn:"Only fully profiled",allCountries:"All countries",
+ res:"results",of:"of",showMore:"Show {n} more",noRes:"Nothing found",noResHint:"Relax the filters or change the search.",
+ s_name:"Title",s_q:"Quartile",s_sjr:"SJR",s_h:"H-index",s_apc:"APC price",s_freq:"Frequency",s_date:"OAK date",s_rel:"Relevance",
+ k_total:"Journals",k_active:"OAK active",k_scopus:"Scopus",k_q1:"Q1–Q2",k_free:"Free to publish",k_new:"New (12 mo.)",
+ contact:"Contact",site:"Website",submit:"Submit a paper",email:"E-mail",phone:"Phone",pubinfo:"Publication details",publisher:"Publisher / founder",country:"Country",issnP:"ISSN (print)",issnE:"ISSN (online)",freq:"Frequency",perYear:"issues/yr",lang:"Language",oaL:"Open access",review:"Peer review",accept:"Acceptance rate",days:"Time to decision",daysU:"days",apcL:"APC (publication fee)",index:"Indexing",quart:"Quartile",cat:"Scopus category",oakL:"On the OAK list",code:"Field",status:"Status",added:"Added",removed:"Removed",decision:"Decision",forAuthor:"For authors",sources:"Sources",verify:"Verify yourself",yes:"Yes",no:"No",copy:"Copy",copied:"Copied",
+ ch_oak:"On the OAK list and active in the selected field",ch_oak_no:"Not on the OAK list: only journals in category A/B/C databases count for a dissertation",ch_oak_rm:"Removed from the OAK list — new papers do not count",ch_scopus:"Indexed in Scopus",ch_scopus_no:"Scopus/WoS indexing not confirmed",ch_disc:"Discontinued in Scopus or ceased publication",ch_apc:"Publication fee",ch_apc_free:"Free to publish",
+ steps:"How to submit",step1:"Download the author guidelines and template from the journal site.",step2:"Format the paper to the template (abstract, keywords, reference style).",step3:"Register on the submission system or e-mail the editorial office.",step4:"Revise after peer review and resubmit.",step5:"After publication add the DOI, URL and issue to ORCID and your list of works.",
+ typeL:"Type",regionL:"Region",fieldsL:"Fields",topics:"Scope",guideL:"Requirements",notVerified:"Not yet profiled. Check with the links below.",
+ synced:"Data: OAK {d} · Updated {s}",syncNever:"Data: OAK list of {d}",refreshing:"Refreshing…",refreshed:"Refreshed: {n} changes",refreshFail:"Could not reach the update store. Showing the base list.",
+ expDone:"File ready: {n} journals",expNo:"Downloads are not available in this view. The CSV was copied to the clipboard.",expDecl:"Download cancelled",
+ newOn:"Only new and changed journals",aiT:"Find a journal for my paper",aiL:"Enter the title and abstract. Claude picks the best matches from the current filter.",aiBtn:"Find matching journals",aiWait:"Analysing…",aiNo:"Claude requests are not available in this view.",aiErr:"The request failed. Try again shortly.",aiPh:"E.g. self-similar solutions and numerical analysis of a nonlinear diffusion equation…"
+}};
+
+Object.assign(T.uz,{onlyFav:"Faqat saralanganlar",acct:"Kirish",tabK:"Tekshiruv",tabQ:"Qarorlar",hideWarn:"OAK ogohlantirishi borlarni yashirish",ver:"Versiya"});
+Object.assign(T.ru,{onlyFav:"Только избранные",acct:"Войти",tabK:"Проверка",tabQ:"Решения",hideWarn:"Скрыть с предупреждением ВАК",ver:"Версия"});
+Object.assign(T.en,{onlyFav:"Favourites only",acct:"Sign in",tabK:"Checker",tabQ:"Decisions",hideWarn:"Hide titles with OAK warnings",ver:"Version"});
+const tr=a=>a[LI()]??a[0];
+let L=(()=>{try{return localStorage.getItem("oakL")||"uz"}catch(e){return "uz"}})();
+const LI=()=>({uz:0,ru:1,en:2})[L];
+const t=(k,v)=>{let s=(T[L][k]??T.uz[k]??k);if(v)for(const x in v)s=s.replace("{"+x+"}",v[x]);return s};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=s=>document.querySelector(s);
+const fmt=n=>Number(n).toLocaleString(L==="en"?"en-US":L==="ru"?"ru-RU":"uz-UZ");
+
+/* ───────── state ───────── */
+let DATA=[],META={},PATCHES=[],SYNC=null;
+const S={q:"",fields:new Set(),types:new Set(),status:"a",regions:new Set(),country:"",ix:new Set(),ixMode:"any",qs:new Set(),apc:new Set(),maxUsd:5000,incUnk:true,minFreq:0,rv:new Set(),oa:false,site:false,mail:false,hideDisc:true,onlyEn:false,onlyNew:false,hideWarn:false,onlyFav:false,sort:"rel",dir:-1,shown:60};
+const NEW_SINCE=(()=>{const d=new Date();d.setFullYear(d.getFullYear()-1);return d.toISOString().slice(0,10)})();
+const isNew=j=>!!(j._patched||(j.ld&&j.ld>=NEW_SINCE&&j.cd.some(c=>/Qo‘shildi|O‘zgartirildi/.test(c[1]))));
+const IXLIST=["Scopus","WoS SCIE","WoS ESCI","WoS SSCI","WoS","RSCI","RINC","VAK RF","zbMATH","MathSciNet","DOAJ","Crossref","Google Scholar","EBSCO","CAS","Compendex","PubMed","AGRIS","GeoRef"];
+const qn=q=>({Q1:1,Q2:2,Q3:3,Q4:4})[q]||9;
+
+/* ───────── data ───────── */
+async function loadBase(){
+  const r=await fetch("data.json",{cache:"no-store"});const d=await r.json();
+  META=d.meta;DATA=d.j;for(const j of DATA)prep(j);
+}
+function prep(j){
+  if(j.cd.length&&typeof j.cd[0]==="string")j.cd=j.cd.map(c=>[c,"","","",""]);
+  if(!j.st)j.st="i";if(j.sc&&!j.ix)j.ix=["Scopus"];if(j.hy&&!j.apn)j.apn="Subscription/hybrid: free; optional paid OA";
+  if(j.sid&&!j.src)j.src=["https://www.scimagojr.com/journalsearch.php?q="+j.sid+"&tip=sid&clean=0"];if(j.city==null)j.city="";if(j.pub==null)j.pub="";
+  j._s=[j.n,j.ne,j.pub,j.co,j.city,j.ip,j.ie,(j.tp||[]).join(" "),j.cat,j.site].filter(Boolean).join(" ").toLowerCase();
+  j._codes=j.cd.map(c=>c[0]);
+  if(j.t!=="I"&&!j.iv)j.iv=ivFromCd(j);
+  j._activeCodes=j.cd.filter(c=>!/chiqar/i.test(c[1])).map(c=>c[0]);
+}
+function applyPatches(){
+  // patches come from the shared update store written by the weekly OAK check
+  let n=0;
+  for(const p of PATCHES){
+    const i=DATA.findIndex(j=>j.id===p.id);
+    if(p.op==="add"&&i<0){const j=Object.assign({cd:[],t:"M",co:"?",rg:"?",st:"a"},p.fields||{},{id:p.id});j._patched=p.date||1;prep(j);DATA.push(j);n++}
+    else if(i>=0){const j=DATA[i];if(p.op==="remove"){j.st="r";j.cd=j.cd.map(c=>[c[0],"Chiqarildi",c[2],p.date||"",p.decision||""])}else{if(p.fields&&p.fields.cd)delete j.iv;Object.assign(j,p.fields||{})}j._patched=p.date||1;prep(j);n++}
+  }
+  return n;
+}
+
+/* ───────── filtering ───────── */
+function match(j,skip){
+  if(S.q){const ws=S.q.toLowerCase().split(/\s+/).filter(Boolean);for(const w of ws)if(!j._s.includes(w))return false}
+  if(skip!=="fields"&&S.fields.size&&!(S.status==="a"?j._activeCodes:j._codes).some(c=>S.fields.has(c)))return false;
+  if(skip!=="types"&&S.types.size&&!S.types.has(j.t))return false;
+  if(skip!=="status"){if(S.status==="a"&&j.st==="r")return false;if(S.status==="r"&&j.st!=="r")return false}
+  if(skip!=="regions"&&S.regions.size&&!S.regions.has(j.rg))return false;
+  if(skip!=="country"&&S.country&&j.co!==S.country)return false;
+  if(skip!=="ix"&&S.ix.size){const ix=j.ix||[];const has=x=>x==="WoS"?ix.some(y=>y.startsWith("WoS")):ix.includes(x);if(S.ixMode==="any"?![...S.ix].some(has):![...S.ix].every(has))return false}
+  if(skip!=="qs"&&S.qs.size){const k=j.q||"none";if(!S.qs.has(k))return false}
+  if(skip!=="apc"&&S.apc.size){const k=j.apc==="free"?"free":j.apc==="paid"?"paid":"unk";if(!S.apc.has(k))return false}
+  if(S.maxUsd<5000){if(j.usd==null){if(!S.incUnk)return false}else if(j.usd>S.maxUsd)return false}
+  if(S.minFreq>0&&!(j.f>=S.minFreq))return false;
+  if(skip!=="rv"&&S.rv.size&&!S.rv.has(j.rv||"?"))return false;
+  if(S.oa&&j.oa!==true)return false;
+  if(S.site&&!j.site)return false;
+  if(S.mail&&!j.em)return false;
+  if(S.hideDisc&&j.disc)return false;
+  if(S.hideWarn&&j.ow&&j.ow.length)return false;
+  if(S.onlyFav&&!FAV.has(j.id))return false;
+  if(S.onlyEn&&!j.en)return false;
+  if(S.onlyNew&&!isNew(j))return false;
+  return true;
+}
+function relScore(j){let s=0;if(j.q)s+=(5-qn(j.q))*10;if(j.en)s+=8;if(j.site)s+=3;if(j.ix)s+=j.ix.length;if(j.t==="M")s+=2;if(j.st==="r")s-=30;if(S.q&&j.n.toLowerCase().includes(S.q.toLowerCase()))s+=40;return s}
+function sorted(arr){
+  const k=S.sort,d=S.dir;
+  const v=j=>k==="name"?j.n.toLowerCase():k==="q"?qn(j.q):k==="sjr"?(j.sjr??-1):k==="h"?(j.h??-1):k==="apc"?(j.usd??(d>0?1e9:-1)):k==="freq"?(j.f??-1):k==="date"?(j.ld||""):relScore(j);
+  return arr.slice().sort((a,b)=>{const x=v(a),y=v(b);let r=typeof x==="string"?x.localeCompare(y):x-y;if(k==="q")r=-r;return d*r||a.n.localeCompare(b.n)});
+}
+let VIEW=[];
+function compute(){VIEW=sorted(DATA.filter(j=>match(j)));}
+
+/* ───────── filter UI ───────── */
+function countBy(skip,fn){const m={};for(const j of DATA){if(!match(j,skip))continue;for(const k of fn(j))m[k]=(m[k]||0)+1}return m}
+function chipsHTML(key,opts,set){return `<div class="chips">${opts.map(([v,l,n])=>`<button class="chip" data-k="${key}" data-v="${esc(v)}" aria-pressed="${set.has(v)}">${esc(l)}${n!=null?` <span class="n">${fmt(n)}</span>`:""}</button>`).join("")}</div>`}
+let openSets=(()=>{try{return JSON.parse(localStorage.getItem("oakOpen")||"null")}catch(e){return null}})()||{field:1,type:1,region:1,q:1,apc:1,ix:1,status:1};
+function fs(id,title,cnt,body){return `<details class="fs" data-id="${id}" ${openSets[id]?"open":""}><summary><span>${title}</span>${cnt?`<span class="cnt">${cnt}</span>`:""}</summary><div class="fbody">${body}</div></details>`}
+function renderFilters(){
+  const li=LI();
+  const cf=countBy("fields",j=>S.status==="a"?j._activeCodes:j._codes);
+  const ct=countBy("types",j=>[j.t]);
+  const cr=countBy("regions",j=>[j.rg]);
+  const cc=countBy("country",j=>[j.co]);
+  const ci=countBy("ix",j=>{const a=(j.ix||[]).slice();if(a.some(x=>x.startsWith("WoS")))a.push("WoS");return [...new Set(a)]});
+  const cq=countBy("qs",j=>[j.q||"none"]);
+  const ca=countBy("apc",j=>[j.apc==="free"?"free":j.apc==="paid"?"paid":"unk"]);
+  const cv=countBy("rv",j=>[j.rv||"?"]);
+  const fieldRows=FKEYS.map(c=>`<label class="chk"><input type="checkbox" data-k="fields" value="${c}" ${S.fields.has(c)?"checked":""}><code>${c}.00.00</code> ${esc(FIELDS[c][li])}<span class="n">${fmt(cf[c]||0)}</span></label>`).join("");
+  const countries=Object.entries(cc).sort((a,b)=>b[1]-a[1]);
+  const ixOpts=IXLIST.filter(x=>ci[x]||S.ix.has(x)).map(x=>[x,x,ci[x]||0]);
+  let h="";
+  h+=fs("status",t("f_status"),"",`<div class="seg" style="align-self:flex-start">${["all","a","r"].map(v=>`<button data-k="status" data-v="${v}" aria-pressed="${S.status===v}">${t("st_"+v)}</button>`).join("")}</div>`);
+  h+=fs("field",t("f_field"),S.fields.size||"",`<div class="flist">${fieldRows}</div>`);
+  h+=fs("type",t("f_type"),S.types.size||"",chipsHTML("types",Object.keys(TYPES).map(k=>[k,TYPES[k][li],ct[k]||0]),S.types));
+  h+=fs("region",t("f_region"),(S.regions.size+(S.country?1:0))||"",chipsHTML("regions",Object.keys(REG).filter(k=>cr[k]||S.regions.has(k)).map(k=>[k,REG[k][li],cr[k]||0]),S.regions)+
+     `<select class="sel" id="countrySel" aria-label="${t("f_country")}"><option value="">${t("allCountries")}</option>${countries.map(([c,n])=>`<option value="${esc(c)}" ${S.country===c?"selected":""}>${esc(c)} (${n})</option>`).join("")}</select>`);
+  h+=fs("ix",t("f_ix"),S.ix.size||"",`<div class="modeswitch">${t("f_ix")}: <div class="seg">${["any","all"].map(m=>`<button data-k="ixMode" data-v="${m}" aria-pressed="${S.ixMode===m}">${t("anyall_"+m)}</button>`).join("")}</div></div>`+chipsHTML("ix",ixOpts,S.ix));
+  h+=fs("q",t("f_q"),S.qs.size||"",chipsHTML("qs",["Q1","Q2","Q3","Q4","none"].map(k=>[k,k==="none"?t("noq"):k,cq[k]||0]),S.qs));
+  h+=fs("apc",t("f_apc"),(S.apc.size+(S.maxUsd<5000?1:0))||"",chipsHTML("apc",[["free",t("free"),ca.free||0],["paid",t("paid"),ca.paid||0],["unk",t("unk"),ca.unk||0]],S.apc)+
+     `<div class="rangev"><span>${t("maxApc")}</span><b id="usdV">${S.maxUsd>=5000?"∞":"$"+fmt(S.maxUsd)}</b></div><input type="range" id="usd" min="0" max="5000" step="50" value="${S.maxUsd}" aria-label="${t("maxApc")}">
+      <label class="chk"><input type="checkbox" id="incUnk" ${S.incUnk?"checked":""}>${t("incUnk")}</label>`);
+  h+=fs("freq",t("f_freq"),S.minFreq||"",`<div class="rangev"><span>${t("minFreq")}</span><b id="frV">${S.minFreq||"—"}</b></div><input type="range" id="freq" min="0" max="24" step="1" value="${S.minFreq}" aria-label="${t("f_freq")}">`);
+  h+=fs("rv",t("f_review"),S.rv.size||"",chipsHTML("rv",[["double-blind","Double-blind",cv["double-blind"]||0],["single-blind","Single-blind",cv["single-blind"]||0],["open","Open",cv.open||0],["?",t("unk"),cv["?"]||0]],S.rv));
+  h+=fs("more",t("f_more"),"",[["oa","oa"],["site","hasSite"],["mail","hasMail"],["hideDisc","hideDisc"],["hideWarn","hideWarn"],["onlyFav","onlyFav"],["onlyEn","onlyEn"],["onlyNew","newOn"]].map(([k,l])=>`<label class="chk"><input type="checkbox" data-b="${k}" ${S[k]?"checked":""}>${t(l)}</label>`).join(""));
+  $("#fsets").innerHTML=h;
+}
+function activeChips(){
+  const li=LI(),a=[];
+  for(const c of S.fields)a.push(["fields",c,c+" "+FIELDS[c][li]]);
+  for(const c of S.types)a.push(["types",c,TYPES[c][li]]);
+  for(const c of S.regions)a.push(["regions",c,REG[c][li]]);
+  if(S.country)a.push(["country","",S.country]);
+  for(const c of S.ix)a.push(["ix",c,c]);
+  for(const c of S.qs)a.push(["qs",c,c==="none"?t("noq"):c]);
+  for(const c of S.apc)a.push(["apc",c,t(c)]);
+  if(S.maxUsd<5000)a.push(["maxUsd","","APC ≤ $"+fmt(S.maxUsd)]);
+  if(S.minFreq)a.push(["minFreq","","≥ "+S.minFreq+" "+t("perYear")]);
+  for(const c of S.rv)a.push(["rv",c,c]);
+  for(const k of["oa","site","mail","onlyEn","onlyNew"])if(S[k])a.push([k,"",t({oa:"oa",site:"hasSite",mail:"hasMail",onlyEn:"onlyEn",onlyNew:"newOn"}[k])]);
+  $("#activeChips").innerHTML=a.map(([k,v,l])=>`<button class="achip" data-k="${k}" data-v="${esc(v)}">${esc(l)}</button>`).join("");
+  $("#fCount").textContent=a.length?"("+a.length+")":"";
+}
+
+/* ───────── list & stats ───────── */
+function apcHTML(j){
+  if(j.apc==="free")return `<span class="apc free">${t("free")}</span>`;
+  if(j.apc==="paid")return `<span class="apc paid">${j.apa!=null?esc(fmtMoney(j)):t("paid")}</span>`;
+  return `<span class="apc unk">APC ?</span>`;
+}
+function fmtMoney(j){if(j.apa==null)return "";const cur=j.apcur||"USD";const sym={USD:"$",EUR:"€",GBP:"£"}[cur];return sym?sym+fmt(j.apa):fmt(j.apa)+" "+cur}
+function rowHTML(j){
+  const li=LI();
+  const codes=(j.st==="r"?j._codes:j._activeCodes.length?j._activeCodes:j._codes).slice(0,6);
+  const ix=(j.ix||[]).filter(x=>x!=="Crossref"&&x!=="Google Scholar").slice(0,4);
+  return `<div class="row" data-id="${esc(j.id)}" tabindex="0" role="button">
+   <div style="min-width:0"><div class="t">${esc(j.n)}</div>
+    <div class="s">${esc(TYPES[j.t][li])} · ${esc(j.co)}${j.city?" · "+esc(j.city):""}${j.pub?" · "+esc(j.pub):""}</div>
+    <div class="tags">${j.st==="r"?`<span class="tag rm">OAK</span>`:""}${j.ow?`<span class="tag bad" title="${esc(j.ow.map(w=>WK[w.k]?WK[w.k][LI()]:w.k).join("; "))}">⚠ OAK</span>`:""}${isNew(j)?`<span class="tag new">${t("new")}</span>`:""}${j.disc?`<span class="tag warn">Scopus ✕${typeof j.disc==="string"?" "+j.disc:""}</span>`:""}${j.chg?`<span class="tag warn" title="Scopus: journal change policy">⚠ ${j.chg}</span>`:""}${codes.map(c=>`<span class="tag code" title="${esc(FIELDS[c]?.[li]||"")}">${c}</span>`).join("")}${ix.map(x=>`<span class="tag ix">${esc(x)}</span>`).join("")}</div></div>
+   <div class="side"><span class="q ${j.q||"none"}">${j.q||"—"}</span>${apcHTML(j)}${j.f?`<span class="meta-s">${j.f} ${t("perYear")}</span>`:""}</div></div>`;
+}
+function renderList(){
+  const n=VIEW.length;
+  $("#countLine").innerHTML=`<b>${fmt(n)}</b> ${t("res")} ${t("of")} ${fmt(DATA.length)}`;
+  if(!n){$("#list").innerHTML=`<div class="empty"><b>${t("noRes")}</b>${t("noResHint")}</div>`;$("#moreWrap").hidden=true;return}
+  $("#list").innerHTML=VIEW.slice(0,S.shown).map(rowHTML).join("");
+  const rest=n-S.shown;$("#moreWrap").hidden=rest<=0;$("#moreBtn").textContent=t("showMore",{n:fmt(Math.min(rest,60))});
+}
+function renderStats(){
+  const v=VIEW,n=v.length||1;
+  const k=[["k_total",v.length,null],["k_active",v.filter(j=>j.st==="a").length,()=>{S.status="a"}],["k_scopus",v.filter(j=>(j.ix||[]).includes("Scopus")).length,()=>{S.ix=new Set(["Scopus"]);S.ixMode="any"}],
+    ["k_q1",v.filter(j=>j.q==="Q1"||j.q==="Q2").length,()=>{S.qs=new Set(["Q1","Q2"])}],["k_free",v.filter(j=>j.apc==="free").length,()=>{S.apc=new Set(["free"])}],["k_new",v.filter(isNew).length,()=>{S.onlyNew=true}]];
+  $("#stats").innerHTML=k.map(([l,c],i)=>`<button class="stat" data-i="${i}"><div class="v">${fmt(c)}</div><div class="l">${t(l)}</div><div class="bar2"><i style="width:${Math.round(c/n*100)}%"></i></div></button>`).join("");
+  $("#stats").onclick=e=>{const b=e.target.closest(".stat");if(!b)return;const f=k[+b.dataset.i][2];if(f){f();update()}};
+}
+function renderSort(){
+  $("#sort").innerHTML=["rel","name","q","sjr","h","apc","freq","date"].map(k=>`<option value="${k}" ${S.sort===k?"selected":""}>${t("s_"+k)}</option>`).join("");
+  $("#sortDir").textContent=S.dir<0?"↓":"↑";
+}
+function update(keepShown){if(!keepShown)S.shown=60;compute();renderFilters();activeChips();renderStats();renderList();$("#btnNew").setAttribute("aria-pressed",S.onlyNew);$("#btnNew").classList.toggle("on",S.onlyNew)}
+
+/* ───────── detail drawer ───────── */
+function kv(k,v){return v==null||v===""?"":`<div class="kv"><div class="k">${k}</div><div class="v">${v}</div></div>`}
+function link(u){if(!u)return "";const href=/^https?:/.test(u)?u:"https://"+u;return `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//,"").replace(/\/$/,""))}</a>`}
+function copyBtn(v){return `<button class="copy" data-copy="${esc(v)}">${t("copy")}</button>`}
+function openDetail(id){
+  const j=DATA.find(x=>x.id===id)||DATA.find(x=>(x.aliases||[]).includes(id));if(!j)return;id=j.id;const li=LI();
+  $("#dTitle").innerHTML=`<h2>${esc(j.n)}</h2>${j.ne&&j.ne!==j.n?`<div class="sub">${esc(j.ne)}</div>`:""}${j.nv&&j.nv.length?`<div class="nv">${tr(["OAK ro‘yxatidagi boshqa yozilishlar","Варианты в перечне ВАК","Other spellings in the OAK list"])}: ${j.nv.map(esc).join(" · ")}</div>`:""}<div class="hero-tags"><button class="star" data-fav="${esc(j.id)}" aria-pressed="${FAV.has(j.id)}">${FAV.has(j.id)?"★":"☆"} ${esc(tr(["Saralash","В избранное","Save"]))}</button><span class="q ${j.q||"none"}">${j.q||"—"}</span><span class="tag">${esc(TYPES[j.t][li])}</span>${j.st==="r"?`<span class="tag rm">OAK</span>`:""}${isNew(j)?`<span class="tag new">${t("new")}</span>`:""}${(j.ix||[]).map(x=>`<span class="tag ix">${esc(x)}</span>`).join("")}</div>`;
+  const issn=j.ie||j.ip||"";
+  const qs=encodeURIComponent(issn||j.ne||j.n);
+  const verify=`<div class="verify">
+    <a class="btn" href="https://www.scimagojr.com/journalsearch.php?q=${qs}" target="_blank" rel="noopener">SCImago</a>
+    <a class="btn" href="https://mjl.clarivate.com/search-results?search=${qs}" target="_blank" rel="noopener">Web of Science MJL</a>
+    <a class="btn" href="https://www.scopus.com/sources?query=${qs}" target="_blank" rel="noopener">Scopus</a>
+    <a class="btn" href="https://portal.issn.org/resource/ISSN/${encodeURIComponent(issn)}" target="_blank" rel="noopener" ${issn?"":"hidden"}>ISSN Portal</a>
+    <a class="btn" href="https://scholar.google.com/scholar?q=${encodeURIComponent('"'+(j.ne||j.n)+'"')}" target="_blank" rel="noopener">Google Scholar</a>
+    ${j.t==="R"?`<a class="btn" href="https://elibrary.ru/titles.asp?titlename=${encodeURIComponent(j.n)}" target="_blank" rel="noopener">eLIBRARY</a>`:""}
+    <a class="btn" href="https://oak.uz/page/23" target="_blank" rel="noopener">oak.uz</a></div>`;
+  // author checklist
+  const sel=[...S.fields];const inOak=j.t!=="I";
+  const fieldOk=inOak&&j.st!=="r"&&(!sel.length||sel.some(c=>j._activeCodes.includes(c)));
+  const ch=[];
+  for(const w of (j.ow||[]))ch.push(["no",warnText(w)]);
+  if(inOak)ch.push(j.st==="r"?["no",t("ch_oak_rm")]:fieldOk?["ok",t("ch_oak")+(sel.length?` (${sel.join(", ")})`:"")]:["mid",t("ch_oak")]);
+  else ch.push(["mid",t("ch_oak_no")]);
+  ch.push((j.ix||[]).includes("Scopus")?["ok",t("ch_scopus")+(j.q?" · "+j.q:"")]:["mid",t("ch_scopus_no")]);
+  if(j.disc)ch.push(["no",t("ch_disc")+(typeof j.disc==="string"?" · "+j.disc:"")]);
+  if(j.chg)ch.push(["no",["Scopus “Journal change policy” ro‘yxatida ("+j.chg+"): nomi/ko‘lami o‘zgargan, tekshiring","В списке Scopus «Journal change policy» ("+j.chg+"): проверьте","On Scopus “Journal change policy” list ("+j.chg+"): verify"][li]]);
+  if((j.ix||[]).includes("Scopus")&&!j.disc)ch.push(["mid",["Holat SJR 2025 ma’lumotiga ko‘ra; Scopus oylik chiqarishlari kechikishi mumkin — yuborishdan oldin Scopus Sources’da tekshiring","Статус по данным SJR 2025; Scopus исключает источники ежемесячно — проверьте в Scopus Sources перед подачей","Status per SJR 2025; Scopus delists monthly — verify on Scopus Sources before submitting"][li]]);
+  ch.push(j.apc==="free"?["ok",t("ch_apc_free")]:j.apc==="paid"?["mid",t("ch_apc")+": "+(fmtMoney(j)||"?")+(j.apn?" — "+j.apn:"")]:["mid",t("ch_apc")+": ?"]);
+  const codes=j.cd.map(c=>`<tr><td><code class="mono">${c[0]}.00.00</code><br><span class="note">${esc(FIELDS[c[0]]?.[li]||"")}</span></td><td>${esc(c[1]||"—")}</td><td>${esc(c[2]||"—")}</td><td>${esc(c[3]&&c[3]!=="—"?c[3]:"—")}</td><td>${decCell(c[4])}</td></tr>`).join("");
+  let b="";
+  b+=`<div class="card"><h3>${t("forAuthor")}</h3><ul class="checklist">${ch.map(([s,x])=>`<li><span class="dot ${s}">${s==="ok"?"✓":s==="no"?"✕":"!"}</span><span>${esc(x)}</span></li>`).join("")}</ul>
+      ${j.g?kv(t("guideL"),esc(j.g)):""}
+      <h3>${t("steps")}</h3><ol style="margin:4px 0 12px;padding-left:20px;font-size:13px;display:flex;flex-direction:column;gap:4px">${[1,2,3,4,5].map(i=>`<li>${t("step"+i)}</li>`).join("")}</ol></div>`;
+  b+=`<div class="card"><h3>${t("contact")}</h3>${!j.en?`<p class="note" style="margin:6px 0">${t("notVerified")}</p>`:""}
+      ${kv(t("site"),link(j.site))}${kv(t("submit"),link(j.sub))}${kv(t("email"),j.em?`<span class="mono">${esc(j.em)}</span>${copyBtn(j.em)}`:"")}${kv(t("phone"),j.ph?esc(j.ph)+copyBtn(j.ph):"")}</div>`;
+  b+=`<div class="card"><h3>${t("pubinfo")}</h3>${kv(t("publisher"),esc(j.pub))}${kv(t("country"),esc(j.co)+(j.city?" · "+esc(j.city):"")+` <span class="note">(${esc(REG[j.rg]?.[li]||"")})</span>`)}
+      ${kv(t("issnP"),j.ip?`<span class="mono">${esc(j.ip)}</span>${copyBtn(j.ip)}`:"")}${kv(t("issnE"),j.ie?`<span class="mono">${esc(j.ie)}</span>${copyBtn(j.ie)}`:"")}
+      ${kv(t("freq"),j.f?j.f+" "+t("perYear"):"")}${kv(t("lang"),(j.lg||[]).join(", ").toUpperCase())}${kv(t("oaL"),j.oa==null?"":j.oa?t("yes"):t("no"))}
+      ${kv(t("review"),j.rv&&j.rv!=="?"?esc(j.rv):"")}${kv(t("accept"),j.ac!=null?j.ac+"%":"")}${kv(t("days"),j.dy?j.dy+" "+t("daysU"):"")}
+      ${kv(t("apcL"),j.apc==="free"?t("free"):j.apc==="paid"?esc(fmtMoney(j)||t("paid"))+(j.usd&&j.apcur&&j.apcur!=="USD"?` <span class="note">≈ $${fmt(j.usd)}</span>`:"")+(j.apn?` <span class="note">${esc(j.apn)}</span>`:""):t("unk"))}
+      ${kv(t("topics"),(j.tp||[]).map(esc).join(" · "))}</div>`;
+  b+=`<div class="card"><h3>${t("index")}</h3>${kv(t("quart"),j.q?`<span class="q ${j.q}">${j.q}</span>`:"—")}${kv("SJR",j.sjr!=null?j.sjr:"")}${kv("H-index",j.h!=null?j.h:"")}${kv(t("cat"),esc(j.cat||""))}${kv("",(j.ix||[]).map(x=>`<span class="tag ix">${esc(x)}</span>`).join(" "))}
+      <h3>${t("verify")}</h3>${verify}</div>`;
+  if(j.t==="I")b+=`<div class="card"><h3>${t("fieldsL")}</h3><p class="note" style="margin:8px 0 12px">${j.cd.map(c=>c[0]+" "+(FIELDS[c[0]]?.[li]||"")).join(" · ")} — ${["Scopus sohasi bo‘yicha taxminiy moslik, OAK ro‘yxati emas","Ориентировочное соответствие по области Scopus, не перечень ВАК","Approximate mapping from Scopus subject area, not the OAK list"][li]}</p></div>`;
+  if(j.t!=="I")b+=`<div class="card"><h3>${t("oakL")}</h3><div class="tbl" style="margin-bottom:10px"><table style="min-width:420px"><thead><tr><th>${t("code")}</th><th>${t("status")}</th><th>${t("added")}</th><th>${t("removed")}</th><th>${t("decision")}</th></tr></thead><tbody>${codes}</tbody></table></div><p class="note">№ ${j.no||"—"} · OAK ${esc(META.oak_date||"")}</p></div>`;
+  b+=provCard(j);
+  if(j.src&&j.src.length)b+=`<div class="card"><h3>${t("sources")}</h3><div style="display:flex;flex-direction:column;gap:4px;padding-bottom:12px;font-size:12.5px">${j.src.map(link).join("")}</div></div>`;
+  $("#dBody").innerHTML=b;renderTT();
+  try{history.replaceState(null,"","#j-"+id)}catch(e){}$("#dBody").scrollTop=0;
+  $("#drawer").classList.add("open");$("#drawer").setAttribute("aria-hidden","false");$("#scrim").hidden=false;
+}
+function closeDrawer(){try{if(location.hash.startsWith("#j-"))history.replaceState(null,"",location.pathname+location.search)}catch(e){}$("#drawer").classList.remove("open");$("#drawer").setAttribute("aria-hidden","true");$("#scrim").hidden=true;$("#filters").classList.remove("open")}
+
+/* ───────── docs tabs ───────── */
+const DOCS={
+uz:{a:`<h2>Muallif uchun qo‘llanma</h2><p class="lead">Dissertatsiya natijalarini chop etishda jurnal tanlash, tekshirish va yuborish bo‘yicha amaliy yo‘riqnoma.</p>
+<div class="card"><h3>1. Jurnalning maqomini tekshiring</h3><ol>
+<li><b>Milliy, MDH va xorijiy jurnallar</b> — OAK ro‘yxatida bo‘lishi va <b>sizning fan tarmog‘ingiz bo‘yicha aktiv</b> bo‘lishi kerak. Fan tarmog‘i filtridan foydalaning: jurnal boshqa tarmoqda bo‘lsa, maqola hisoblanmaydi.</li>
+<li><b>Xalqaro jurnallar</b> (ro‘yxatda alohida bo‘lmasa ham) — 10.06.2026 dan OAK belgilagan <b>A, B, C toifali</b> bazalarda indekslanishi asosiy mezon (Web of Science, Scopus, JCR va boshqalar; «Bazalar» bo‘limiga qarang).</li>
+<li>Nashriyot nomi, DOI, Google Scholar, Index Copernicus, SCImago’da shunchaki ko‘rinish yoki ijtimoiy tarmoqdagi sahifa <b>o‘zi yetarli asos emas</b>.</li>
+<li>Scopus’dan chiqarilgan (discontinued) manbalar ro‘yxatini tekshiring: OAK 19.02.2026 da Scopus’ning 2026-yil yanvar holatidagi ro‘yxatini e’lon qilgan.</li></ol></div>
+<div class="card"><h3>2. Indeksni mustaqil tasdiqlang</h3><ol>
+<li><b>Scopus</b>: scimagojr.com’da ISSN bo‘yicha qidiring; kvartil (Q1–Q4) eng so‘nggi yil bo‘yicha olinadi, toifaga qarab farq qiladi.</li>
+<li><b>Web of Science</b>: mjl.clarivate.com’da ISSN bilan qidiring; SCIE/SSCI/AHCI/ESCI to‘plami ko‘rsatiladi.</li>
+<li>Jurnal saytida da’vo qilingan indeksni har doim rasmiy baza orqali tekshiring. Har bir jurnal kartasida tayyor tekshirish havolalari bor.</li></ol></div>
+<div class="card"><h3>3. Yirtqich (predatory) jurnal belgilari</h3><ul>
+<li>Bir necha kunda «taqriz» va kafolatlangan nashr va’dasi.</li><li>Juda keng, bir-biriga bog‘liq bo‘lmagan sohalar; noaniq tahrir hay’ati.</li>
+<li>Soxta impakt-faktorlar (Global Impact Factor, SJIF, ICV va h.k.).</li><li>Saytda manzil, ISSN yoki nashriyot ma’lumotlari yo‘q yoki ISSN Portal’da topilmaydi.</li><li>Bosh jurnalga o‘xshatilgan «klon» sayt (domen nomini tekshiring).</li></ul></div>
+<div class="card"><h3>4. Yuborishdan oldin nazorat ro‘yxati</h3><ul>
+<li>Shablon, so‘z/sahifa hajmi, adabiyotlar uslubi (APA, IEEE, ГОСТ) jurnal talabiga mos.</li><li>Annotatsiya (150–250 so‘z), kalit so‘zlar, MSC/JEL/UDK kodlari.</li>
+<li>Barcha mualliflarning ORCID, affiliatsiyasi va e-pochtasi.</li><li>Cover letter: yangiligi, jurnal doirasiga mosligi, boshqa joyga yuborilmaganligi.</li>
+<li>Plagiat tekshiruvi (o‘xshashlik odatda 15–20% dan past bo‘lishi talab etiladi).</li><li>APC miqdori va to‘lov vaqti (qabuldan keyin) aniqlangan.</li></ul></div>`,
+b:`<h2>Bazalar va OAK talablari</h2><p class="lead">OAK Rayosatining 2026-yil 10-iyundagi qaroriga ko‘ra dissertatsiya natijalari uchun tan olinadigan xalqaro bazalar toifalari.</p>`,
+n:`<h2>Yangiliklar va o‘zgarishlar</h2><p class="lead">OAK e’lonlari (oak.uz/page/23) va haftalik avtomatik tekshiruv natijalari.</p>`},
+ru:{a:`<h2>Памятка автору</h2><p class="lead">Практическое руководство по выбору, проверке журнала и подаче статьи для публикации результатов диссертации.</p>
+<div class="card"><h3>1. Проверьте статус журнала</h3><ol>
+<li><b>Национальные, СНГ и зарубежные журналы</b> из перечня ВАК должны быть <b>действующими по вашей отрасли науки</b>. Используйте фильтр «Отрасль науки».</li>
+<li><b>Международные журналы</b> — с 10.06.2026 основной критерий — индексирование в базах <b>категорий A, B, C</b>, определённых ВАК (Web of Science, Scopus, JCR и др.; см. раздел «Базы»).</li>
+<li>Издатель, DOI, присутствие в Google Scholar, Index Copernicus, SCImago или соцсетях <b>сами по себе не являются основанием</b>.</li>
+<li>Сверьтесь со списком источников, исключённых из Scopus (ВАК опубликовал список на январь 2026 г. — 19.02.2026).</li></ol></div>
+<div class="card"><h3>2. Подтвердите индексирование</h3><ol><li><b>Scopus</b>: поиск по ISSN на scimagojr.com; квартиль берётся за последний год и зависит от категории.</li><li><b>Web of Science</b>: mjl.clarivate.com, указывается коллекция SCIE/SSCI/AHCI/ESCI.</li><li>Заявления сайта журнала всегда проверяйте по официальной базе — в карточке каждого журнала есть ссылки для проверки.</li></ol></div>
+<div class="card"><h3>3. Признаки «хищнических» журналов</h3><ul><li>Обещание рецензии за несколько дней и гарантированной публикации.</li><li>Слишком широкая тематика, неясная редколлегия.</li><li>Фальшивые импакт-факторы (Global Impact Factor, SJIF, ICV и др.).</li><li>Нет адреса, ISSN не находится в ISSN Portal.</li><li>Сайт-клон известного журнала (проверьте домен).</li></ul></div>
+<div class="card"><h3>4. Чек-лист перед подачей</h3><ul><li>Шаблон, объём, стиль ссылок (APA, IEEE, ГОСТ).</li><li>Аннотация 150–250 слов, ключевые слова, коды MSC/JEL/УДК.</li><li>ORCID, аффилиации и e-mail всех авторов.</li><li>Сопроводительное письмо: новизна, соответствие тематике, статья не подана в другой журнал.</li><li>Проверка на заимствования (обычно не более 15–20%).</li><li>Размер APC и момент оплаты (после принятия).</li></ul></div>`,
+b:`<h2>Базы и требования ВАК</h2><p class="lead">Категории международных баз, признаваемых для результатов диссертаций по решению Президиума ВАК от 10 июня 2026 г.</p>`,
+n:`<h2>Новости и изменения</h2><p class="lead">Объявления ВАК (oak.uz/page/23) и результаты еженедельной автоматической проверки.</p>`},
+en:{a:`<h2>Author guide</h2><p class="lead">A practical guide to choosing, checking and submitting to a journal when publishing dissertation results in Uzbekistan.</p>
+<div class="card"><h3>1. Check the journal's status</h3><ol><li><b>National, CIS and foreign journals</b> on the OAK list must be <b>active in your field of science</b>. Use the field filter.</li><li><b>International journals</b>: from 10 June 2026 the main criterion is indexing in OAK's <b>category A, B and C</b> databases (Web of Science, Scopus, JCR and others; see “Databases”).</li><li>A publisher name, DOI, presence in Google Scholar, Index Copernicus, SCImago or social media is <b>not sufficient on its own</b>.</li><li>Check the list of sources discontinued in Scopus (OAK published the January 2026 list on 19 Feb 2026).</li></ol></div>
+<div class="card"><h3>2. Verify indexing yourself</h3><ol><li><b>Scopus</b>: search the ISSN on scimagojr.com; the quartile is per category and per year.</li><li><b>Web of Science</b>: mjl.clarivate.com shows the SCIE/SSCI/AHCI/ESCI collection.</li><li>Always confirm a journal's own claims in the official database; each journal card has verification links.</li></ol></div>
+<div class="card"><h3>3. Predatory journal warning signs</h3><ul><li>Review in a few days and guaranteed acceptance.</li><li>Very broad, unrelated scope; vague editorial board.</li><li>Fake metrics (Global Impact Factor, SJIF, ICV, etc.).</li><li>No address; ISSN missing from the ISSN Portal.</li><li>Cloned site of a real journal (check the domain).</li></ul></div>
+<div class="card"><h3>4. Pre-submission checklist</h3><ul><li>Template, length, reference style (APA, IEEE, GOST).</li><li>Abstract of 150–250 words, keywords, MSC/JEL/UDC codes.</li><li>ORCID, affiliation and e-mail for every author.</li><li>Cover letter: novelty, fit to scope, not under review elsewhere.</li><li>Similarity check (usually below 15–20%).</li><li>APC amount and when it is charged (after acceptance).</li></ul></div>`,
+b:`<h2>Databases & OAK rules</h2><p class="lead">Categories of international databases recognised for dissertation results under the OAK Presidium decision of 10 June 2026.</p>`,
+n:`<h2>News & changes</h2><p class="lead">OAK announcements (oak.uz/page/23) and results of the weekly automatic check.</p>`}};
+const CATS=[["A",["Xalqaro iqtibos va tahliliy bazalar","Международные цитатно-аналитические базы","International citation & analytics databases"],"Web of Science · Scopus · Journal Citation Reports"],
+ ["B",["Ixtisoslashgan referativ-bibliografik bazalar","Специализированные реферативно-библиографические базы","Specialised abstracting & bibliographic databases"],"AGRIS · Chemical Abstracts Service · GeoRef · PubMed · Compendex"],
+ ["C",["Ijtimoiy-gumanitar bibliografik bazalar","Социально-гуманитарные библиографические базы","Social sciences & humanities bibliographic databases"],"Anthropological Index Online · Anthropological Literature · Anthropology Plus · Bibliography of Asian Studies"]];
+const DROPPED="Springer · Index Copernicus · BASE · ResearchBib · CiteFactor · Ulrich’s · DOAJ · Asian Education Index · CrossRef · HINARI · Hindawi · Libraries Resource Directory · ResearchGate · SCImago · Scisearch";
+const DBT=[["Web of Science (MJL)","https://mjl.clarivate.com",["Bepul","Бесплатно","Free"],"Excel"," 24 000+"],["Scopus","https://www.scopus.com/sources",["Obuna","Подписка","Subscription"],"Excel"," 28 000+, CiteScore, SJR, SNIP"],["SCImago (SJR)","https://www.scimagojr.com/journalrank.php",["Bepul","Бесплатно","Free"],"CSV"," Q1–Q4, H"],["JCR","https://jcr.clarivate.com",["Obuna","Подписка","Subscription"],"—"," Impact Factor"],["AGRIS (FAO)","https://agris.fao.org",["Bepul","Бесплатно","Free"],"Web"," 65+ countries"],["CAS SciFinder","https://www.cas.org/solutions/cas-scifinder-discovery-platform",["Obuna","Подписка","Subscription"],"Web",""],["GeoRef","https://information.americangeosciences.org/georef/",["Obuna","Подписка","Subscription"],"Web"," 3 500+"],["PubMed / NLM Catalog","https://www.ncbi.nlm.nih.gov/nlmcatalog/",["Bepul","Бесплатно","Free"],"XML",""],["Compendex","https://www.engineeringvillage.com",["Obuna","Подписка","Subscription"],"Web",""],["Anthropological Index Online","https://aio.therai.org.uk",["Bepul","Бесплатно","Free"],"Web"," 650+"],["Anthropology Plus","https://about.ebsco.com/products/research-databases/anthropology-plus",["EBSCO","EBSCO","EBSCO"],"Web"," 900+"],["Bibliography of Asian Studies","https://about.ebsco.com/products/research-databases/bibliography-asian-studies",["EBSCO","EBSCO","EBSCO"],"Web",""]];
+const NEWS=[["2026-08-03",["OAK ro‘yxati: 1 713 jurnal (rasmiy ro‘yxat, 28.11.2026 tekshirildi)","Перечень ВАК: 1 713 журналов (проверено 28.11.2026)","OAK list: 1,713 journals (checked 28 Nov 2026)"],"https://oak.uz/pages/31738"],
+ ["2026-06-15",["«Development of science» texnika va kimyo bo‘yicha ro‘yxatdan chiqarildi","«Development of science» исключён по техническим и химическим наукам","“Development of science” removed for engineering and chemistry"],"https://oak.uz/pages/30617"],
+ ["2026-06-13",["Xorijiy jurnallar ro‘yxati qayta ko‘rildi: 41 ta jurnal chiqarildi, 4 ta nom yangilandi","Пересмотрен перечень зарубежных журналов: исключён 41, переименованы 4","Foreign list revised: 41 journals removed, 4 renamed"],"https://oak.uz/pages/30601"],
+ ["2026-06-10",["Xalqaro bazalar A/B/C toifalariga ajratildi; 15 platforma mustaqil mezon emas","Международные базы разделены на категории A/B/C; 15 платформ больше не самостоятельный критерий","International databases grouped into A/B/C; 15 platforms no longer standalone criteria"],"https://oak.uz/pages/30577"],
+ ["2026-03-07",["«European Journal of Arts» san’atshunoslik bo‘yicha chiqarildi (382/5)","«European Journal of Arts» исключён (382/5)","“European Journal of Arts” removed (382/5)"],"https://oak.uz/pages/30331"],
+ ["2026-02-19",["Shubhali nashrlar haqida ogohlantirish va Scopus’dan chiqarilgan manbalar ro‘yxati (2026-yil yanvar)","Предупреждение о сомнительных изданиях и список исключённых из Scopus (январь 2026)","Warning on questionable outlets; Scopus discontinued sources (January 2026)"],"https://oak.uz/pages/28517"],
+ ["2024-04-01",["16 ta xalqaro nashriyot va baza ro‘yxatdan chiqarildi (352/4)","Исключены 16 международных издательств и баз (352/4)","16 international publishers/databases removed (352/4)"],"https://oak.uz/pages/17522"]];
+function renderDocs(){
+  const li=LI(),D=DOCS[L];
+  $("#docA").innerHTML=D.a+`<div class="card ai"><h3>${t("aiT")}</h3><p class="note" style="margin:0 0 8px">${t("aiL")}</p><textarea id="aiText" placeholder="${esc(t("aiPh"))}"></textarea><div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button class="btn pri" id="aiBtn">${t("aiBtn")}</button><span class="note" id="aiState"></span></div><div class="res" id="aiRes"></div></div>`;
+  $("#docB").innerHTML=D.b+`<div class="card"><div class="tbl"><table><thead><tr><th></th><th>${["Toifa","Категория","Category"][li]}</th><th>${["Bazalar","Базы","Databases"][li]}</th></tr></thead><tbody>${CATS.map(c=>`<tr><td><span class="cat">${c[0]}</span></td><td>${c[1][li]}</td><td>${c[2]}</td></tr>`).join("")}</tbody></table></div>
+    <h3>${["10.06.2026 dan mustaqil mezon hisoblanmaydi","С 10.06.2026 не являются самостоятельным критерием","No longer standalone criteria from 10.06.2026"][li]}</h3><p>${DROPPED}</p></div>
+    <div class="card"><h3>${["Bazalar ro‘yxatiga kirish yo‘li","Как получить списки журналов баз","How to get each database's journal list"][li]}</h3><div class="tbl"><table><thead><tr><th>${["Baza","База","Database"][li]}</th><th>${["Kirish","Доступ","Access"][li]}</th><th>${["Format","Формат","Format"][li]}</th><th></th></tr></thead><tbody>${DBT.map(r=>`<tr><td><a href="${r[1]}" target="_blank" rel="noopener">${r[0]}</a></td><td>${r[2][li]}</td><td>${r[3]}</td><td class="note">${r[4]}</td></tr>`).join("")}</tbody></table></div><p class="note">oak.uz, 2026</p></div>`;
+  const pn=PATCHES.slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))).slice(0,40);
+  $("#docN").innerHTML=D.n+(SYNC?`<div class="card"><h3>${["Avtomatik tekshiruv","Автоматическая проверка","Automatic check"][li]}</h3><div class="timeline">${(SYNC.notes||[]).map(x=>`<div class="tl"><time>${esc(x.date||"")}</time><div><b>${esc(x.title||"")}</b>${x.text?`<p>${esc(x.text)}</p>`:""}${x.url?`<p><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.url)}</a></p>`:""}</div></div>`).join("")||`<p class="note">${esc(SYNC.lastChecked||"")}</p>`}</div></div>`:"")+
+   (pn.length?`<div class="card"><h3>${["Jurnallar bo‘yicha o‘zgarishlar","Изменения по журналам","Journal changes"][li]}</h3><div class="timeline">${pn.map(p=>`<div class="tl"><time>${esc(p.date||"")}</time><div><b>${esc((p.fields&&p.fields.n)||(DATA.find(j=>j.id===p.id)||{}).n||p.id)}</b><p>${esc(p.op)}${p.decision?" · "+esc(p.decision):""}${p.note?" · "+esc(p.note):""}</p></div></div>`).join("")}</div></div>`:"")+
+   `<div class="card"><h3>oak.uz</h3><div class="timeline">${NEWS.map(n=>`<div class="tl"><time>${n[0].split("-").reverse().join(".")}</time><div><b>${esc(n[1][li])}</b><p><a href="${n[2]}" target="_blank" rel="noopener">${n[2].replace("https://","")}</a></p></div></div>`).join("")}</div></div>`;
+}
+
+/* ───────── i18n apply ───────── */
+function applyLang(){
+  document.documentElement.lang=L;
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+  $("#appSub").textContent=t("sub");$("#q").placeholder=t("search");
+  document.querySelectorAll("#langSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===L));
+  syncLine();renderSort();renderDocs();
+  if(!$("#tab-k").hidden)renderChecker();if(!$("#tab-q").hidden&&DECS)renderDecisions();
+}
+function syncLine(){
+  const d=(META.oak_date||"").split("-").reverse().join(".");
+  $("#syncLine").textContent=SYNC&&SYNC.lastChecked?t("synced",{d:SYNC.oakDate?SYNC.oakDate.split("-").reverse().join("."):d,s:new Date(SYNC.lastChecked).toLocaleDateString(L==="en"?"en-GB":L==="ru"?"ru-RU":"uz-UZ")}):t("syncNever",{d});
+  if(META.version)$("#syncLine").textContent+=" · "+t("ver")+" "+META.version;
+  $("#newBadge").textContent=fmt(DATA.filter(isNew).length);
+}
+
+/* ───────── toast / copy ───────── */
+let tt;function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("show"),2800)}
+async function copyText(v){try{await navigator.clipboard.writeText(v);toast(t("copied"));return true}catch(e){return false}}
+
+/* ───────── export ───────── */
+function rowsForExport(){
+  const li=LI();
+  return VIEW.map(j=>({"№ OAK":j.no||"","Title":j.n,"Title (EN)":j.ne||"","Type":TYPES[j.t][li],"OAK status":j.t==="I"?"—":j.st==="a"?"active":"removed",
+    "Fields":j.cd.map(c=>c[0]+".00.00"+(c[1]?" ("+c[1]+")":"")).join("; "),"Country":j.co,"Region":REG[j.rg]?.[li]||"","City":j.city||"","Publisher":j.pub||"",
+    "Website":j.site||"","Submission":j.sub||"","E-mail":j.em||"","Phone":j.ph||"","ISSN print":j.ip||"","ISSN online":j.ie||"",
+    "Indexing":(j.ix||[]).join("; "),"SJR source id":j.sid||"","Quartile":j.q||"","SJR":j.sjr??"","H-index":j.h??"","Scopus category":j.cat||"","Discontinued":j.disc?"yes":"",
+    "APC":j.apc||"?","APC amount":j.apa??"","APC currency":j.apcur||"","APC ≈ USD":j.usd??"","APC note":j.apn||"","Issues/year":j.f??"","Peer review":j.rv||"","Acceptance %":j.ac??"","Days to decision":j.dy??"",
+    "Languages":(j.lg||[]).join(", "),"Open access":j.oa==null?"":j.oa?"yes":"no","Topics":(j.tp||[]).join("; "),"Author notes":j.g||"","OAK last date":j.ld||"","Decisions":j.cd.map(c=>c[4]).filter(Boolean).join("; ")}));
+}
+function toCSV(rows){if(!rows.length)return "";const h=Object.keys(rows[0]);const q=v=>{v=String(v??"");return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};return "﻿"+[h.join(","),...rows.map(r=>h.map(k=>q(r[k])).join(","))].join("\r\n")}
+let DL=null;
+async function doExport(kind){
+  $("#expPop").hidden=true;
+  const rows=rowsForExport();const stamp=new Date().toISOString().slice(0,10);const name=`OAK_jurnallar_${stamp}.${kind}`;
+  let data;
+  if(kind==="csv")data=toCSV(rows);
+  else if(kind==="json")data=JSON.stringify({exported:stamp,oak_date:META.oak_date,count:rows.length,journals:rows},null,1);
+  else{if(!window.XLSX){kind="csv";data=toCSV(rows)}else{const ws=XLSX.utils.json_to_sheet(rows);ws["!cols"]=Object.keys(rows[0]||{}).map(k=>({wch:Math.min(48,Math.max(8,k.length+2))}));ws["!autofilter"]={ref:ws["!ref"]};const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Journals");data=new Blob([XLSX.write(wb,{type:"array",bookType:"xlsx"})])}}
+  if(DL){try{await DL.save({filename:name.replace(/\.\w+$/,"."+kind),data});toast(t("expDone",{n:fmt(rows.length)}));return}catch(e){if(e&&e.code==="declined"){toast(t("expDecl"));return}if(e&&e.code==="rate_limited")return}}
+  const ok=await copyText(toCSV(rows));toast(ok?t("expNo"):t("expNo").split(".")[0]);
+}
+
+/* ───────── update store (db) ───────── */
+let DB=null;
+async function pullStore(){
+  if(!DB)return 0;
+  const [m,p]=await Promise.all([DB.doc("sync/meta").get(),DB.collection("patches").limit(1000).get()]);
+  SYNC=m.exists?m.data():null;PATCHES=p.docs.map(d=>Object.assign({id:d.id},d.data()));
+  return applyPatches();
+}
+async function refresh(manual){
+  const ic=$("#refIco");ic.classList.add("spin");if(manual)toast(t("refreshing"));
+  try{await loadBase();let n=0;try{n=await pullStore()}catch(e){if(manual)toast(t("refreshFail"))}
+    syncLine();update();renderDocs();if(manual&&DB)toast(t("refreshed",{n:fmt(n)}));}
+  catch(e){toast("data.json: "+e.message)}
+  finally{ic.classList.remove("spin")}
+}
+
+/* ───────── AI matcher (sample) ───────── */
+let SAMPLE=null;
+async function aiMatch(){
+  const txt=$("#aiText").value.trim();const st=$("#aiState"),res=$("#aiRes");if(!txt)return;
+  if(!SAMPLE){st.textContent=t("aiNo");return}
+  const pool=(VIEW.length?VIEW:DATA).filter(j=>j.st!=="r").slice().sort((a,b)=>relScore(b)-relScore(a)).slice(0,220).map(j=>({id:j.id,n:j.ne||j.n,f:j._activeCodes.join(","),q:j.q||"",ix:(j.ix||[]).slice(0,4).join(","),apc:j.apc==="free"?"free":j.usd!=null?"$"+j.usd:j.apc||"?",tp:(j.tp||[]).join(", "),t:j.t}));
+  st.textContent=t("aiWait");res.innerHTML="";$("#aiBtn").disabled=true;
+  try{
+    const lang=["Uzbek (Latin)","Russian","English"][LI()];
+    const out=await SAMPLE.json(`You help a researcher in Uzbekistan choose journals. Paper:\n"""${txt.slice(0,3000)}"""\nCandidate journals (JSON, t: M=national OAK, R=CIS OAK, X=foreign OAK, I=international Scopus/WoS not on OAK list; f=OAK field codes; q=SJR quartile):\n${JSON.stringify(pool)}\nPick the 8 best-fitting candidates by scope match first, then quality (quartile/indexing), then cost. Return JSON array [{"id":"...","why":"one sentence in ${lang}"}]. Use only ids from the list.`,{modelTier:"default"});
+    const arr=Array.isArray(out)?out:(out&&out.items)||[];
+    res.innerHTML=arr.map(o=>{const j=DATA.find(x=>x.id===o.id);if(!j)return "";return `<div class="pick" data-id="${esc(j.id)}" role="button" tabindex="0"><b>${esc(j.n)} <span class="q ${j.q||"none"}" style="height:20px;font-size:11px">${j.q||"—"}</span></b><span class="note">${esc(o.why||"")}</span></div>`}).join("");
+    st.textContent="";
+  }catch(e){st.textContent=e&&e.code==="not_granted"?t("aiNo"):t("aiErr")}
+  finally{$("#aiBtn").disabled=false}
+}
+
+/* ───────── events ───────── */
+function setTab(k){document.querySelectorAll("#tabSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tab===k));["j","k","q","a","b","n"].forEach(x=>$("#tab-"+x).hidden=x!==k);if(k==="k")renderChecker();if(k==="q")renderDecisions();try{localStorage.setItem("oakTab",k)}catch(e){}}
+document.addEventListener("click",async e=>{
+  const c=e.target.closest("[data-copy]");if(c){e.stopPropagation();if(!await copyText(c.dataset.copy)){const r=document.createRange();r.selectNodeContents(c.previousElementSibling||c);getSelection().removeAllRanges();getSelection().addRange(r)}return}
+  const tab=e.target.closest("#tabSeg button");if(tab){setTab(tab.dataset.tab);return}
+  const lb=e.target.closest("#langSeg button");if(lb){L=lb.dataset.l;try{localStorage.setItem("oakL",L)}catch(x){}applyLang();update(true);return}
+  const chip=e.target.closest("#fsets [data-k]");
+  if(chip&&chip.tagName==="BUTTON"){const k=chip.dataset.k,v=chip.dataset.v;if(k==="status"||k==="ixMode")S[k]=v;else{S[k].has(v)?S[k].delete(v):S[k].add(v)}update();return}
+  const ac=e.target.closest(".achip");if(ac){const k=ac.dataset.k,v=ac.dataset.v;if(S[k] instanceof Set)S[k].delete(v);else if(k==="country")S.country="";else if(k==="maxUsd")S.maxUsd=5000;else if(k==="minFreq")S.minFreq=0;else S[k]=false;update();return}
+  const row=e.target.closest(".row,.pick");if(row){openDetail(row.dataset.id);return}
+  if(e.target.closest("#expMenu .pop button")){doExport(e.target.closest("button").dataset.x);return}
+  if(e.target.closest("#btnExport")){$("#expPop").hidden=!$("#expPop").hidden;return}
+  if(!e.target.closest("#expMenu"))$("#expPop").hidden=true;
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer();if((e.key==="Enter"||e.key===" ")&&e.target.matches(".row,.pick")){e.preventDefault();openDetail(e.target.dataset.id)}});
+$("#fsets").addEventListener("change",e=>{
+  const x=e.target;
+  if(x.dataset.k==="fields"){x.checked?S.fields.add(x.value):S.fields.delete(x.value);update()}
+  else if(x.id==="countrySel"){S.country=x.value;update()}
+  else if(x.id==="incUnk"){S.incUnk=x.checked;update()}
+  else if(x.dataset.b){S[x.dataset.b]=x.checked;update()}
+});
+$("#fsets").addEventListener("input",e=>{const x=e.target;
+  if(x.id==="usd"){S.maxUsd=+x.value;$("#usdV").textContent=S.maxUsd>=5000?"∞":"$"+fmt(S.maxUsd);clearTimeout(x._t);x._t=setTimeout(()=>{compute();activeChips();renderStats();renderList()},120)}
+  if(x.id==="freq"){S.minFreq=+x.value;$("#frV").textContent=S.minFreq||"—";clearTimeout(x._t);x._t=setTimeout(()=>{compute();activeChips();renderStats();renderList()},120)}});
+$("#fsets").addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.id){openSets[d.dataset.id]=d.open?1:0;try{localStorage.setItem("oakOpen",JSON.stringify(openSets))}catch(x){}}},true);
+let qt;$("#q").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.target.value.trim();if(S.q&&S.sort==="rel"){}update()},160)});
+$("#sort").addEventListener("change",e=>{S.sort=e.target.value;S.dir=e.target.value==="name"||e.target.value==="apc"?1:-1;renderSort();update(true)});
+$("#sortDir").addEventListener("click",()=>{S.dir*=-1;renderSort();update(true)});
+$("#moreBtn").addEventListener("click",()=>{S.shown+=60;renderList()});
+$("#resetAll").addEventListener("click",()=>{Object.assign(S,{q:"",fields:new Set(),types:new Set(),status:"a",regions:new Set(),country:"",ix:new Set(),qs:new Set(),apc:new Set(),maxUsd:5000,incUnk:true,minFreq:0,rv:new Set(),oa:false,site:false,mail:false,hideDisc:true,onlyEn:false,onlyNew:false,hideWarn:false,onlyFav:false});$("#q").value="";update()});
+$("#btnNew").addEventListener("click",()=>{S.onlyNew=!S.onlyNew;if(S.onlyNew){S.status="all";setTab("j")}update()});
+$("#btnRefresh").addEventListener("click",()=>refresh(true));
+$("#openFilters").addEventListener("click",()=>{$("#filters").classList.add("open");$("#scrim").hidden=false});
+$("#scrim").addEventListener("click",closeDrawer);$("#dClose").addEventListener("click",closeDrawer);
+document.addEventListener("click",e=>{if(e.target.id==="aiBtn")aiMatch()});
+
+/* ───────── v2: warnings, provenance, time-travel, decisions, checker ───────── */
+const WK={
+  pred:["OAK “g‘irrom/shubhali” ro‘yxatida shu nom bor (18.05.2021) — soxta yoki o‘g‘irlangan sayt bo‘lishi mumkin; rasmiy sayt va ISSN’ni tekshiring","Название есть в списке «недобросовестных» ВАК (18.05.2021) — возможен клон/угнанный сайт; проверьте официальный сайт и ISSN","Title appears on OAK’s predatory/questionable list (18 May 2021) — may be a cloned or hijacked site; verify the official site and ISSN"],
+  agr:["OAK e’lonidagi “eng agressiv yirtqich jurnallar” ro‘yxatida (18.05.2021)","В списке «самых агрессивных хищных журналов» из объявления ВАК (18.05.2021)","On the “most aggressive predatory journals” list in OAK’s notice (18 May 2021)"],
+  disc:["Scopus’dan chiqarilganlar ro‘yxatida (OAK, 2026-yil yanvar holati)","В списке исключённых из Scopus (ВАК, январь 2026)","On the Scopus discontinued list published by OAK (January 2026)"]
+};
+function warnText(w){return (WK[w.k]?WK[w.k][LI()]:w.k)+(w.t&&w.k==="disc"?" · "+w.t:"")}
+const LV={A:["A — OAK rasmiy ro‘yxati bilan solishtirilgan","A — сверено с официальным перечнем ВАК","A — matched against the official OAK list"],
+  B:["B — manba havolalari bor, rasmiy ro‘yxat bilan avtomatik moslanmagan","B — есть ссылки на источники, не сопоставлено автоматически","B — source links present, not auto-matched to the official list"],
+  C:["C — tekshirilmagan","C — не проверено","C — not verified"]};
+function safeUrl(u){return typeof u==="string"&&/^https:\/\//.test(u)?u:""}
+
+/* ── decisions ── */
+let DECS=null,DECMAP={},ANNS=[];const QS={q:"",y:""};
+async function loadDecisions(){
+  try{const r=await fetch("decisions.json",{cache:"no-store"});const d=await r.json();DECS=d.decisions||[];ANNS=d.announcements||[];
+    DECMAP={};for(const x of DECS){DECMAP[x.no]=x}
+    if(!$("#tab-q").hidden)renderDecisions();
+  }catch(e){DECS=[]}
+}
+function decKey(s){s=String(s||"");const m=s.match(/(?:^|[^\d.])(\d{3})(?!\d)/);if(m)return m[1];const d=s.match(/(\d{2})\.(\d{2})\.(\d{4})/);return d?"D"+d[3]+"-"+d[2]+"-"+d[1]:""}
+function decCell(v){if(!v||v==="—")return "—";const k=decKey(v);if(k&&DECMAP[k])return `<button class="decl" data-dec="${esc(k)}">${esc(v)}</button>`;return esc(v)}
+function gotoDecision(k){closeDrawer();QS.q="";QS.y="";setTab("q");setTimeout(()=>{const el=document.getElementById("dec-"+k);if(el){el.open=true;el.scrollIntoView({block:"center"})}},60)}
+function renderDecisions(){
+  const el=$("#docQ");if(!el)return;
+  if(!DECS){el.innerHTML=`<div class="card"><p class="note">…</p></div>`;return}
+  const by={};for(const d of DECS){const y=(d.date||"").slice(0,4)||"?";(by[y]=by[y]||{p:0,m:0,n:0});by[y].p+=d.add;by[y].m+=d.rm;by[y].n++}
+  const ys=Object.keys(by).filter(y=>y!=="?"&&(by[y].p+by[y].m)>0).sort().reverse();const mx=Math.max(1,...ys.map(y=>by[y].p+by[y].m));
+  const tot=DECS.length,ta=DECS.reduce((a,d)=>a+d.add,0),tm=DECS.reduce((a,d)=>a+d.rm,0);
+  el.innerHTML=`<div class="card"><h3>${tr(["OAK Rayosati qarorlari reestri","Реестр решений Президиума ВАК","Register of OAK Presidium decisions"])}</h3>
+   <p class="note" style="margin:4px 0 8px">${tr(["Har bir qaror: raqami, sanasi, rasmiy e’lon havolasi va unga ko‘ra kiritilgan yoki chiqarilgan jurnallar. Manba: oak.uz e’lonlari va OAK rasmiy ro‘yxati.","Каждое решение: номер, дата, ссылка на объявление и включённые/исключённые журналы. Источник: объявления oak.uz и официальный перечень.","Each decision: number, date, link to the official notice and the journals it added or removed. Source: oak.uz notices and the official OAK list."])}</p>
+   <div class="sumrow"><span class="pill"><b>${fmt(tot)}</b> ${tr(["qaror","решений","decisions"])}</span><span class="pill" style="color:var(--ok)"><b>+${fmt(ta)}</b> ${tr(["kiritish","включений","additions"])}</span><span class="pill" style="color:var(--bad)"><b>−${fmt(tm)}</b> ${tr(["chiqarish","исключений","removals"])}</span></div>
+   <div class="bars">${ys.slice(0,12).map(y=>`<div class="br"><button class="decl" data-qy="${y}" style="text-align:left;${QS.y===y?"font-weight:700":""}">${y}</button><div class="tr"><span class="p" style="width:${by[y].p/mx*100}%"></span><span class="m" style="width:${by[y].m/mx*100}%"></span></div><span class="note">+${by[y].p} / −${by[y].m}</span></div>`).join("")}</div></div>
+   <div class="card"><div class="search" style="margin:12px 0 6px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="qSearch" type="search" value="${esc(QS.q)}" placeholder="${esc(tr(["Qaror raqami yoki jurnal nomi…","Номер решения или название журнала…","Decision number or journal title…"]))}"></div>
+   <p class="note" id="qCount" style="margin:2px 0 4px"></p><div id="qList"></div></div>
+   <div class="card"><h3>${tr(["OAK e’lonlari (ilmiy nashrlar)","Объявления ВАК (научные издания)","OAK notices (scientific publications)"])}</h3><div class="timeline">${ANNS.map(a=>`<div class="tl"><time>${esc(a.date)}</time><div><b>${esc(a.title)}</b>${a.summary&&a.summary!==a.title?`<p>${esc(a.summary.slice(0,260))}${a.summary.length>260?"…":""}</p>`:""}${safeUrl(a.url)?`<p><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.url.replace("https://",""))}</a></p>`:""}</div></div>`).join("")}</div></div>`;
+  renderDecisionList();
+}
+function renderDecisionList(){
+  const box=$("#qList");if(!box)return;const q=QS.q.toLowerCase();
+  const arr=DECS.filter(d=>(!QS.y||(d.date||"").startsWith(QS.y))&&(!q||d.no.toLowerCase().includes(q)||(d.v||[]).some(v=>v.toLowerCase().includes(q))||d.j.some(x=>x.n.toLowerCase().includes(q))));
+  $("#qCount").textContent=`${fmt(arr.length)} / ${fmt(DECS.length)}`+(QS.y?` · ${QS.y}`:"");
+  box.innerHTML=arr.slice(0,200).map(d=>{const lbl=d.label||("№ "+((d.v&&d.v[0])||d.no));const u=safeUrl(d.url);
+    return `<details class="dec" id="dec-${esc(d.no)}"><summary><span class="no">${esc(lbl)}</span><span class="dt">${esc((d.date||"").split("-").reverse().join("."))}${d.dconf===false?` <span class="tag warn" title="${esc(tr(["Ro‘yxatdagi sanalar bir-biriga mos emas","Даты в перечне расходятся","Dates in the list disagree"]))}">?</span>`:""}</span><span class="ct">${d.add?`<b class="p">+${d.add}</b> `:""}${d.rm?`<b class="m">−${d.rm}</b>`:""}</span>${u?`<a href="${esc(u)}" target="_blank" rel="noopener" class="note">${esc(u.replace("https://",""))}</a>`:`<span class="note">${esc(d.dsrc||"")}</span>`}</summary>
+      ${d.ann?`<p class="note" style="margin:6px 0 0">${esc(d.ann)}</p>`:""}
+      <ul>${d.j.map(x=>`<li>${x.k==="remove"?"<b style='color:var(--bad)'>−</b>":"<b style='color:var(--ok)'>+</b>"} ${x.id?`<a class="jl" data-jid="${esc(x.id)}">${esc(x.n)}</a>`:esc(x.n)} <span class="note mono">${x.c.map(esc).join(", ")}</span></li>`).join("")||`<li class="note">${tr(["Jurnallar ro‘yxati e’lon matnida","Список журналов в тексте объявления","Journal list is in the notice text"])}</li>`}</ul></details>`}).join("")||`<div class="empty"><b>${t("noRes")}</b></div>`;
+}
+
+/* ── status on a date ── */
+const APPROX_FROM=/^\d{4}-01-01$/;
+function statusAt(j,code,date){
+  // returns {v:"ok"|"no"|"mid"|"unk", why}
+  if(j.t==="I"){
+    const ix=j.ix||[];const A=ix.some(x=>x==="Scopus"||x.startsWith("WoS"));const B=ix.some(x=>["AGRIS","CAS","GeoRef","PubMed","Compendex"].includes(x));
+    if(j.disc){const dd=typeof j.disc==="string"?j.disc:"";if(dd&&date>=dd)return {v:"no",why:tr(["Scopus’dan chiqarilgan","Исключён из Scopus","Discontinued in Scopus"])+" ("+dd+")"};if(!dd)return {v:"mid",why:tr(["Scopus’dan chiqarilgan; qamrov davrini tekshiring","Исключён из Scopus; проверьте период охвата","Discontinued in Scopus; check coverage years"])}}
+    if(A)return {v:"ok",why:tr(["A toifa baza (Scopus/WoS) — maqola baza qamrovida ekanini tekshiring","База категории A (Scopus/WoS) — проверьте, что статья в охвате базы","Category A database (Scopus/WoS) — confirm the article is covered"])};
+    if(B)return {v:"ok",why:tr(["B toifa baza","База категории B","Category B database"])};
+    return {v:"no",why:tr(["OAK ro‘yxatida yo‘q va A/B/C bazada tasdiqlanmagan","Нет в перечне ВАК и не подтверждён в базах A/B/C","Not on the OAK list and not confirmed in A/B/C databases"])};
+  }
+  const es=(j.iv||[]).filter(e=>e[0]===code);
+  if(!es.length)return {v:"no",why:tr(["Bu fan tarmog‘i bo‘yicha ro‘yxatda yo‘q","Нет в перечне по этой отрасли","Not listed for this field"])};
+  let best=null;
+  for(const [c,f,to] of es){
+    if(to==="?"){best=best||{v:"unk",why:tr(["Chiqarilgan, sanasi noma’lum","Исключён, дата неизвестна","Removed, date unknown"])};continue}
+    if(f&&date<f){if(APPROX_FROM.test(f))best=best&&best.v==="ok"?best:{v:"unk",why:tr(["2019-yilgi ro‘yxatdan oldingi holat aniqlanmagan","Статус до перечня 2019 г. не установлен","Status before the 2019 list not established"])};else if(!best||best.v==="no")best={v:"no",why:tr(["Hali kiritilmagan, kiritilgan sana: ","Ещё не включён, дата включения: ","Not yet listed; listed from "])+f.split("-").reverse().join(".")};continue}
+    if(to&&date>=to){if(!best)best={v:"no",why:tr(["Chiqarilgan: ","Исключён: ","Removed: "])+to.split("-").reverse().join(".")};continue}
+    const fs=f?(APPROX_FROM.test(f)?f.slice(0,4)+tr([" (yil)"," (год)"," (year)"]):f.split("-").reverse().join(".")):"";
+    return {v:"ok",why:(f?tr(["Ro‘yxatda: ","В перечне с ","Listed from "])+fs:tr(["Ro‘yxatda","В перечне","Listed"]))+(to?" — "+to.split("-").reverse().join("."):"")};
+  }
+  return best||{v:"unk",why:"?"};
+}
+const VDL={ok:["Hisoblanadi","Засчитывается","Counts"],no:["Hisoblanmaydi","Не засчитывается","Does not count"],mid:["Tekshirish kerak","Требует проверки","Needs checking"],unk:["Aniqlanmagan","Не установлено","Undetermined"]};
+function vdHTML(v){return `<span class="vd ${v}"><i></i>${esc(tr(VDL[v]))}</span>`}
+const TODAY=new Date().toISOString().slice(0,10);
+function provCard(j){
+  const li=LI();const pv=j.pv||{};const lvl=pv.lvl||(j.t==="I"?(j.src?"B":"C"):"C");
+  const codes=j.t==="I"?[]:[...new Set(j.cd.map(c=>c[0]))];
+  const decs=[...new Set(j.cd.map(c=>decKey(c[4])).filter(k=>k&&DECMAP[k]))];
+  const cite=`Jurnallar atlasi, ${tr(["versiya","версия","version"])} ${META.version||META.built||""}: «${j.n}»${j.ip||j.ie?" (ISSN "+(j.ip||j.ie)+")":""}. ${tr(["Murojaat","Дата обращения","Accessed"])}: ${TODAY.split("-").reverse().join(".")}.`;
+  return `<div class="card"><h3>${tr(["Ishonchlilik va manba","Достоверность и источник","Reliability and provenance"])}</h3>
+   ${kv(tr(["Tekshirish darajasi","Уровень проверки","Verification level"]),`<span class="lvl ${lvl}">${lvl}</span> <span class="note">${esc((LV[lvl]||LV.C)[li])}</span>`)}
+   ${j.t!=="I"?kv(tr(["OAK ro‘yxati bilan solishtirilgan","Сверено с перечнем ВАК","Checked against OAK list"]),pv.oak?esc(pv.oak.split("-").reverse().join(".")):"—"):""}
+   ${decs.length?kv(tr(["Qarorlar","Решения","Decisions"]),decs.map(k=>`<button class="decl" data-dec="${esc(k)}">${esc(DECMAP[k].label||"№ "+(DECMAP[k].v[0]||k))}</button>`).join(" · ")):""}
+   ${kv(tr(["Ma’lumotlar versiyasi","Версия данных","Data version"]),esc(META.version||META.built||""))}
+   ${kv(tr(["Iqtibos","Цитирование","Cite"]),`<span class="note">${esc(cite)}</span> <button class="copy" id="citeBtn" data-cite="${esc(cite)}">${t("copy")}</button>`)}
+   ${window.CLOUD&&CLOUD.enabled?`<div class="btnrow"><button class="btn" data-report="${esc(j.id)}">${tr(["Xato haqida xabar berish","Сообщить об ошибке","Report an error"])}</button></div><div id="repBox"></div>`:""}
+   <h3>${tr(["Maqola sanasidagi holat","Статус на дату публикации","Status on the publication date"])}</h3>
+   <div class="tt-row" data-tj="${esc(j.id)}"><label class="fld">${tr(["Sana","Дата","Date"])}<input type="date" id="ttDate" value="${TODAY}"></label>
+   ${codes.length?`<label class="fld">${tr(["Fan tarmog‘i","Отрасль","Field"])}<select id="ttCode">${codes.map(c=>`<option value="${c}" ${S.fields.has(c)?"selected":""}>${c} · ${esc(FIELDS[c]?.[li]||"")}</option>`).join("")}</select></label>`:""}</div>
+   <div class="tt-res" id="ttRes"></div></div>`;
+}
+let TTJ=null;
+function renderTT(){const row=document.querySelector("[data-tj]");if(!row)return;const j=DATA.find(x=>x.id===row.dataset.tj);if(!j)return;
+  const d=$("#ttDate").value||TODAY;const c=$("#ttCode")?$("#ttCode").value:"";const r=statusAt(j,c,d);$("#ttRes").innerHTML=vdHTML(r.v)+` <span class="note">${esc(r.why)}</span>`;}
+const MOJ={"январ":1,"феврал":2,"март":3,"апрел":4,"май":5,"мая":5,"июн":6,"июл":7,"август":8,"сентябр":9,"октябр":10,"ноябр":11,"декабр":12};
+function isoD(s){s=String(s||"").trim();let m=s.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);if(m)return `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
+  m=s.toLowerCase().match(/(\d{1,2})\s+([а-яўқғҳ]+)\s+(\d{4})/);if(m){for(const k in MOJ)if(m[2].startsWith(k))return `${m[3]}-${String(MOJ[k]).padStart(2,"0")}-${m[1].padStart(2,"0")}`}
+  m=s.match(/^(\d{4})/);return m?m[1]+"-01-01":""}
+function ivFromCd(j){return j.cd.filter(c=>Array.isArray(c)&&c.length>=4).map(c=>{const rm=/chiqar/i.test(c[1]||"");let f=isoD(c[2]),to=rm?(isoD(c[3])||"?"):"";if(to&&to!=="?"&&f&&to<f)f="";return [c[0],f,to]})}
+
+/* ── checker ── */
+const TRL={"а":"a","б":"b","в":"v","г":"g","д":"d","е":"e","ё":"yo","ж":"j","з":"z","и":"i","й":"y","к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r","с":"s","т":"t","у":"u","ф":"f","х":"x","ц":"ts","ч":"ch","ш":"sh","щ":"sh","ъ":"","ы":"i","ь":"","э":"e","ю":"yu","я":"ya","ў":"o","қ":"q","ғ":"g","ҳ":"h"};
+function tkey(s){s=String(s||"").normalize("NFKC").toLowerCase().replace(/\[чиқарилган\]|\(\d{4}\)/g,"").replace(/\(https?:\/\/[^)]*\)/g,"").replace(/[ʻ‘’'`ʼ]/g,"");
+  s=[...s].map(c=>TRL[c]??c).join("");s=s.replace(/jurnali|journal|журнали|jurnal|ilmiy|илмий|elektron|электрон/g,"");return s.replace(/[^a-z0-9]+/g,"")}
+const STOP=new Set(["of","the","and","for","in","on","va","i","и","journal","jurnali","international","scientific","research"]);
+function toks(s){return String(s||"").normalize("NFKC").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>2&&!STOP.has(w))}
+let IDX=null;
+function buildIdx(){IDX={issn:new Map(),key:new Map()};for(const j of DATA){for(const i of [j.ip,j.ie])if(i){const k=i.toUpperCase();(IDX.issn.get(k)||IDX.issn.set(k,[]).get(k)).push(j)}
+  for(const n of [j.n,j.ne,...(j.nv||[])])if(n){const k=tkey(n);if(k.length>2)(IDX.key.get(k)||IDX.key.set(k,[]).get(k)).push(j)}}}
+function findJ(q){
+  const im=q.match(/\b(\d{4})-?(\d{3}[\dXx])\b/);
+  if(im){const k=(im[1]+"-"+im[2]).toUpperCase();const r=IDX.issn.get(k);if(r)return {m:"issn",js:[...new Set(r)]}}
+  const name=q.replace(/\b\d{4}-?\d{3}[\dXx]\b/g,"").replace(/\b\d{2}\.\d{2}\.\d{4}\b|\b\d{4}-\d{2}-\d{2}\b/g,"").replace(/[;|\t]+/g," ").trim();
+  if(!name)return {m:"none",js:[]};
+  const r=IDX.key.get(tkey(name));if(r)return {m:"name",js:[...new Set(r)]};
+  const qt=toks(name);if(!qt.length)return {m:"none",js:[]};
+  let best=[],bs=0;const qs=new Set(qt);
+  for(const j of DATA){const jt=new Set(toks(j.n+" "+(j.ne||"")));let inter=0;for(const w of qs)if(jt.has(w))inter++;if(!inter)continue;const sc=inter/(qs.size+jt.size-inter);if(sc>bs+1e-9){bs=sc;best=[j]}else if(Math.abs(sc-bs)<1e-9)best.push(j)}
+  return bs>=0.6?{m:"fuzzy",js:best.slice(0,3),score:bs}:{m:"none",js:[]};
+}
+let CK=[];
+const CK_EXAMPLE=`0003-701X
+Mexanika muammolari jurnali
+Development of science; 01.05.2026
+O‘zbekiston fizika jurnali; 15.03.2018
+Journal of Natural Products
+Aging`;
+function renderChecker(force){
+  const el=$("#docK");if(!el||(el.dataset.ready===L&&!force))return;const keep=$("#ckIn")?$("#ckIn").value:"";const hadOut=CK.length;el.dataset.ready=L;const li=LI();
+  el.innerHTML=`<div class="card"><h3>${tr(["Maqolalar ro‘yxatini tekshirish","Проверка списка публикаций","Check a list of publications"])}</h3>
+   <p class="note" style="margin:4px 0 0">${tr(["Har qatorga bitta jurnal: ISSN yoki nom. Qator oxiriga maqola sanasini qo‘shish mumkin (KK.OO.YYYY). Natija OAK qarorlari sanalari bo‘yicha hisoblanadi.","По одному журналу в строке: ISSN или название. В конце строки можно указать дату статьи (ДД.ММ.ГГГГ). Статус рассчитывается по датам решений ВАК.","One journal per line: ISSN or title. Optionally end a line with the article date (DD.MM.YYYY). Status is computed from OAK decision dates."])}</p>
+   <div class="ck-grid"><textarea id="ckIn" spellcheck="false" placeholder="0003-701X\nO‘zbekiston fizika jurnali; 15.03.2024"></textarea>
+    <div><label class="fld">${tr(["Fan tarmog‘i (shifr)","Отрасль (шифр)","Field (code)"])}<select id="ckCode"><option value="">${tr(["Barcha tarmoqlar","Все отрасли","Any field"])}</option>${FKEYS.map(c=>`<option value="${c}">${c}.00.00 · ${esc(FIELDS[c][li])}</option>`).join("")}</select></label>
+     <label class="fld">${tr(["Maqola sanasi (standart)","Дата статьи (по умолчанию)","Article date (default)"])}<input type="date" id="ckDate" value="${TODAY}"></label>
+     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="ckRun">${tr(["Tekshirish","Проверить","Check"])}</button><button class="btn" id="ckEx">${tr(["Namuna","Пример","Example"])}</button></div>
+     <label class="fld" style="margin-top:12px">${tr(["Fayldan yuklash (.txt, .csv, .bib, .ris)","Загрузить из файла (.txt, .csv, .bib, .ris)","Load from file (.txt, .csv, .bib, .ris)"])}<input type="file" id="ckFile" accept=".txt,.csv,.bib,.ris,text/plain"></label></div></div></div>
+   <div class="card" id="ckOut" hidden></div>
+   <div class="card"><h3>${tr(["Qanday hisoblanadi","Как рассчитывается","How it is computed"])}</h3><ul style="font-size:13px;margin:6px 0 14px;padding-left:18px;display:flex;flex-direction:column;gap:4px">
+    <li>${tr(["Milliy, MDH va xorijiy (OAK) jurnallar: maqola sanasi jurnal shu shifr bo‘yicha ro‘yxatda bo‘lgan oraliqqa tushsa — hisoblanadi. Chiqarilishidan oldin chop etilgan maqolalar hisobga olinadi (OAK, 13.06.2026 e’loni).","Национальные, СНГ и зарубежные (ВАК): засчитывается, если дата статьи попадает в период нахождения журнала в перечне по шифру. Статьи до исключения учитываются (объявление ВАК 13.06.2026).","National, CIS and foreign OAK-list journals: counts if the article date falls within the period the journal was listed for that field. Articles published before removal still count (OAK notice of 13 Jun 2026)."])}</li>
+    <li>${tr(["Xalqaro jurnallar: OAK A/B/C toifali bazalarda (Scopus, WoS, AGRIS, CAS, GeoRef, PubMed, Compendex) indekslanishi. Scopus’dan chiqarilgan bo‘lsa, chiqarilgan sanadan keyingi maqola hisoblanmaydi.","Международные журналы: индексация в базах категорий A/B/C (Scopus, WoS, AGRIS, CAS, GeoRef, PubMed, Compendex). После исключения из Scopus статьи не засчитываются.","International journals: indexing in OAK category A/B/C databases (Scopus, WoS, AGRIS, CAS, GeoRef, PubMed, Compendex). After Scopus discontinuation, later articles do not count."])}</li>
+    <li>${tr(["“2019 йил” kabi aniq bo‘lmagan sanalar oldidagi holat “aniqlanmagan” deb ko‘rsatiladi. Yakuniy qaror ilmiy kengash va OAK tomonidan qabul qilinadi.","Статус до неточных дат вида «2019 йил» показывается как «не установлено». Окончательное решение принимают учёный совет и ВАК.","Status before imprecise dates such as “2019 йил” is shown as undetermined. The final decision rests with the scientific council and OAK."])}</li></ul></div>`;
+  if(keep){$("#ckIn").value=keep;if(hadOut)runChecker()}
+}
+function runChecker(){
+  if(!IDX)buildIdx();const code=$("#ckCode").value;const dd=$("#ckDate").value||TODAY;
+  const lines=$("#ckIn").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,500);
+  CK=lines.map(line=>{
+    let date=dd;const m1=line.match(/\b(\d{2})\.(\d{2})\.(\d{4})\b/),m2=line.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
+    if(m1)date=`${m1[3]}-${m1[2]}-${m1[1]}`;else if(m2)date=m2[0];
+    const f=findJ(line);
+    if(!f.js.length)return {line,date,v:"unk",why:tr(["Bazada topilmadi — ISSN bilan qayta urinib ko‘ring","Не найдено в базе — попробуйте ISSN","Not found — try the ISSN"]),m:"none"};
+    const res=f.js.map(j=>{const cs=j.t==="I"?[""]:(code?[code]:[...new Set(j.cd.map(c=>c[0]))]);let best=null;
+      for(const c of cs){const r=statusAt(j,c,date);r.c=c;const rank={ok:3,mid:2,unk:1,no:0}[r.v];if(!best||rank>{ok:3,mid:2,unk:1,no:0}[best.v])best=r}
+      if(j.ow&&j.ow.length&&best.v==="ok")best={...best,v:"mid",why:best.why+" · ⚠ "+j.ow.map(w=>warnText(w)).join("; ")};
+      return {j,...best}});
+    res.sort((a,b)=>({ok:3,mid:2,unk:1,no:0}[b.v])-({ok:3,mid:2,unk:1,no:0}[a.v]));
+    const r=res[0];if(f.m==="fuzzy"&&r.v==="ok")r.v="mid";
+    if(r.v==="ok"&&res.slice(1).some(x=>x.j.ow&&x.j.ow.length)){r.v="mid";r.why+=" · "+tr(["Shu nomli boshqa jurnal OAK ogohlantirishiga ega — ISSN bilan aniqlang","Одноимённый журнал имеет предупреждение ВАК — уточните по ISSN","A same-name title carries an OAK warning — disambiguate by ISSN"])}
+    return {line,date,v:r.v,why:r.why+(f.m==="fuzzy"?" · "+tr(["taxminiy moslik","приблизительное совпадение","approximate match"]):""),m:f.m,j:r.j,c:r.c,alt:res.slice(1).map(x=>x.j)};
+  });
+  const cnt={ok:0,no:0,mid:0,unk:0};CK.forEach(r=>cnt[r.v]++);
+  const out=$("#ckOut");out.hidden=false;
+  out.innerHTML=`<h3>${tr(["Natija","Результат","Result"])}</h3><div class="sumrow">${["ok","mid","unk","no"].map(v=>`<span class="pill">${vdHTML(v)} <b>${cnt[v]}</b></span>`).join("")}
+   <span class="grow"></span><button class="btn" data-ckx="html">${tr(["Hisobot (HTML)","Отчёт (HTML)","Report (HTML)"])}</button><button class="btn" data-ckx="csv">CSV</button>${window.CLOUD&&CLOUD.user?`<button class="btn" id="ckSave">${tr(["Saqlash","Сохранить","Save"])}</button>`:""}</div>
+   <div class="tbl ck-tbl"><table><thead><tr><th>#</th><th>${tr(["Kiritilgan","Ввод","Input"])}</th><th>${tr(["Jurnal","Журнал","Journal"])}</th><th>${tr(["Sana","Дата","Date"])}</th><th>${tr(["Xulosa","Вывод","Verdict"])}</th></tr></thead><tbody>
+   ${CK.map((r,i)=>`<tr><td>${i+1}</td><td class="mono">${esc(r.line)}</td><td>${r.j?`<a class="jl" data-jid="${esc(r.j.id)}">${esc(r.j.n)}</a><small>${esc(TYPES[r.j.t][LI()])}${r.j.ip||r.j.ie?" · "+esc(r.j.ip||r.j.ie):""}${r.c?" · "+r.c+".00.00":""}${r.m==="issn"?" · ISSN":""}</small>${r.alt&&r.alt.length?`<small>${tr(["Boshqa mosliklar","Другие совпадения","Other matches"])}: ${r.alt.map(a=>`<a class="jl" data-jid="${esc(a.id)}">${esc(a.n)}</a>`).join(", ")}</small>`:""}`:"—"}</td><td class="mono">${esc(r.date.split("-").reverse().join("."))}</td><td>${vdHTML(r.v)}<small>${esc(r.why)}</small></td></tr>`).join("")}</tbody></table></div>
+   <p class="note" style="margin:8px 0 12px">${t("ver")} ${esc(META.version||"")} · OAK ${esc((META.oak_date||"").split("-").reverse().join("."))}</p>`;
+}
+async function exportChecker(kind){
+  if(!CK.length)return;const stamp=new Date().toISOString().slice(0,16).replace("T"," ");const code=$("#ckCode").value;
+  const rows=CK.map((r,i)=>({"#":i+1,"Input":r.line,"Journal":r.j?r.j.n:"","ISSN":r.j?(r.j.ip||r.j.ie||""):"","Type":r.j?TYPES[r.j.t][LI()]:"","Field":r.c?r.c+".00.00":"","Date":r.date,"Verdict":tr(VDL[r.v]),"Reason":r.why,"Match":r.m}));
+  let data,name;
+  if(kind==="csv"){data=toCSV(rows);name=`jurnal_tekshiruv_${stamp.slice(0,10)}.csv`}
+  else{const h=Object.keys(rows[0]);
+    data=`<!DOCTYPE html><html lang="${L}"><head><meta charset="utf-8"><title>Jurnallar atlasi — ${esc(tr(["tekshiruv hisoboti","отчёт проверки","check report"]))}</title><style>body{font:13px/1.5 -apple-system,Segoe UI,Arial,sans-serif;margin:32px;color:#111}h1{font-size:20px;margin:0 0 4px}table{border-collapse:collapse;width:100%;margin-top:14px}th,td{border:1px solid #ccc;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f2f2f2}.m{color:#555;font-size:12px}</style></head><body>
+<h1>Jurnallar atlasi — ${esc(tr(["nashrlarni tekshirish hisoboti","отчёт проверки публикаций","publication check report"]))}</h1>
+<div class="m">${esc(tr(["Yaratilgan","Сформирован","Generated"]))}: ${esc(stamp)} · ${esc(t("ver"))} ${esc(META.version||"")} · OAK ${esc(META.oak_date||"")} · ${esc(tr(["Shifr","Шифр","Field"]))}: ${esc(code?code+".00.00":tr(["barchasi","все","any"]))}</div>
+<div class="m">${esc(tr(["Manbalar","Источники","Sources"]))}: ${(META.sources||[]).map(s=>esc(s.n)+" ("+esc(s.u)+")").join("; ")}</div>
+<table><thead><tr>${h.map(k=>`<th>${esc(k)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${h.map(k=>`<td>${esc(r[k])}</td>`).join("")}</tr>`).join("")}</tbody></table>
+<p class="m">${esc(tr(["Hisobot ma’lumot uchun. Yakuniy qaror ilmiy kengash va OAK tomonidan qabul qilinadi.","Отчёт носит справочный характер. Окончательное решение принимают учёный совет и ВАК.","For reference only. The final decision rests with the scientific council and OAK."]))}</p></body></html>`;
+    name=`jurnal_tekshiruv_${stamp.slice(0,10)}.html`}
+  if(DL){try{await DL.save({filename:name,data});toast(t("expDone",{n:fmt(rows.length)}));return}catch(e){if(e&&e.code==="declined"){toast(t("expDecl"));return}}}
+  const ok=await copyText(kind==="csv"?data:toCSV(rows));toast(ok?t("expNo"):t("expNo").split(".")[0]);
+}
+
+
+document.addEventListener("click",e=>{
+  const d=e.target.closest("[data-dec]");if(d){e.preventDefault();e.stopPropagation();gotoDecision(d.dataset.dec);return}
+  const jl=e.target.closest("[data-jid]");if(jl){e.preventDefault();openDetail(jl.dataset.jid);return}
+  if(e.target.closest("#ckRun")){runChecker();return}
+  if(e.target.closest("#ckEx")){$("#ckIn").value=CK_EXAMPLE;runChecker();return}
+  const ex=e.target.closest("[data-ckx]");if(ex){exportChecker(ex.dataset.ckx);return}
+  const qy=e.target.closest("[data-qy]");if(qy){QS.y=QS.y===qy.dataset.qy?"":qy.dataset.qy;renderDecisions();return}
+  const cite=e.target.closest("#citeBtn");if(cite){copyText(cite.dataset.cite);return}
+},true);
+document.addEventListener("input",e=>{
+  if(e.target.id==="qSearch"){clearTimeout(e.target._t);e.target._t=setTimeout(()=>{QS.q=e.target.value.trim();renderDecisionList()},150)}
+});
+document.addEventListener("change",e=>{
+  if(e.target.id==="ttDate"||e.target.id==="ttCode")renderTT();
+});
+
+/* ───────── v3: favourites, account, files, reports, realtime ───────── */
+let FAV=(()=>{try{return new Set(JSON.parse(localStorage.getItem("oakFav")||"[]"))}catch(e){return new Set()}})();
+function saveFav(){try{localStorage.setItem("oakFav",JSON.stringify([...FAV]))}catch(e){}}
+async function toggleFav(id){
+  const on=!FAV.has(id);on?FAV.add(id):FAV.delete(id);saveFav();
+  document.querySelectorAll(`[data-fav="${CSS.escape(id)}"]`).forEach(b=>{b.setAttribute("aria-pressed",on);b.textContent=(on?"★ ":"☆ ")+tr(["Saralash","В избранное","Save"])});
+  if(S.onlyFav)update(true);
+  if(window.CLOUD&&CLOUD.user){try{await CLOUD.favorites.set(id,on)}catch(e){toast(e.message)}}
+}
+async function syncFav(){
+  if(!(window.CLOUD&&CLOUD.user))return;
+  try{const remote=new Set(await CLOUD.favorites.list());for(const id of FAV)if(!remote.has(id))await CLOUD.favorites.set(id,true);for(const id of remote)FAV.add(id);saveFav()}catch(e){}
+}
+function onLive(){pullStore().then(n=>{syncLine();update(true);renderDocs();toast(tr(["Yangi o‘zgarishlar yuklandi","Загружены новые изменения","New changes loaded"]))}).catch(()=>{})}
+function acctLabel(){const b=$("#btnAcct");if(!b)return;b.hidden=!(window.CLOUD&&CLOUD.enabled);const u=CLOUD.user;$("#acctLbl").textContent=u?(u.email||"").split("@")[0]:t("acct")}
+function initAcct(){acctLabel();syncFav();CLOUD.onAuth(()=>{acctLabel();syncFav();if($("#drawer").classList.contains("open")&&$("#dBody .acct"))openAccount()})}
+async function openAccount(){
+  const u=CLOUD.user;
+  $("#dTitle").innerHTML=`<h2>${esc(u?tr(["Shaxsiy kabinet","Личный кабинет","Account"]):tr(["Kirish","Вход","Sign in"]))}</h2>${u?`<div class="sub">${esc(u.email||"")}</div>`:""}`;
+  let b=`<div class="acct">`;
+  if(!u){
+    b+=`<div class="card"><h3>${tr(["E-pochta orqali","По e-mail","By e-mail"])}</h3><p class="note">${tr(["Pochtangizga kirish havolasi yuboriladi. Parol kerak emas.","На почту придёт ссылка для входа. Пароль не нужен.","A sign-in link is sent to your inbox. No password needed."])}</p>
+      <input type="email" id="acEmail" autocomplete="email" placeholder="name@example.uz"><div class="btnrow"><button class="btn pri" id="acSend">${tr(["Havola yuborish","Отправить ссылку","Send link"])}</button><button class="btn" id="acGh">GitHub</button></div><p class="note" id="acMsg"></p></div>
+      <div class="card"><h3>${tr(["Kirgandan keyin","После входа","After signing in"])}</h3><ul style="font-size:13px;padding-left:18px">
+      <li>${tr(["Saralangan jurnallar barcha qurilmalarda","Избранное на всех устройствах","Favourites on every device"])}</li><li>${tr(["Tekshiruv natijalarini saqlash","Сохранение результатов проверки","Saved check results"])}</li><li>${tr(["Shaxsiy fayllar (ro‘yxatlar, CV)","Личные файлы (списки, CV)","Private files (lists, CV)"])}</li><li>${tr(["Xatolar haqida xabar berish","Сообщения об ошибках","Error reports"])}</li></ul></div>`;
+  }else{
+    let prof={};try{prof=await CLOUD.profile.get()||{}}catch(e){}
+    let checks=[],files=[];try{checks=await CLOUD.checks.list()}catch(e){}try{files=await CLOUD.files.list()}catch(e){}
+    const favs=[...FAV].map(id=>DATA.find(j=>j.id===id)).filter(Boolean);
+    b+=`<div class="card"><h3>${tr(["Profil","Профиль","Profile"])}</h3>
+      <label class="fld">${tr(["Ism","Имя","Name"])}<input id="pfName" value="${esc(prof.display_name||"")}"></label>
+      <label class="fld">${tr(["Tashkilot","Организация","Organisation"])}<input id="pfOrg" value="${esc(prof.organization||"")}"></label>
+      <label class="fld">ORCID<input id="pfOrcid" value="${esc(prof.orcid||"")}" placeholder="0000-0000-0000-0000"></label>
+      <div class="btnrow"><button class="btn pri" id="pfSave">${tr(["Saqlash","Сохранить","Save"])}</button><button class="btn" id="acOut">${tr(["Chiqish","Выйти","Sign out"])}</button></div></div>
+     <div class="card"><h3>${tr(["Saralangan jurnallar","Избранные журналы","Favourite journals"])} (${favs.length})</h3>${favs.map(j=>`<div class="rowx"><a class="jl" data-jid="${esc(j.id)}">${esc(j.n)}</a><button class="copy" data-fav="${esc(j.id)}" aria-pressed="true">★</button></div>`).join("")||`<p class="note">—</p>`}</div>
+     <div class="card"><h3>${tr(["Saqlangan tekshiruvlar","Сохранённые проверки","Saved checks"])}</h3>${checks.map(c=>`<div class="rowx"><span>${esc(c.title||"")} <span class="note">${esc((c.created_at||"").slice(0,10))}</span></span><span><button class="copy" data-ckload="${esc(c.id)}">${tr(["Ochish","Открыть","Open"])}</button><button class="copy" data-ckdel="${esc(c.id)}">✕</button></span></div>`).join("")||`<p class="note">—</p>`}</div>
+     <div class="card"><h3>${tr(["Fayllarim","Мои файлы","My files"])}</h3><input type="file" id="fUp"><p class="note">${tr(["Fayllar faqat sizga ko‘rinadi.","Файлы видны только вам.","Files are visible only to you."])}</p>
+      ${files.map(f=>`<div class="rowx"><span>${esc(f.name)} <span class="note">${fmt(Math.round((f.size||0)/1024))} KB</span></span><span><button class="copy" data-fopen="${esc(f.path)}">${tr(["Ochish","Открыть","Open"])}</button><button class="copy" data-fdel="${esc(f.id)}">✕</button></span></div>`).join("")}</div>`;
+    window._acFiles=files;window._acChecks=checks;
+  }
+  b+=`</div>`;
+  $("#dBody").innerHTML=b;$("#drawer").classList.add("open");$("#drawer").setAttribute("aria-hidden","false");$("#scrim").hidden=false;
+}
+function parseRefFile(name,text){
+  const out=[];
+  if(/\.bib$/i.test(name)){
+    for(const e of text.split(/@\w+\s*\{/).slice(1)){const jm=e.match(/journal\s*=\s*[{"]([^}"]+)[}"]/i);if(!jm)continue;const im=e.match(/issn\s*=\s*[{"]([^}"]+)[}"]/i);const ym=e.match(/year\s*=\s*[{"]?(\d{4})/i);
+      out.push([im?im[1].split(/[ ,;]/)[0]:jm[1].replace(/\s+/g," ").trim(),ym?`01.01.${ym[1]}`:""].filter(Boolean).join("; "))}
+  }else if(/\.ris$/i.test(name)){
+    let cur={};for(const ln of text.split(/\r?\n/)){const m=ln.match(/^([A-Z][A-Z0-9])  - (.*)$/);if(!m)continue;if(m[1]==="TY")cur={};if(["JO","JF","T2"].includes(m[1])&&!cur.j)cur.j=m[2].trim();if(m[1]==="SN")cur.sn=m[2].trim();if(m[1]==="PY"||m[1]==="Y1")cur.y=(m[2].match(/\d{4}/)||[""])[0];if(m[1]==="ER"&&cur.j)out.push([cur.sn||cur.j,cur.y?`01.01.${cur.y}`:""].filter(Boolean).join("; "))}
+  }else{for(const ln of text.split(/\r?\n/)){const v=ln.split(/[,;\t]/).map(x=>x.trim()).filter(Boolean).join("; ");if(v)out.push(v)}}
+  return out;
+}
+document.addEventListener("click",async e=>{
+  const fv=e.target.closest("[data-fav]");if(fv){e.preventDefault();e.stopPropagation();toggleFav(fv.dataset.fav);return}
+  if(e.target.closest("#btnAcct")){openAccount();return}
+  const id=e.target.id;
+  try{
+    if(id==="acSend"){const em=$("#acEmail").value.trim();if(!/^\S+@\S+\.\S+$/.test(em)){$("#acMsg").textContent=tr(["E-pochtani tekshiring","Проверьте e-mail","Check the e-mail"]);return}await CLOUD.signInEmail(em);$("#acMsg").textContent=tr(["Havola yuborildi — pochtangizni oching.","Ссылка отправлена — проверьте почту.","Link sent — check your inbox."]);return}
+    if(id==="acGh"){await CLOUD.signInGitHub();return}
+    if(id==="acOut"){await CLOUD.signOut();closeDrawer();return}
+    if(id==="pfSave"){await CLOUD.profile.save({display_name:$("#pfName").value.trim(),organization:$("#pfOrg").value.trim(),orcid:$("#pfOrcid").value.trim()});toast(tr(["Saqlandi","Сохранено","Saved"]));return}
+    if(id==="ckSave"){const title=($("#ckIn").value.split(/\n/)[0]||"").slice(0,60)+` (${CK.length})`;await CLOUD.checks.save({title,field:$("#ckCode").value,date:$("#ckDate").value,input:$("#ckIn").value,result:CK.map(r=>({line:r.line,date:r.date,v:r.v,why:r.why,jid:r.j?r.j.id:null,c:r.c||null})),version:META.version});toast(tr(["Tekshiruv saqlandi","Проверка сохранена","Check saved"]));return}
+    const cl=e.target.closest("[data-ckload]");if(cl){const c=(window._acChecks||[]).find(x=>x.id===cl.dataset.ckload);if(c){closeDrawer();setTab("k");renderChecker(true);$("#ckIn").value=c.input||"";if(c.field)$("#ckCode").value=c.field;if(c.check_date)$("#ckDate").value=c.check_date;runChecker()}return}
+    const cd=e.target.closest("[data-ckdel]");if(cd){await CLOUD.checks.remove(cd.dataset.ckdel);openAccount();return}
+    const fo=e.target.closest("[data-fopen]");if(fo){const u=await CLOUD.files.url(fo.dataset.fopen);window.open(u,"_blank","noopener");return}
+    const fd=e.target.closest("[data-fdel]");if(fd){const f=(window._acFiles||[]).find(x=>x.id===fd.dataset.fdel);if(f){await CLOUD.files.remove(f);openAccount()}return}
+    const rp=e.target.closest("[data-report]");if(rp){if(!CLOUD.user){openAccount();return}$("#repBox").innerHTML=`<label class="fld">${tr(["Nima noto‘g‘ri? (manba havolasi bilan)","Что неверно? (со ссылкой на источник)","What is wrong? (with a source link)"])}<textarea id="repMsg" rows="4" style="border:1px solid var(--sep);border-radius:9px;padding:8px;background:var(--surface2)"></textarea></label><div class="btnrow"><button class="btn pri" id="repSend" data-jid-r="${esc(rp.dataset.report)}">${tr(["Yuborish","Отправить","Send"])}</button></div>`;return}
+    if(id==="repSend"){const msg=$("#repMsg").value.trim();if(msg.length<10)return;await CLOUD.reports.submit(e.target.dataset.jidR,msg);$("#repBox").innerHTML=`<p class="note">${tr(["Rahmat! Xabar tahririyatga yuborildi.","Спасибо! Сообщение отправлено редакции.","Thank you — sent to the editors."])}</p>`;return}
+  }catch(err){toast(err.code==="auth"?tr(["Avval tizimga kiring","Сначала войдите","Sign in first"]):(err.message||String(err)))}
+},true);
+document.addEventListener("change",async e=>{
+  if(e.target.id==="ckFile"){const f=e.target.files[0];if(!f)return;if(f.size>5*1048576){toast("> 5 MB");return}const txt=await f.text();const lines=parseRefFile(f.name,txt);$("#ckIn").value=lines.slice(0,500).join("\n");toast(`${lines.length} ${tr(["qator o‘qildi","строк прочитано","lines read"])}`);if(lines.length)runChecker()}
+  if(e.target.id==="fUp"){const f=e.target.files[0];if(!f)return;try{await CLOUD.files.upload(f);toast(tr(["Fayl yuklandi","Файл загружен","File uploaded"]));openAccount()}catch(err){toast(err.message)}}
+});
+
+/* ───────── boot ───────── */
+(async function boot(){
+  let tab="j";try{tab=localStorage.getItem("oakTab")||"j"}catch(e){}
+  setTab(tab);applyLang();
+  try{await loadBase()}catch(e){$("#list").innerHTML=`<div class="empty"><b>data.json</b>${esc(e.message)}</div>`;return}
+  syncLine();update();renderDocs();
+  loadDecisions();
+  if(window.claude&&window.claude.use){
+    claude.use("downloads").then(d=>{DL=d}).catch(()=>{});
+    claude.use("sample").then(s=>{SAMPLE=s}).catch(()=>{});
+    claude.use("db").then(async db=>{DB=db;if(!db)return;try{const n=await pullStore();if(n||SYNC){syncLine();update(true);renderDocs()}}catch(e){}}).catch(()=>{});
+  }else if(window.CLOUD){
+    DL=CLOUD.downloads;
+    CLOUD.ready.then(async ok=>{if(!ok)return;DB=CLOUD.db;initAcct();
+      try{const n=await pullStore();if(n||SYNC){syncLine();update(true);renderDocs()}}catch(e){}
+      try{CLOUD.subscribe(onLive)}catch(e){}});
+  }
+  if(location.hash.startsWith("#j-"))openDetail(decodeURIComponent(location.hash.slice(3)));
+})();
+</script>
+
+</body></html>

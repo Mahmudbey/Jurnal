@@ -1,0 +1,20 @@
+{
+ "_note": "Qo'lda tekshirilgan istisnolar. skip_ids: avtomatik kod qo'shilmaydigan jurnallar; ignore_live_names: OAK ro'yxatidagi jurnal bo'lmagan yoki noaniq qatorlar.",
+ "skip_ids": [
+  "oak851"
+ ],
+ "ignore_live_names": [
+  "Bulletin of TUIT: Management and Communication Technologies",
+  "See the publication of Asian Countries: number 12 (Indian Journal of Science and Technology)"
+ ],
+ "decision_urls": {
+  "D2026-06-10": "https://oak.uz/pages/30601",
+  "386": "https://oak.uz/pages/30617"
+ },
+ "merge": [
+  [
+   "oak832",
+   "oak1009"
+  ]
+ ]
+}
