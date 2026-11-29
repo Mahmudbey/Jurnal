@@ -31,7 +31,7 @@ OAK_LIST = 'https://journal-statistics-oak.vercel.app/'
 OAK_SITE = 'https://oak.uz/api/public/site'
 OAK_MAT = 'https://oak.uz/api/materiallar/{}'
 OAK_LIST_PAGE = 'https://oak.uz/pages/31738'
-UA = {'User-Agent': 'jurnallar-atlasi-sync/1.0 (+https://github.com/Mahmudbey/jurnallar-atlasi)'}
+UA = {'User-Agent': 'jurnallar-atlasi-sync/1.0 (+https://github.com/Mahmudbey/Jurnal)'}
 
 
 def get(url: str, binary=False, timeout=60):

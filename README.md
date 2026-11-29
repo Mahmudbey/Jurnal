@@ -2,7 +2,7 @@
 
 OAK (Oliy attestatsiya komissiyasi) ro‘yxatidagi jurnallar, Scopus va Web of Science jurnallari, OAK qarorlari reestri va nashrlarni tekshirish vositasi — bitta ochiq saytda.
 
-**Sayt:** https://mahmudbey.github.io/jurnallar-atlasi/ · **Ma’lumot:** [`data/jurnal_data.json`](data/jurnal_data.json) · **Qarorlar:** [`data/decisions.json`](data/decisions.json)
+**Sayt:** https://mahmudbey.github.io/Jurnal/ · **Ma’lumot:** [`data/jurnal_data.json`](data/jurnal_data.json) · **Qarorlar:** [`data/decisions.json`](data/decisions.json)
 
 ## Imkoniyatlar
 
