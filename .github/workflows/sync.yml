@@ -24,6 +24,10 @@ jobs:
       - name: Fetch official sources and rebuild
         id: sync
         run: python scripts/sync.py --raw raw
+      - name: Enrich from OpenAlex (articles/year, APC, OA)
+        env:
+          OPENALEX_MAILTO: ${{ vars.OPENALEX_MAILTO }}
+        run: python scripts/enrich_openalex.py --cache raw/openalex.json
       - name: Verify
         run: python -m pytest -q tests
       - name: Summary

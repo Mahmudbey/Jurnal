@@ -26,7 +26,7 @@ def rows_journals(d: dict) -> list:
     for j in d['j']:
         out.append({'id': j['id'], 'n': j['n'], 't': j['t'], 'co': j.get('co'), 'rg': j.get('rg'), 'st': j.get('st'),
                     'ip': j.get('ip'), 'ie': j.get('ie'), 'q': j.get('q'),
-                    'codes': sorted({c[0] for c in j.get('cd', []) if isinstance(c, list) and c}),
+                    'codes': sorted({(c if isinstance(c, str) else c[0]) for c in j.get('cd', []) if c}),
                     'warned': bool(j.get('ow')), 'data': j, 'version': ver})
     return out
 

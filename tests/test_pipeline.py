@@ -84,3 +84,23 @@ def test_data_file_integrity():
         assert j['t'] in ('M', 'R', 'X', 'I') and j['n']
         if j['t'] != 'I':
             assert isinstance(j.get('iv'), list)
+
+
+def test_openalex_apc_rules():
+    import enrich_openalex as E
+    J = [{'id': 'a', 'n': 'Gold', 't': 'I', 'ip': '1111-1111', 'cd': ['01']},
+         {'id': 'b', 'n': 'Hybrid', 't': 'I', 'ip': '2222-2222', 'cd': ['01'], 'apc': 'free', 'hy': 1},
+         {'id': 'c', 'n': 'Uncovered', 't': 'M', 'ip': '3333-3333', 'cd': [['01', 'Aktiv', '2019 йил', '', '']]},
+         {'id': 'd', 'n': 'Verified', 't': 'I', 'ip': '4444-4444', 'cd': ['05'], 'apc': 'paid', 'apa': 100, 'apcur': 'USD'}]
+    S = lambda **k: {'id': 'https://openalex.org/S1', 'issn': [], 'counts_by_year': [], **k}
+    oa = {'1111-1111': S(is_oa=True, is_in_doaj=True, apc_usd=2000, apc_prices=[{'price': 1800, 'currency': 'EUR'}],
+                         counts_by_year=[{'year': 2025, 'works_count': 300}, {'year': 2024, 'works_count': 240}, {'year': 2023, 'works_count': 210}]),
+          '2222-2222': S(is_oa=False, is_in_doaj=False, apc_usd=3500),
+          '3333-3333': S(counts_by_year=[{'year': 2025, 'works_count': 0}]),
+          '4444-4444': S(is_oa=True, is_in_doaj=True, apc_usd=999)}
+    E.apply(J, oa, '2026-11-29')
+    g, h, u, v = J
+    assert (g['apc'], g['apk'], g['usd'], g['apa'], g['apcur'], g['wy'], g['wy3']) == ('paid', 'gold', 2000, 1800, 'EUR', 300, 250)
+    assert (h['apc'], h['apk'], h['usd'], h['oafee']) == ('free', 'hybrid', 0, 3500)   # optional OA fee is not an APC
+    assert 'wy' not in u                                                                # zero coverage ≠ zero articles
+    assert v['apa'] == 100 and v.get('usd') is None                                     # hand-verified amount kept

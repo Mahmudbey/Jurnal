@@ -359,9 +359,9 @@ en:{sub:"OAK list, Scopus and Web of Science journals in one place",new:"New",re
  newOn:"Only new and changed journals",aiT:"Find a journal for my paper",aiL:"Enter the title and abstract. Claude picks the best matches from the current filter.",aiBtn:"Find matching journals",aiWait:"Analysing…",aiNo:"Claude requests are not available in this view.",aiErr:"The request failed. Try again shortly.",aiPh:"E.g. self-similar solutions and numerical analysis of a nonlinear diffusion equation…"
 }};
 
-Object.assign(T.uz,{onlyFav:"Faqat saralanganlar",acct:"Kirish",tabK:"Tekshiruv",tabQ:"Qarorlar",hideWarn:"OAK ogohlantirishi borlarni yashirish",ver:"Versiya"});
-Object.assign(T.ru,{onlyFav:"Только избранные",acct:"Войти",tabK:"Проверка",tabQ:"Решения",hideWarn:"Скрыть с предупреждением ВАК",ver:"Версия"});
-Object.assign(T.en,{onlyFav:"Favourites only",acct:"Sign in",tabK:"Checker",tabQ:"Decisions",hideWarn:"Hide titles with OAK warnings",ver:"Version"});
+Object.assign(T.uz,{s_wy:"Maqolalar/yil",onlyFav:"Faqat saralanganlar",acct:"Kirish",tabK:"Tekshiruv",tabQ:"Qarorlar",hideWarn:"OAK ogohlantirishi borlarni yashirish",ver:"Versiya"});
+Object.assign(T.ru,{s_wy:"Статей/год",onlyFav:"Только избранные",acct:"Войти",tabK:"Проверка",tabQ:"Решения",hideWarn:"Скрыть с предупреждением ВАК",ver:"Версия"});
+Object.assign(T.en,{s_wy:"Articles/yr",onlyFav:"Favourites only",acct:"Sign in",tabK:"Checker",tabQ:"Decisions",hideWarn:"Hide titles with OAK warnings",ver:"Version"});
 const tr=a=>a[LI()]??a[0];
 let L=(()=>{try{return localStorage.getItem("oakL")||"uz"}catch(e){return "uz"}})();
 const LI=()=>({uz:0,ru:1,en:2})[L];
@@ -372,7 +372,7 @@ const fmt=n=>Number(n).toLocaleString(L==="en"?"en-US":L==="ru"?"ru-RU":"uz-UZ")
 
 /* ───────── state ───────── */
 let DATA=[],META={},PATCHES=[],SYNC=null;
-const S={q:"",fields:new Set(),types:new Set(),status:"a",regions:new Set(),country:"",ix:new Set(),ixMode:"any",qs:new Set(),apc:new Set(),maxUsd:5000,incUnk:true,minFreq:0,rv:new Set(),oa:false,site:false,mail:false,hideDisc:true,onlyEn:false,onlyNew:false,hideWarn:false,onlyFav:false,sort:"rel",dir:-1,shown:60};
+const S={q:"",fields:new Set(),types:new Set(),status:"a",regions:new Set(),country:"",ix:new Set(),ixMode:"any",qs:new Set(),apc:new Set(),maxUsd:5000,incUnk:true,minFreq:0,rv:new Set(),oa:false,site:false,mail:false,hideDisc:true,onlyEn:false,onlyNew:false,hideWarn:false,onlyFav:false,freqUnk:true,minWy:0,wyUnk:true,sort:"rel",dir:-1,shown:60};
 const NEW_SINCE=(()=>{const d=new Date();d.setFullYear(d.getFullYear()-1);return d.toISOString().slice(0,10)})();
 const isNew=j=>!!(j._patched||(j.ld&&j.ld>=NEW_SINCE&&j.cd.some(c=>/Qo‘shildi|O‘zgartirildi/.test(c[1]))));
 const IXLIST=["Scopus","WoS SCIE","WoS ESCI","WoS SSCI","WoS","RSCI","RINC","VAK RF","zbMATH","MathSciNet","DOAJ","Crossref","Google Scholar","EBSCO","CAS","Compendex","PubMed","AGRIS","GeoRef"];
@@ -413,9 +413,10 @@ function match(j,skip){
   if(skip!=="country"&&S.country&&j.co!==S.country)return false;
   if(skip!=="ix"&&S.ix.size){const ix=j.ix||[];const has=x=>x==="WoS"?ix.some(y=>y.startsWith("WoS")):ix.includes(x);if(S.ixMode==="any"?![...S.ix].some(has):![...S.ix].every(has))return false}
   if(skip!=="qs"&&S.qs.size){const k=j.q||"none";if(!S.qs.has(k))return false}
-  if(skip!=="apc"&&S.apc.size){const k=j.apc==="free"?"free":j.apc==="paid"?"paid":"unk";if(!S.apc.has(k))return false}
+  if(skip!=="apc"&&S.apc.size){if(!S.apc.has(apcCat(j)))return false}
   if(S.maxUsd<5000){if(j.usd==null){if(!S.incUnk)return false}else if(j.usd>S.maxUsd)return false}
-  if(S.minFreq>0&&!(j.f>=S.minFreq))return false;
+  if(S.minFreq>0&&(j.f==null?!S.freqUnk:j.f<S.minFreq))return false;
+  if(S.minWy>0&&(j.wy==null?!S.wyUnk:j.wy<S.minWy))return false;
   if(skip!=="rv"&&S.rv.size&&!S.rv.has(j.rv||"?"))return false;
   if(S.oa&&j.oa!==true)return false;
   if(S.site&&!j.site)return false;
@@ -430,7 +431,7 @@ function match(j,skip){
 function relScore(j){let s=0;if(j.q)s+=(5-qn(j.q))*10;if(j.en)s+=8;if(j.site)s+=3;if(j.ix)s+=j.ix.length;if(j.t==="M")s+=2;if(j.st==="r")s-=30;if(S.q&&j.n.toLowerCase().includes(S.q.toLowerCase()))s+=40;return s}
 function sorted(arr){
   const k=S.sort,d=S.dir;
-  const v=j=>k==="name"?j.n.toLowerCase():k==="q"?qn(j.q):k==="sjr"?(j.sjr??-1):k==="h"?(j.h??-1):k==="apc"?(j.usd??(d>0?1e9:-1)):k==="freq"?(j.f??-1):k==="date"?(j.ld||""):relScore(j);
+  const v=j=>k==="name"?j.n.toLowerCase():k==="q"?qn(j.q):k==="sjr"?(j.sjr??-1):k==="h"?(j.h??-1):k==="apc"?(j.usd??(d>0?1e9:-1)):k==="freq"?(j.f??-1):k==="wy"?(j.wy??-1):k==="date"?(j.ld||""):relScore(j);
   return arr.slice().sort((a,b)=>{const x=v(a),y=v(b);let r=typeof x==="string"?x.localeCompare(y):x-y;if(k==="q")r=-r;return d*r||a.n.localeCompare(b.n)});
 }
 let VIEW=[];
@@ -449,7 +450,7 @@ function renderFilters(){
   const cc=countBy("country",j=>[j.co]);
   const ci=countBy("ix",j=>{const a=(j.ix||[]).slice();if(a.some(x=>x.startsWith("WoS")))a.push("WoS");return [...new Set(a)]});
   const cq=countBy("qs",j=>[j.q||"none"]);
-  const ca=countBy("apc",j=>[j.apc==="free"?"free":j.apc==="paid"?"paid":"unk"]);
+  const ca=countBy("apc",j=>[apcCat(j)]);const cfk=DATA.filter(j=>j.f!=null).length,cwk=DATA.filter(j=>j.wy!=null).length;
   const cv=countBy("rv",j=>[j.rv||"?"]);
   const fieldRows=FKEYS.map(c=>`<label class="chk"><input type="checkbox" data-k="fields" value="${c}" ${S.fields.has(c)?"checked":""}><code>${c}.00.00</code> ${esc(FIELDS[c][li])}<span class="n">${fmt(cf[c]||0)}</span></label>`).join("");
   const countries=Object.entries(cc).sort((a,b)=>b[1]-a[1]);
@@ -462,10 +463,11 @@ function renderFilters(){
      `<select class="sel" id="countrySel" aria-label="${t("f_country")}"><option value="">${t("allCountries")}</option>${countries.map(([c,n])=>`<option value="${esc(c)}" ${S.country===c?"selected":""}>${esc(c)} (${n})</option>`).join("")}</select>`);
   h+=fs("ix",t("f_ix"),S.ix.size||"",`<div class="modeswitch">${t("f_ix")}: <div class="seg">${["any","all"].map(m=>`<button data-k="ixMode" data-v="${m}" aria-pressed="${S.ixMode===m}">${t("anyall_"+m)}</button>`).join("")}</div></div>`+chipsHTML("ix",ixOpts,S.ix));
   h+=fs("q",t("f_q"),S.qs.size||"",chipsHTML("qs",["Q1","Q2","Q3","Q4","none"].map(k=>[k,k==="none"?t("noq"):k,cq[k]||0]),S.qs));
-  h+=fs("apc",t("f_apc"),(S.apc.size+(S.maxUsd<5000?1:0))||"",chipsHTML("apc",[["free",t("free"),ca.free||0],["paid",t("paid"),ca.paid||0],["unk",t("unk"),ca.unk||0]],S.apc)+
+  h+=fs("apc",t("f_apc"),(S.apc.size+(S.maxUsd<5000?1:0))||"",chipsHTML("apc",[["dia",tr(["Bepul (diamond OA)","Бесплатно (diamond OA)","Free (diamond OA)"]),ca.dia||0],["hyb",tr(["Bepul — obuna/gibrid","Бесплатно — подписка/гибрид","Free — subscription/hybrid"]),ca.hyb||0],["paid",tr(["Pullik (gold OA)","Платно (gold OA)","Paid (gold OA)"]),ca.paid||0],["unk",t("unk"),ca.unk||0]],S.apc)+
      `<div class="rangev"><span>${t("maxApc")}</span><b id="usdV">${S.maxUsd>=5000?"∞":"$"+fmt(S.maxUsd)}</b></div><input type="range" id="usd" min="0" max="5000" step="50" value="${S.maxUsd}" aria-label="${t("maxApc")}">
       <label class="chk"><input type="checkbox" id="incUnk" ${S.incUnk?"checked":""}>${t("incUnk")}</label>`);
-  h+=fs("freq",t("f_freq"),S.minFreq||"",`<div class="rangev"><span>${t("minFreq")}</span><b id="frV">${S.minFreq||"—"}</b></div><input type="range" id="freq" min="0" max="24" step="1" value="${S.minFreq}" aria-label="${t("f_freq")}">`);
+  h+=fs("freq",t("f_freq"),S.minFreq||"",`<div class="rangev"><span>${t("minFreq")}</span><b id="frV">${S.minFreq||"—"}</b></div><input type="range" id="freq" min="0" max="24" step="1" value="${S.minFreq}" aria-label="${t("f_freq")}"><label class="chk"><input type="checkbox" id="freqUnk" ${S.freqUnk?"checked":""}>${tr(["Chastotasi noma’lumlarni ham ko‘rsat","Показывать с неизвестной периодичностью","Include unknown frequency"])}</label><p class="note" style="margin:4px 0 8px">${tr(["Chastota ma’lum","Периодичность известна","Frequency known"])}: ${fmt(cfk)} / ${fmt(DATA.length)}</p>`);
+  h+=fs("wy",tr(["Yillik maqolalar (OpenAlex)","Статей в год (OpenAlex)","Articles per year (OpenAlex)"]),S.minWy||"",`<select class="sel" id="minWy">${[0,10,25,50,100,200,500,1000].map(v=>`<option value="${v}" ${S.minWy===v?"selected":""}>${v?"≥ "+fmt(v):tr(["Istalgan","Любое","Any"])}</option>`).join("")}</select><label class="chk"><input type="checkbox" id="wyUnk" ${S.wyUnk?"checked":""}>${tr(["Ma’lumoti yo‘qlarni ham ko‘rsat","Показывать без данных","Include journals without data"])}</label><p class="note" style="margin:4px 0 8px">${tr(["Ma’lumot bor","Есть данные","Data available"])}: ${fmt(cwk)} / ${fmt(DATA.length)} · ${esc(String((META.openalex||{}).date||""))}</p>`);
   h+=fs("rv",t("f_review"),S.rv.size||"",chipsHTML("rv",[["double-blind","Double-blind",cv["double-blind"]||0],["single-blind","Single-blind",cv["single-blind"]||0],["open","Open",cv.open||0],["?",t("unk"),cv["?"]||0]],S.rv));
   h+=fs("more",t("f_more"),"",[["oa","oa"],["site","hasSite"],["mail","hasMail"],["hideDisc","hideDisc"],["hideWarn","hideWarn"],["onlyFav","onlyFav"],["onlyEn","onlyEn"],["onlyNew","newOn"]].map(([k,l])=>`<label class="chk"><input type="checkbox" data-b="${k}" ${S[k]?"checked":""}>${t(l)}</label>`).join(""));
   $("#fsets").innerHTML=h;
@@ -478,9 +480,11 @@ function activeChips(){
   if(S.country)a.push(["country","",S.country]);
   for(const c of S.ix)a.push(["ix",c,c]);
   for(const c of S.qs)a.push(["qs",c,c==="none"?t("noq"):c]);
-  for(const c of S.apc)a.push(["apc",c,t(c)]);
+  for(const c of S.apc)a.push(["apc",c,{dia:"Diamond OA",hyb:tr(["Gibrid","Гибрид","Hybrid"]),paid:t("paid"),unk:"APC "+t("unk")}[c]||c]);
   if(S.maxUsd<5000)a.push(["maxUsd","","APC ≤ $"+fmt(S.maxUsd)]);
   if(S.minFreq)a.push(["minFreq","","≥ "+S.minFreq+" "+t("perYear")]);
+  if(S.minWy)a.push(["minWy","","≥ "+fmt(S.minWy)+" "+tr(["maq./yil","ст./год","art./yr"])]);
+  for(const k of["hideWarn","onlyFav"])if(S[k])a.push([k,"",t(k)]);
   for(const c of S.rv)a.push(["rv",c,c]);
   for(const k of["oa","site","mail","onlyEn","onlyNew"])if(S[k])a.push([k,"",t({oa:"oa",site:"hasSite",mail:"hasMail",onlyEn:"onlyEn",onlyNew:"newOn"}[k])]);
   $("#activeChips").innerHTML=a.map(([k,v,l])=>`<button class="achip" data-k="${k}" data-v="${esc(v)}">${esc(l)}</button>`).join("");
@@ -488,7 +492,9 @@ function activeChips(){
 }
 
 /* ───────── list & stats ───────── */
+function apcCat(j){return j.apk==="hybrid"?"hyb":j.apk==="diamond"?"dia":j.apc==="paid"?"paid":j.apc==="free"?"dia":"unk"}
 function apcHTML(j){
+  if(j.apk==="hybrid")return `<span class="apc free" title="${esc(tr(["Obuna jurnali: chop etish bepul, ochiq kirish ixtiyoriy va pullik","Подписной журнал: публикация бесплатна, открытый доступ — платно по желанию","Subscription journal: free to publish; open access optional and paid"]))}">${tr(["Bepul·gibrid","Беспл.·гибрид","Free·hybrid"])}</span>`;
   if(j.apc==="free")return `<span class="apc free">${t("free")}</span>`;
   if(j.apc==="paid")return `<span class="apc paid">${j.apa!=null?esc(fmtMoney(j)):t("paid")}</span>`;
   return `<span class="apc unk">APC ?</span>`;
@@ -502,7 +508,7 @@ function rowHTML(j){
    <div style="min-width:0"><div class="t">${esc(j.n)}</div>
     <div class="s">${esc(TYPES[j.t][li])} · ${esc(j.co)}${j.city?" · "+esc(j.city):""}${j.pub?" · "+esc(j.pub):""}</div>
     <div class="tags">${j.st==="r"?`<span class="tag rm">OAK</span>`:""}${j.ow?`<span class="tag bad" title="${esc(j.ow.map(w=>WK[w.k]?WK[w.k][LI()]:w.k).join("; "))}">⚠ OAK</span>`:""}${isNew(j)?`<span class="tag new">${t("new")}</span>`:""}${j.disc?`<span class="tag warn">Scopus ✕${typeof j.disc==="string"?" "+j.disc:""}</span>`:""}${j.chg?`<span class="tag warn" title="Scopus: journal change policy">⚠ ${j.chg}</span>`:""}${codes.map(c=>`<span class="tag code" title="${esc(FIELDS[c]?.[li]||"")}">${c}</span>`).join("")}${ix.map(x=>`<span class="tag ix">${esc(x)}</span>`).join("")}</div></div>
-   <div class="side"><span class="q ${j.q||"none"}">${j.q||"—"}</span>${apcHTML(j)}${j.f?`<span class="meta-s">${j.f} ${t("perYear")}</span>`:""}</div></div>`;
+   <div class="side"><span class="q ${j.q||"none"}">${j.q||"—"}</span>${apcHTML(j)}${j.f?`<span class="meta-s">${j.f} ${t("perYear")}</span>`:j.wy!=null?`<span class="meta-s">${fmt(j.wy)} ${tr(["maq./yil","ст./год","art./yr"])}</span>`:""}</div></div>`;
 }
 function renderList(){
   const n=VIEW.length;
@@ -519,7 +525,7 @@ function renderStats(){
   $("#stats").onclick=e=>{const b=e.target.closest(".stat");if(!b)return;const f=k[+b.dataset.i][2];if(f){f();update()}};
 }
 function renderSort(){
-  $("#sort").innerHTML=["rel","name","q","sjr","h","apc","freq","date"].map(k=>`<option value="${k}" ${S.sort===k?"selected":""}>${t("s_"+k)}</option>`).join("");
+  $("#sort").innerHTML=["rel","name","q","sjr","h","apc","freq","wy","date"].map(k=>`<option value="${k}" ${S.sort===k?"selected":""}>${t("s_"+k)}</option>`).join("");
   $("#sortDir").textContent=S.dir<0?"↓":"↑";
 }
 function update(keepShown){if(!keepShown)S.shown=60;compute();renderFilters();activeChips();renderStats();renderList();$("#btnNew").setAttribute("aria-pressed",S.onlyNew);$("#btnNew").classList.toggle("on",S.onlyNew)}
@@ -552,7 +558,7 @@ function openDetail(id){
   if(j.disc)ch.push(["no",t("ch_disc")+(typeof j.disc==="string"?" · "+j.disc:"")]);
   if(j.chg)ch.push(["no",["Scopus “Journal change policy” ro‘yxatida ("+j.chg+"): nomi/ko‘lami o‘zgargan, tekshiring","В списке Scopus «Journal change policy» ("+j.chg+"): проверьте","On Scopus “Journal change policy” list ("+j.chg+"): verify"][li]]);
   if((j.ix||[]).includes("Scopus")&&!j.disc)ch.push(["mid",["Holat SJR 2025 ma’lumotiga ko‘ra; Scopus oylik chiqarishlari kechikishi mumkin — yuborishdan oldin Scopus Sources’da tekshiring","Статус по данным SJR 2025; Scopus исключает источники ежемесячно — проверьте в Scopus Sources перед подачей","Status per SJR 2025; Scopus delists monthly — verify on Scopus Sources before submitting"][li]]);
-  ch.push(j.apc==="free"?["ok",t("ch_apc_free")]:j.apc==="paid"?["mid",t("ch_apc")+": "+(fmtMoney(j)||"?")+(j.apn?" — "+j.apn:"")]:["mid",t("ch_apc")+": ?"]);
+  ch.push(j.apk==="hybrid"?["ok",tr(["Obuna/gibrid jurnal: chop etish bepul","Подписной/гибридный журнал: публикация бесплатна","Subscription/hybrid journal: free to publish"])+(j.oafee?tr([" · ochiq kirish ixtiyoriy: ≈ $"," · открытый доступ по желанию: ≈ $"," · optional open access: ≈ $"])+fmt(j.oafee):"")]:j.apc==="free"?["ok",t("ch_apc_free")]:j.apc==="paid"?["mid",t("ch_apc")+": "+(fmtMoney(j)||"?")+(j.apn?" — "+j.apn:"")]:["mid",t("ch_apc")+": ?"]);
   const codes=j.cd.map(c=>`<tr><td><code class="mono">${c[0]}.00.00</code><br><span class="note">${esc(FIELDS[c[0]]?.[li]||"")}</span></td><td>${esc(c[1]||"—")}</td><td>${esc(c[2]||"—")}</td><td>${esc(c[3]&&c[3]!=="—"?c[3]:"—")}</td><td>${decCell(c[4])}</td></tr>`).join("");
   let b="";
   b+=`<div class="card"><h3>${t("forAuthor")}</h3><ul class="checklist">${ch.map(([s,x])=>`<li><span class="dot ${s}">${s==="ok"?"✓":s==="no"?"✕":"!"}</span><span>${esc(x)}</span></li>`).join("")}</ul>
@@ -564,7 +570,8 @@ function openDetail(id){
       ${kv(t("issnP"),j.ip?`<span class="mono">${esc(j.ip)}</span>${copyBtn(j.ip)}`:"")}${kv(t("issnE"),j.ie?`<span class="mono">${esc(j.ie)}</span>${copyBtn(j.ie)}`:"")}
       ${kv(t("freq"),j.f?j.f+" "+t("perYear"):"")}${kv(t("lang"),(j.lg||[]).join(", ").toUpperCase())}${kv(t("oaL"),j.oa==null?"":j.oa?t("yes"):t("no"))}
       ${kv(t("review"),j.rv&&j.rv!=="?"?esc(j.rv):"")}${kv(t("accept"),j.ac!=null?j.ac+"%":"")}${kv(t("days"),j.dy?j.dy+" "+t("daysU"):"")}
-      ${kv(t("apcL"),j.apc==="free"?t("free"):j.apc==="paid"?esc(fmtMoney(j)||t("paid"))+(j.usd&&j.apcur&&j.apcur!=="USD"?` <span class="note">≈ $${fmt(j.usd)}</span>`:"")+(j.apn?` <span class="note">${esc(j.apn)}</span>`:""):t("unk"))}
+      ${kv(tr(["Yillik maqolalar","Статей в год","Articles per year"]),j.wy!=null?`${fmt(j.wy)} <span class="note">(${(META.openalex&&META.openalex.date||"").slice(0,4)-1||""} · ${tr(["3 yil o‘rtacha","среднее за 3 года","3-yr mean"])} ${fmt(j.wy3??0)} · <a href="https://openalex.org/${esc(j.oax||"")}" target="_blank" rel="noopener">OpenAlex</a>)</span>`:"")}
+      ${kv(t("apcL"),j.apk==="hybrid"?tr(["Bepul (obuna/gibrid)","Бесплатно (подписка/гибрид)","Free (subscription/hybrid)"])+(j.oafee?` <span class="note">${tr(["OA ixtiyoriy","OA по желанию","optional OA"])} ≈ $${fmt(j.oafee)}${j.apsrc?" · "+esc(j.apsrc):""}</span>`:""):j.apc==="free"?t("free"):j.apc==="paid"?esc(fmtMoney(j)||t("paid"))+(j.usd&&j.apcur&&j.apcur!=="USD"?` <span class="note">≈ $${fmt(j.usd)}</span>`:"")+(j.apsrc?` <span class="note">${esc(j.apsrc)}</span>`:"")+(j.apn?` <span class="note">${esc(j.apn)}</span>`:""):t("unk"))}
       ${kv(t("topics"),(j.tp||[]).map(esc).join(" · "))}</div>`;
   b+=`<div class="card"><h3>${t("index")}</h3>${kv(t("quart"),j.q?`<span class="q ${j.q}">${j.q}</span>`:"—")}${kv("SJR",j.sjr!=null?j.sjr:"")}${kv("H-index",j.h!=null?j.h:"")}${kv(t("cat"),esc(j.cat||""))}${kv("",(j.ix||[]).map(x=>`<span class="tag ix">${esc(x)}</span>`).join(" "))}
       <h3>${t("verify")}</h3>${verify}</div>`;
@@ -668,7 +675,7 @@ function rowsForExport(){
     "Fields":j.cd.map(c=>c[0]+".00.00"+(c[1]?" ("+c[1]+")":"")).join("; "),"Country":j.co,"Region":REG[j.rg]?.[li]||"","City":j.city||"","Publisher":j.pub||"",
     "Website":j.site||"","Submission":j.sub||"","E-mail":j.em||"","Phone":j.ph||"","ISSN print":j.ip||"","ISSN online":j.ie||"",
     "Indexing":(j.ix||[]).join("; "),"SJR source id":j.sid||"","Quartile":j.q||"","SJR":j.sjr??"","H-index":j.h??"","Scopus category":j.cat||"","Discontinued":j.disc?"yes":"",
-    "APC":j.apc||"?","APC amount":j.apa??"","APC currency":j.apcur||"","APC ≈ USD":j.usd??"","APC note":j.apn||"","Issues/year":j.f??"","Peer review":j.rv||"","Acceptance %":j.ac??"","Days to decision":j.dy??"",
+    "APC":j.apc||"?","APC amount":j.apa??"","APC currency":j.apcur||"","APC ≈ USD":j.usd??"","APC note":j.apn||"","Issues/year":j.f??"","Articles/year (OpenAlex)":j.wy??"","APC type":j.apk||"","Optional OA fee USD":j.oafee??"","Peer review":j.rv||"","Acceptance %":j.ac??"","Days to decision":j.dy??"",
     "Languages":(j.lg||[]).join(", "),"Open access":j.oa==null?"":j.oa?"yes":"no","Topics":(j.tp||[]).join("; "),"Author notes":j.g||"","OAK last date":j.ld||"","Decisions":j.cd.map(c=>c[4]).filter(Boolean).join("; ")}));
 }
 function toCSV(rows){if(!rows.length)return "";const h=Object.keys(rows[0]);const q=v=>{v=String(v??"");return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};return "﻿"+[h.join(","),...rows.map(r=>h.map(k=>q(r[k])).join(","))].join("\r\n")}
@@ -725,7 +732,7 @@ document.addEventListener("click",async e=>{
   const lb=e.target.closest("#langSeg button");if(lb){L=lb.dataset.l;try{localStorage.setItem("oakL",L)}catch(x){}applyLang();update(true);return}
   const chip=e.target.closest("#fsets [data-k]");
   if(chip&&chip.tagName==="BUTTON"){const k=chip.dataset.k,v=chip.dataset.v;if(k==="status"||k==="ixMode")S[k]=v;else{S[k].has(v)?S[k].delete(v):S[k].add(v)}update();return}
-  const ac=e.target.closest(".achip");if(ac){const k=ac.dataset.k,v=ac.dataset.v;if(S[k] instanceof Set)S[k].delete(v);else if(k==="country")S.country="";else if(k==="maxUsd")S.maxUsd=5000;else if(k==="minFreq")S.minFreq=0;else S[k]=false;update();return}
+  const ac=e.target.closest(".achip");if(ac){const k=ac.dataset.k,v=ac.dataset.v;if(S[k] instanceof Set)S[k].delete(v);else if(k==="country")S.country="";else if(k==="maxUsd")S.maxUsd=5000;else if(k==="minFreq")S.minFreq=0;else if(k==="minWy")S.minWy=0;else S[k]=false;update();return}
   const row=e.target.closest(".row,.pick");if(row){openDetail(row.dataset.id);return}
   if(e.target.closest("#expMenu .pop button")){doExport(e.target.closest("button").dataset.x);return}
   if(e.target.closest("#btnExport")){$("#expPop").hidden=!$("#expPop").hidden;return}
@@ -737,6 +744,9 @@ $("#fsets").addEventListener("change",e=>{
   if(x.dataset.k==="fields"){x.checked?S.fields.add(x.value):S.fields.delete(x.value);update()}
   else if(x.id==="countrySel"){S.country=x.value;update()}
   else if(x.id==="incUnk"){S.incUnk=x.checked;update()}
+  else if(x.id==="freqUnk"){S.freqUnk=x.checked;update()}
+  else if(x.id==="wyUnk"){S.wyUnk=x.checked;update()}
+  else if(x.id==="minWy"){S.minWy=+x.value;update()}
   else if(x.dataset.b){S[x.dataset.b]=x.checked;update()}
 });
 $("#fsets").addEventListener("input",e=>{const x=e.target;
@@ -747,7 +757,7 @@ let qt;$("#q").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(()=>{
 $("#sort").addEventListener("change",e=>{S.sort=e.target.value;S.dir=e.target.value==="name"||e.target.value==="apc"?1:-1;renderSort();update(true)});
 $("#sortDir").addEventListener("click",()=>{S.dir*=-1;renderSort();update(true)});
 $("#moreBtn").addEventListener("click",()=>{S.shown+=60;renderList()});
-$("#resetAll").addEventListener("click",()=>{Object.assign(S,{q:"",fields:new Set(),types:new Set(),status:"a",regions:new Set(),country:"",ix:new Set(),qs:new Set(),apc:new Set(),maxUsd:5000,incUnk:true,minFreq:0,rv:new Set(),oa:false,site:false,mail:false,hideDisc:true,onlyEn:false,onlyNew:false,hideWarn:false,onlyFav:false});$("#q").value="";update()});
+$("#resetAll").addEventListener("click",()=>{Object.assign(S,{q:"",fields:new Set(),types:new Set(),status:"a",regions:new Set(),country:"",ix:new Set(),qs:new Set(),apc:new Set(),maxUsd:5000,incUnk:true,minFreq:0,rv:new Set(),oa:false,site:false,mail:false,hideDisc:true,onlyEn:false,onlyNew:false,hideWarn:false,onlyFav:false,freqUnk:true,minWy:0,wyUnk:true});$("#q").value="";update()});
 $("#btnNew").addEventListener("click",()=>{S.onlyNew=!S.onlyNew;if(S.onlyNew){S.status="all";setTab("j")}update()});
 $("#btnRefresh").addEventListener("click",()=>refresh(true));
 $("#openFilters").addEventListener("click",()=>{$("#filters").classList.add("open");$("#scrim").hidden=false});
