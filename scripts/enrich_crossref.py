@@ -70,7 +70,12 @@ def estimate(j: dict, year: int):
             if len(with_issue) < 0.5 * len(items):
                 res.update(fc=True, fe=None)
             else:
-                res.update(fc=False, fe=len(set(with_issue)))
+                n = len(set(with_issue))
+                # one 'issue' per volume with hundreds of papers = continuous publication (e.g. Scientific Reports)
+                if n <= 2 and (j.get('wy') or total) > 400:
+                    res.update(fc=True, fe=None)
+                else:
+                    res.update(fc=False, fe=n)
             return res
     return {'fen': 0}
 
