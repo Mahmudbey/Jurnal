@@ -1,0 +1,21 @@
+Jurnallar atlasi
+Copyright 2026 M. M. Bobokandov
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+This covers the source code, the compiled dataset (selection, arrangement,
+enrichment), design and documentation.
+
+Attribution required (Apache-2.0, section 4(d)): any redistribution or
+derivative work must keep this NOTICE and credit
+"Jurnallar atlasi - M. M. Bobokandov (https://github.com/Mahmudbey/Jurnal)".
+
+The name "Jurnallar atlasi" and its logo are not licensed (Apache-2.0,
+section 6); forks must use a different name.
+
+Third-party data keeps its own terms:
+- exaly.com fields (2-year impact, h-index, e-Score, publication speed):
+  CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/ - source exaly.com.
+- DOAJ metadata: CC0. OpenAlex: CC0. Crossref metadata: facts, no restriction.
+- SCImago (SJR), Elsevier Scopus API, Clarivate Master Journal List and
+  oak.uz: used under their own terms; not relicensed here.
+- Clarivate Journal Impact Factor values are not included.

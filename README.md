@@ -59,7 +59,7 @@ GitHub sozlamalari: **Secrets → `SCOPUS_API_KEY`** (Scopus kaliti; saytga hech
 
 ## Litsenziya
 
-© 2026 M. M. Bobokandov. Barcha huquqlar himoyalangan. Tijoriy maqsadda foydalanish, nusxalash, qayta tarqatish va o‘zgartirish faqat muallifning yozma ruxsati bilan ([LICENSE](LICENSE)).
+© 2026 M. M. Bobokandov. [Apache License 2.0](LICENSE): erkin foydalanish, o‘zgartirish va tarqatish mumkin, lekin [NOTICE](NOTICE) va muallif nomi saqlanishi shart; “Jurnallar atlasi” nomi litsenziyaga kirmaydi. exaly.com maydonlari — CC BY-SA 4.0.
 
 ## Ishlab chiqish
 Interfeys manbasi `web/src/` da: `index.template.html`, `styles.css`, `js/NN-*.js` (tartib bo‘yicha birlashtiriladi).
