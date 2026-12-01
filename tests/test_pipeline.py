@@ -134,3 +134,10 @@ def test_timeline_stats_and_dates():
     assert T.stats([1, 2, 3]) is None
     s = T.stats(list(range(10, 110, 10)))
     assert s[3] == 10 and s[0] <= s[1] <= s[2]
+
+
+def test_ids_norm_strict():
+    import enrich_ids as I
+    assert I.norm('«Вычислительные технологии»') == I.norm('Вычислительные Технологии')
+    assert I.norm('Ёлка (Russia)') == 'елка'
+    assert I.norm('Journal A') != I.norm('Journal B')

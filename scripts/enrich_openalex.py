@@ -26,7 +26,14 @@ FIELDS = 'id,display_name,issn_l,issn,works_count,counts_by_year,apc_usd,apc_pri
 
 
 def fetch(issns: list[str], cache: Path, offline: bool) -> dict:
-    got = json.loads(cache.read_text(encoding='utf-8')) if cache.exists() else {}
+    seed = ROOT / 'data' / 'seed' / 'openalex.json.gz'
+    if cache.exists():
+        got = json.loads(cache.read_text(encoding='utf-8'))
+    elif seed.exists():  # committed slim snapshot: CI then only asks OpenAlex about new ISSNs
+        import gzip
+        got = json.loads(gzip.decompress(seed.read_bytes()))
+    else:
+        got = {}
     todo = [i for i in issns if i not in got]
     if offline or not todo:
         return got

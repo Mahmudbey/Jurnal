@@ -30,26 +30,38 @@ jobs:
       - name: Fetch official sources and rebuild
         id: sync
         run: python scripts/sync.py --raw raw
+      - name: Fill missing ISSN/site of OAK journals (OpenAlex, exact title match)
+        continue-on-error: true
+        run: python scripts/enrich_ids.py --stale-days 60
+        timeout-minutes: 20
       - name: Enrich from OpenAlex (articles/year, APC, OA)
+        continue-on-error: true
         env:
           OPENALEX_MAILTO: ${{ vars.OPENALEX_MAILTO }}
         run: python scripts/enrich_openalex.py --cache raw/openalex.json
+        timeout-minutes: 25
       - name: Estimate issues/year from Crossref (rotating ~3000 oldest per week)
+        continue-on-error: true
         env:
           CROSSREF_MAILTO: ${{ vars.CROSSREF_MAILTO }}
         run: python scripts/enrich_crossref.py --max 3000 --stale-days 120
         timeout-minutes: 40
       - name: Scopus Serial Title API (CiteScore, SNIP, coverage) - needs secret SCOPUS_API_KEY
+        continue-on-error: true
         env:
           SCOPUS_API_KEY: ${{ secrets.SCOPUS_API_KEY }}
         run: python scripts/enrich_scopus.py --stale-days 25
         timeout-minutes: 45
       - name: DOAJ submission facts (fresh CSV each run)
+        continue-on-error: true
         run: rm -f raw/doaj.csv && python scripts/enrich_doaj.py
+        timeout-minutes: 15
       - name: MDPI official medians
+        continue-on-error: true
         run: python scripts/enrich_mdpi.py
         timeout-minutes: 15
       - name: Crossref editorial timelines (rotating ~2500 per week)
+        continue-on-error: true
         env:
           CROSSREF_MAILTO: ${{ vars.CROSSREF_MAILTO }}
         run: python scripts/enrich_timeline.py --max 2500 --stale-days 120 --workers 2
