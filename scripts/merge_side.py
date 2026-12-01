@@ -54,9 +54,11 @@ def main():
     doaj, tl, md = load(SIDE / 'doaj.json', {}), load(SIDE / 'timeline.json', {}), load(SIDE / 'mdpi.json', {})
     mjl = load(SIDE / 'mjl.json', {})
     mjl_meta = mjl.pop('_meta', None)
+    exa = load(SIDE / 'exaly.json', {})
+    exa_meta = exa.pop('_meta', None)
     pubs = load(DATA / 'publishers.json', {'p': []})
     pre = [(p['k'], re.compile(p['re'], re.I)) for p in pubs['p']]
-    cnt = dict(doaj=0, tl=0, md=0, pk=0, pt=0, wos=0)
+    cnt = dict(doaj=0, tl=0, md=0, pk=0, pt=0, wos=0, ex=0)
     for j in D['j']:
         for k in DOAJ_KEYS + ('tl', 'md', 'pk', 'pt', 'ps'):
             if k in j and k not in ('rv',):
@@ -79,6 +81,10 @@ def main():
                 j['ix'] = ix
             else:
                 j.pop('ix', None)
+        j.pop('ex', None)
+        if (x := exa.get(j['id'])) and x.get('x') != 'none':
+            j['ex'] = {k: v for k, v in x.items() if k not in ('x', 'dv')}
+            cnt['ex'] += 1
         if (t := tl.get(j['id'])) and any(k in t for k in ('ra', 'ao', 'ro', 'op', 'rr')):
             j['tl'] = t
             cnt['tl'] += 1
@@ -111,6 +117,9 @@ def main():
                                      'wos': 'Clarivate Master Journal List collection downloads'}}
     if mjl_meta:
         D['meta']['side']['mjl'] = mjl_meta
+    if exa_meta:
+        D['meta']['side']['exaly'] = exa_meta
+        D['meta']['side']['sources']['exaly'] = 'exaly.com (CC BY-SA 4.0)'
     path.write_text(json.dumps(D, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     print(json.dumps(cnt))
 

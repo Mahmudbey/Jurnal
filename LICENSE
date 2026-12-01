@@ -17,7 +17,11 @@ Jurnallar atlasi — source code, compiled dataset, design and documentation
    (d) automated bulk extraction (scraping) of the dataset.
 4. Public facts taken from official sources (e.g. oak.uz) remain public; this
    notice covers the selection, arrangement, enrichment, code and design.
-5. THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. Final decisions
+5. Third-party data keeps its own licence. Fields derived from exaly.com
+   (2-year impact, h-index, e-Score, publication speed) are licensed under
+   CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), source:
+   exaly.com; clause 3 does not restrict them.
+6. THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. Final decisions
    on publications rest with scientific councils and the Higher Attestation
    Commission (OAK).
 
