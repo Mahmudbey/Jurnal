@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / '_site'
 if OUT.exists():
     shutil.rmtree(OUT)
-shutil.copytree(ROOT / 'web', OUT, ignore=shutil.ignore_patterns('data'))
+shutil.copytree(ROOT / 'web', OUT, ignore=shutil.ignore_patterns('data', 'src'))
 _full = json.loads((ROOT / 'data' / 'jurnal_data.json').read_text(encoding='utf-8'))
 # the site gets a slimmer copy: fields the UI never reads stay in the repo file only
 _DROP = {'sct', 'sjrS', 'oafee_p', 'fen', 'fed', 'dep', 'pid', 'board', 'rvs'}
@@ -72,7 +72,7 @@ for x in decs:
 (OUT / 'api' / 'decisions.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Jurnallar atlasi — OAK qarorlari</title>'
     f'<link>{SITE}</link><description>OAK ro\'yxatiga kiritilgan / chiqarilgan jurnallar</description>' + ''.join(items) + '</channel></rss>', encoding='utf-8')
 (OUT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n', encoding='utf-8')
-(OUT / 'sitemap.xml').write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{SITE}</loc><lastmod>{dt.date.today().isoformat()}</lastmod></url></urlset>', encoding='utf-8')
+(OUT / 'sitemap.xml').write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{SITE}</loc><lastmod>{dt.date.today().isoformat()}</lastmod></url>' + ''.join(f'<url><loc>{SITE}legal/{p}.html</loc></url>' for p in ('about', 'terms', 'privacy')) + '</urlset>', encoding='utf-8')
 (OUT / '.nojekyll').write_text('')
 (OUT / '404.html').write_text((OUT / 'index.html').read_text(encoding='utf-8'), encoding='utf-8')
 print('site built:', sum(f.stat().st_size for f in OUT.rglob('*') if f.is_file()) // 1024, 'KB; version', meta.get('version'))
