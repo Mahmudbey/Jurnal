@@ -52,7 +52,7 @@ jobs:
       - name: Crossref editorial timelines (rotating ~2500 per week)
         env:
           CROSSREF_MAILTO: ${{ vars.CROSSREF_MAILTO }}
-        run: python scripts/enrich_timeline.py --max 2500 --stale-days 120 --workers 3
+        run: python scripts/enrich_timeline.py --max 2500 --stale-days 120 --workers 2
         timeout-minutes: 45
       - name: Merge side data
         run: python scripts/merge_side.py
