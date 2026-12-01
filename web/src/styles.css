@@ -239,3 +239,6 @@ td.n{color:var(--mute,#888);font-size:11.5px;text-align:right}ul.pnotes,ul.prep{
 .sitefoot{margin-top:36px;padding:18px 0 40px;border-top:1px solid var(--line,#e5e5ea);color:var(--mute,#6e6e73);font-size:12.5px;line-height:1.55}
 .sitefoot nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0}.sitefoot a{color:inherit}.sitefoot a:hover{color:var(--accent,#0071e3)}.sitefoot .disc{max-width:860px;margin:0}.sitefoot .copy{margin:4px 0 0;opacity:.8}
 @media print{.sitefoot{display:none}}
+/* mobile: off-canvas fixed panels must not widen the layout viewport (prevents zoom-out / clipped drawer) */
+html,body{overflow-x:clip}
+.card.sub .tbl table{min-width:0}

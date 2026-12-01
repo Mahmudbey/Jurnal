@@ -20,8 +20,8 @@
 ## Bosqichlar
 1. [x] Kodni modullarga bo‘lish + yig‘ish skripti + CI tekshiruvi (ko‘rinish o‘zgarmaydi)
 2. [x] Foydalanish shartlari, Maxfiylik siyosati, disklaymer, Haqida / Metodologiya sahifalari
-3. [ ] Tekshiruv hisoboti: chop etishga tayyor PDF (rasmiy ko‘rinish, manbalar, sana)
-4. [ ] Dizayn sayqali, mobil versiya, ikonka
+3. [x] Tekshiruv hisoboti: chop etishga tayyor PDF (rasmiy ko‘rinish, manbalar, sana)
+4. [x] Dizayn sayqali, mobil versiya, ikonka
 5. [x] Supabase sxemasi + RLS (Actions orqali migratsiya, `SUPABASE_ACCESS_TOKEN`)
 6. [x] Kirish: e-mail havola, Telegram Login (Edge Function)
 7. [x] Kuzatuv ro‘yxati, foydalanuvchi ogohlantirish sozlamalari, tekshiruv tarixi
