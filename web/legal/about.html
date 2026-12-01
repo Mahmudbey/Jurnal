@@ -38,6 +38,72 @@
 <h3>Scopus qamrovi</h3>
 <p>Scopus API’dagi qamrov yillari ko‘rsatiladi. Bir ISSN bir nechta Scopus yozuviga to‘g‘ri kelsa (asl va tarjima, eski nom), SCImago identifikatori mos yozuv tanlanadi. “Qamrov to‘xtagan bo‘lishi mumkin” ogohlantirishi faqat joriy SJR kvartili bo‘lmasa chiqadi.</p>
 
+<h2 id="metrics">Jurnal ko‘rsatkichlari: hisoblash usuli va farqlari</h2>
+<p>Bir jurnalning “impakt” ko‘rsatkichi va kvartili bazaga qarab turlicha bo‘ladi. Sababi — har bir ko‘rsatkich boshqa baza, boshqa yillar oralig‘i, boshqa hujjat turlari va boshqa fan kategoriyalari bilan hisoblanadi. Quyida rasmiy metodologiyalar qisqacha keltirilgan (manbalar sahifa oxirida).</p>
+<table>
+<tr><th>Ko‘rsatkich</th><th>Kim / qaysi baza</th><th>Oyna</th><th>Hisoblash</th><th>Kvartil</th></tr>
+<tr><td><b>JIF</b> (Journal Impact Factor)</td><td>Clarivate, Web of Science (JCR)</td><td>2 yil</td><td>Y yildagi iqtiboslar (Y−1 va Y−2 yillardagi <i>har qanday</i> materialga) ÷ Y−1 va Y−2 yillardagi “citable items” (faqat maqola va sharhlar)</td><td>WoS kategoriyasidagi o‘rin bo‘yicha: Z = o‘rin ÷ jurnallar soni; Q1: 0 &lt; Z ≤ 0,25 … Q4: Z &gt; 0,75</td></tr>
+<tr><td><b>CiteScore</b></td><td>Elsevier, Scopus</td><td>4 yil</td><td>Y−3…Y yillarda chiqqan maqola, sharh, konferensiya maqolasi, kitob bobi va data paper’larga shu 4 yilda kelgan iqtiboslar ÷ shu turdagi hujjatlar soni (shu 4 yilda)</td><td>Scopus fan sohasi (ASJC) bo‘yicha persentil: 75–99 → Q1, 50–74 → Q2, 25–49 → Q3, 0–24 → Q4</td></tr>
+<tr><td><b>SJR</b></td><td>SCImago Lab (Granada), Scopus ma’lumoti</td><td>3 yil</td><td>Y yilda Y−1, Y−2, Y−3 yillardagi hujjatlarga kelgan <i>vaznli</i> iqtiboslarning o‘rtachasi; iqtibos vazni iqtibos keltirgan jurnalning nufuziga bog‘liq (PageRank’ga o‘xshash)</td><td>SCImago fan kategoriyasi (313 ta, 27 soha) ichida SJR qiymati bo‘yicha choraklar</td></tr>
+<tr><td><b>SNIP</b></td><td>CWTS (Leiden), Scopus ma’lumoti</td><td>3 yil</td><td>Hujjat boshiga iqtiboslar ÷ sohaning “iqtibos potensiali” (iqtibos keltiruvchi tomondan normallashtirilgan); faqat maqola, sharh, konferensiya maqolasi</td><td>Rasmiy kvartil yo‘q</td></tr>
+</table>
+
+<h3>JIF (Web of Science): 2 yillik usul</h3>
+<ul>
+<li><b>Surat (numerator):</b> JCR yilida chiqqan Web of Science indekslaridagi manbalardan jurnalning oldingi 2 yildagi <i>istalgan</i> materialiga keltirilgan iqtiboslar.</li>
+<li><b>Maxraj (denominator):</b> o‘sha 2 yildagi “citable items” — Web of Science’da Article yoki Review deb belgilangan hujjatlar. Tahririyat maqolasi, xat, yangilik maxrajga kirmaydi.</li>
+<li>Misol: 2024-yilgi JIF = 2024-yilda 2022–2023 materiallariga iqtiboslar ÷ 2022–2023 dagi maqola va sharhlar soni.</li>
+<li>JCR har yili iyunda chiqadi; “JCR yili” — oxirgi to‘liq yil. 2023-yildan JIF bir kasr xonagacha yaxlitlanadi; teng JIF’li jurnallar bir xil o‘rin va bir xil kvartil oladi.</li>
+<li>2025-yilgi relizdan boshlab retraksiya qilingan nashrlardan kelgan iqtiboslar suratdan chiqariladi, retraksiya qilingan nashrlar maxrajda qoladi.</li>
+<li>Jurnal bir nechta WoS kategoriyasida bo‘lsa, har birida alohida o‘rin va kvartil bo‘ladi. Shuningdek 5 yillik JIF mavjud (sekin iqtiboslanadigan sohalar uchun).</li>
+</ul>
+
+<h3>CiteScore (Scopus): 4 yillik usul</h3>
+<ul>
+<li>2020-yil iyunidan (CiteScore 2019) beri 4 yillik oyna: iqtiboslar ham, hujjatlar ham <i>bir xil</i> 4 yil uchun olinadi. Masalan, CiteScore 2024 = 2021–2024 yillarda chiqqan hujjatlarga 2021–2024 yillarda kelgan iqtiboslar ÷ 2021–2024 dagi hujjatlar soni.</li>
+<li>Hujjat turlari: maqola, sharh, konferensiya maqolasi, kitob bobi, data paper. “Articles in press” hisobga olinmaydi.</li>
+<li><b>CiteScore Tracker</b> — joriy yil uchun xuddi shu usulda har oy yangilanadigan prognoz; yillik CiteScore esa bir marta (odatda iyunda) e’lon qilinadi va o‘zgarmaydi.</li>
+<li><b>Persentil va kvartil:</b> har bir Scopus fan sohasida jurnallar CiteScore bo‘yicha tartiblanadi; persentil 0–99 oralig‘ida (99 = eng yuqori). Q1 = 75–99-persentil. Bir nechta sohada bo‘lsa, odatda eng yuqori persentil ko‘rsatiladi.</li>
+</ul>
+
+<h3>SJR (SCImago): nufuzga vaznlangan 3 yillik usul</h3>
+<ul>
+<li>Tanlangan yilda jurnalning oldingi 3 yildagi hujjatlariga kelgan vaznli iqtiboslarning hujjat boshiga o‘rtachasi. Joriy yil hujjatlari kirmaydi.</li>
+<li>Iqtiboslar teng emas: nufuzli jurnaldan kelgan iqtibos ko‘proq og‘irlik oladi (eigenvektor markaziyligi, Google PageRank’ga o‘xshash algoritm).</li>
+<li>“Citable documents”: maqola, sharh, konferensiya maqolasi.</li>
+<li>Kvartil SCImago fan kategoriyasi ichida SJR qiymati bo‘yicha beriladi; jurnal bir nechta kategoriyada bo‘lsa, har birida alohida kvartil bo‘ladi. Yangi qiymatlar odatda iyunda chiqadi.</li>
+</ul>
+
+<h3>Nega SCImago, Scopus va WoS kvartillari farq qiladi</h3>
+<ol>
+<li><b>Boshqa ko‘rsatkich.</b> Scopus kvartili CiteScore (oddiy o‘rtacha) asosida, SCImago kvartili SJR (nufuzga vaznlangan) asosida, WoS kvartili JIF asosida. Bir xil iqtiboslar bilan ham tartib o‘zgaradi.</li>
+<li><b>Boshqa yillar oralig‘i:</b> 4 yil (CiteScore), 3 yil (SJR, SNIP), 2 yil (JIF).</li>
+<li><b>Boshqa baza qamrovi.</b> Iqtiboslar faqat shu bazada indekslangan manbalardan sanaladi: Scopus va Web of Science qamrovi har xil.</li>
+<li><b>Boshqa kategoriyalar.</b> SCImago fan kategoriyalari va Scopus ASJC sohalari yaqin, lekin bir xil emas; WoS kategoriyalari esa umuman boshqa tizim. Jurnal turli “qo‘shnilar” bilan solishtiriladi.</li>
+<li><b>Boshqa kvartil qoidasi.</b> JCR — o‘rin pozitsiyasi (Z = o‘rin ÷ jami); Scopus — CiteScore persentili; SCImago — kategoriyadagi SJR choraklari.</li>
+<li><b>Bir nechta kategoriya.</b> Jurnal bir sohada Q1, boshqasida Q2 bo‘lishi mumkin; platformalar ko‘pincha eng yaxshisini ko‘rsatadi.</li>
+<li><b>Chegaradagi jurnallar.</b> 2025-yilgi SCImago ma’lumotlari bo‘yicha tadqiqotda 308 kategoriyaning 51,3 foizida Q1 dagi eng kichik SJR bilan Q2 dagi eng katta SJR orasidagi farq 0,010 dan oshmagan — juda kichik o‘zgarish kvartilni almashtiradi.</li>
+<li><b>Vaqt.</b> Ko‘rsatkichlar turli vaqtda e’lon qilinadi va har biri ma’lum sanadagi “surat”; Scopus bazasi esa har kuni o‘zgaradi.</li>
+</ol>
+
+<h3>Atlasda nima ko‘rsatiladi</h3>
+<ul>
+<li><b>Kvartil va SJR</b> — SCImago Journal Rank ma’lumoti (hozir 2025-yil relizi). Jurnal bir nechta kategoriyada bo‘lsa, kategoriyalar bo‘yicha kvartilni SCImago sahifasida (kartadagi “SCImago ↗”) tekshiring.</li>
+<li><b>CiteScore, CiteScore Tracker, SNIP, Scopus qamrovi</b> — Elsevier Scopus API’dan.</li>
+<li><b>JIF</b> ko‘rsatilmaydi: u Clarivate’ning litsenziyalangan ma’lumoti. Web of Science’dagi holatni “WoS MJL” havolasi orqali, JIF va JIF kvartilini Journal Citation Reports’da tekshiring.</li>
+<li>OAK talablarida qaysi baza va kvartil hisobga olinishini OAK qarorlari belgilaydi; atlas bu borada rasmiy talqin bermaydi.</li>
+</ul>
+<p class="note">Ko‘rsatkichni keltirganda: nomi, qiymati, qaysi yil uchunligi, manbasi (baza) va kvartil qaysi fan kategoriyasi bo‘yicha ekanini yozing. Masalan: “SJR 2025 = 0,253, Q3 (Applied Mathematics), SCImago”.</p>
+
+<h3>Metodologiya manbalari</h3>
+<ul style="font-size:14px">
+<li>Clarivate — <a href="https://clarivate.com/academia-government/download/journal-citation-reports-reference-guide/" rel="noopener">Journal Citation Reports Reference Guide</a>; <a href="https://incites.help.clarivate.com/Content/Indicators-Handbook/ih-journal-impact-factor.htm" rel="noopener">JIF (InCites Indicators Handbook)</a>; <a href="https://clarivate.com/academia-government/blog/a-primer-on-ties-in-the-jcr/" rel="noopener">JCR’da teng qiymatlar va kvartillar</a></li>
+<li>Elsevier — <a href="https://www.elsevier.support/scopus/answer/what-is-citescore" rel="noopener">What is CiteScore?</a>; <a href="https://www.elsevier.support/scival/answer/scival-metric-publications-in-journal-quartiles" rel="noopener">Journal quartiles (SciVal)</a>; <a href="https://www.elsevier.support/scival/answer/citescore-faqs" rel="noopener">CiteScore FAQ</a></li>
+<li>SCImago — <a href="https://www.scimagojr.com/help.php" rel="noopener">Help: SJR indicator</a>; González-Pereira, Guerrero-Bote, Moya-Anegón, <a href="https://arxiv.org/abs/0912.4141" rel="noopener">The SJR indicator</a></li>
+<li>CWTS — Moed, <a href="https://arxiv.org/abs/0911.2632" rel="noopener">Measuring contextual citation impact of scientific journals</a> (SNIP)</li>
+<li>Kvartil chegaralari — <a href="https://real.mtak.hu/247531/1/02CELISR45500L.pdf" rel="noopener">Disciplinary Differences in SCImago Source Classification (CeLISR, 2025)</a></li>
+</ul>
+
 <h2>Cheklovlar</h2>
 <ul>
 <li>Bu rasmiy manba emas; yakuniy qaror OAK va ilmiy kengashda.</li>
@@ -49,8 +115,8 @@
 <h2>Xato topdingizmi?</h2>
 <p>Jurnal kartasida “Xato haqida xabar” tugmasini bosing va to‘g‘ri qiymat uchun manba havolasini qo‘shing. Tasdiqlangan tuzatishlar keyingi yangilanishda hammaga ko‘rinadi.</p>
 
-<h2>Ochiq ma’lumot</h2>
-<p><a href="../api/meta.json">api/meta.json</a> (holat va sana), <a href="../api/oak.json">api/oak.json</a> (OAK ro‘yxati), <a href="../api/decisions.xml">OAK qarorlari RSS</a>. Ommaviy yuklab olish va tijoriy foydalanish <a href="terms.html">shartlar</a> bilan cheklangan.</p>
+<h2>Ma’lumotdan foydalanish</h2>
+<p>Katalog ochiq fayl sifatida tarqatilmaydi va ommaviy API yo‘q. Sayt ma’lumotni himoyalangan xizmat orqali faqat o‘z sahifasida ko‘rsatish uchun oladi. Eksport (CSV, Excel, JSON) shaxsiy ilmiy foydalanish uchun mo‘ljallangan; qayta tarqatish va tijoriy foydalanish <a href="terms.html">shartlar</a> bilan taqiqlanadi. Loyiha open-source emas: kod va baza mualliflik huquqi bilan himoyalangan.</p>
 
 <footer>© 2026 M. M. Bobokandov · <a href="terms.html">Foydalanish shartlari</a> · <a href="privacy.html">Maxfiylik siyosati</a> · <a href="mailto:bmahmudbey@gmail.com">bmahmudbey@gmail.com</a></footer>
 </main></body></html>

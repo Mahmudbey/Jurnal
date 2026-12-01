@@ -13,7 +13,7 @@ function safeUrl(u){return typeof u==="string"&&/^https:\/\//.test(u)?u:""}
 /* ── decisions ── */
 let DECS=null,DECMAP={},ANNS=[];const QS={q:"",y:""};
 async function loadDecisions(){
-  try{const r=await fetch("decisions.json",{cache:"no-store"});const d=await r.json();DECS=d.decisions||[];ANNS=d.announcements||[];
+  try{const d=await catalogGet("decisions");DECS=d.decisions||[];ANNS=d.announcements||[];
     DECMAP={};for(const x of DECS){DECMAP[x.no]=x}
     if(!$("#tab-q").hidden)renderDecisions();
   }catch(e){DECS=[]}

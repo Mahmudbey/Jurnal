@@ -2,7 +2,7 @@ name: Database & functions
 on:
   push:
     branches: [main]
-    paths: ['db/**', 'supabase/**', 'scripts/db_migrate.py', 'scripts/push_supabase.py', '.github/workflows/db.yml']
+    paths: ['db/**', 'supabase/**', 'scripts/db_migrate.py', 'scripts/push_supabase.py', 'scripts/state.py', '.github/workflows/db.yml']
   workflow_dispatch:
     inputs:
       push_catalog:
@@ -43,6 +43,7 @@ jobs:
         run: |
           supabase functions deploy tg-auth --project-ref "$PROJECT_REF" --no-verify-jwt --use-api --yes
           supabase functions deploy tg-bot  --project-ref "$PROJECT_REF" --no-verify-jwt --use-api --yes
+          supabase functions deploy catalog --project-ref "$PROJECT_REF" --no-verify-jwt --use-api --yes
       - name: Register Telegram webhook and commands
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -61,7 +62,11 @@ jobs:
             {"command":"help","description":"Yordam"}]}' | grep -q '"ok":true'
           curl -fsS "$API/setMyDescription" -H 'Content-Type: application/json' -d '{"description":"OAK, Scopus va WoS jurnallari: holat, kvartil, APC, muddatlar. Kuzatayotgan jurnallaringiz bo‘yicha ogohlantirishlar. Mustaqil xizmat: yakuniy qaror OAK va ilmiy kengashda."}' >/dev/null
           curl -fsS "$API/getWebhookInfo" | python3 -c "import json,sys;d=json.load(sys.stdin)['result'];print('webhook:',d.get('url'),'pending',d.get('pending_update_count'),'last_error',d.get('last_error_message'))"
-      - name: Upload journal catalog (first run / on request)
+      - name: Private state + website catalog (seed on first run)
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python scripts/state.py ensure
+      - name: Upload journal catalog table (first run / on request)
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |

@@ -2,6 +2,8 @@
 """Assemble the static site into _site/ (used by GitHub Pages and for local preview).
 
 Env: SUPABASE_URL, SUPABASE_ANON_KEY (public anon key; safe in the browser), MAX_UPLOAD_MB.
+The catalog is NOT part of the site: browsers get it from the private `catalog` edge function.
+--local-data copies data.json/decisions.json into _site for offline preview only.
 """
 import json, os, shutil, gzip, datetime as dt
 from pathlib import Path
@@ -10,29 +12,19 @@ OUT = ROOT / '_site'
 if OUT.exists():
     shutil.rmtree(OUT)
 shutil.copytree(ROOT / 'web', OUT, ignore=shutil.ignore_patterns('data', 'src'))
-_full = json.loads((ROOT / 'data' / 'jurnal_data.json').read_text(encoding='utf-8'))
-# the site gets a slimmer copy: fields the UI never reads stay in the repo file only
-_DROP = {'sct', 'sjrS', 'oafee_p', 'fen', 'fed', 'dep', 'pid', 'board', 'rvs'}
-for _j in _full['j']:
-    for _k in _DROP & _j.keys():
-        del _j[_k]
-    if isinstance(_j.get('tl'), dict):
-        _j['tl'].pop('n', None)
-(OUT / 'data.json').write_text(json.dumps(_full, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
-shutil.copy(ROOT / 'data' / 'decisions.json', OUT / 'decisions.json')
+import sys
+LOCAL = '--local-data' in sys.argv  # local preview only: ship data files into _site (never used for deploys)
+if LOCAL:
+    _full = json.loads((ROOT / 'data' / 'jurnal_data.json').read_text(encoding='utf-8'))
+    (OUT / 'data.json').write_text(json.dumps(_full, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    shutil.copy(ROOT / 'data' / 'decisions.json', OUT / 'decisions.json')
 # public values (safe in the browser; data is protected by RLS). Override with env for forks.
 cfg = {'supabaseUrl': os.environ.get('SUPABASE_URL') or 'https://hxzuhsbdwnodqmaajxph.supabase.co',
        'supabaseAnonKey': os.environ.get('SUPABASE_ANON_KEY') or 'sb_publishable_3WH85fzLdrWsrzDXFaDCAQ_YBM5eNqk',
-       'telegramBot': 'jurnal1bot',
+       'telegramBot': 'jurnal1bot', 'catalogLocal': LOCAL,
        'maxUploadMB': int(os.environ.get('MAX_UPLOAD_MB', '20') or 20), 'siteName': 'Jurnallar atlasi'}
 (OUT / 'config.js').write_text('window.ATLAS_CONFIG = ' + json.dumps(cfg, ensure_ascii=False, indent=1) + ';\n', encoding='utf-8')
-meta = json.loads((OUT / 'data.json').read_text(encoding='utf-8'))['meta']
-# small machine-readable endpoints for other systems
-(OUT / 'api').mkdir(exist_ok=True)
-(OUT / 'api' / 'meta.json').write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding='utf-8')
-d = json.loads((OUT / 'data.json').read_text(encoding='utf-8'))
-oak = [j for j in d['j'] if j['t'] in ('M', 'R', 'X')]
-(OUT / 'api' / 'oak.json').write_text(json.dumps({'meta': meta, 'j': oak}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+meta = {'version': os.environ.get('GITHUB_SHA', '')[:8] or dt.datetime.now().strftime('%Y%m%d%H%M')}
 # ---- SEO / social meta, PWA manifest, service worker, RSS of OAK decisions
 SITE = os.environ.get('SITE_URL', 'https://mahmudbey.github.io/Jurnal/')
 desc = ("OAK (O'zbekiston), Scopus va WoS jurnallari: kvartil, CiteScore, APC, chiqish chastotasi, "
@@ -41,7 +33,7 @@ head = (f'<meta name="description" content="{desc}">'
         f'<meta property="og:title" content="Jurnallar atlasi"><meta property="og:description" content="{desc}">'
         f'<meta property="og:type" content="website"><meta property="og:url" content="{SITE}">'
         '<meta name="twitter:card" content="summary"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">'
-        '<meta name="theme-color" content="#0071e3"><link rel="alternate" type="application/rss+xml" title="OAK qarorlari" href="api/decisions.xml">'
+        '<meta name="theme-color" content="#0071e3">'
         f'<link rel="canonical" href="{SITE}">')
 idx = (OUT / 'index.html').read_text(encoding='utf-8')
 idx = idx.replace('<meta charset=utf8>', '<meta charset=utf8>' + head, 1)
@@ -62,20 +54,8 @@ self.addEventListener('fetch',e=>{{const u=new URL(e.request.url);if(e.request.m
  // network first (fresh data), cache fallback for offline use
  e.respondWith(fetch(e.request).then(r=>{{if(r.ok){{const c=r.clone();caches.open(V).then(x=>x.put(e.request,c))}}return r}}).catch(()=>caches.match(e.request,{{ignoreSearch:true}})))}});
 """, encoding='utf-8')
-from xml.sax.saxutils import escape as xe
-decs = json.loads((ROOT / 'data' / 'decisions.json').read_text(encoding='utf-8')).get('decisions', [])
-decs = sorted((x for x in decs if x.get('date')), key=lambda x: x['date'], reverse=True)[:60]
-items = []
-for x in decs:
-    names = '; '.join(k['n'] for k in x.get('j', [])[:15])
-    link = x.get('url') or SITE
-    items.append(f"<item><title>{xe('OAK qarori ' + str(x.get('no','')) + ' (' + x['date'] + '): +' + str(x.get('add',0)) + ' / -' + str(x.get('rm',0)))}</title>"
-                 f"<link>{xe(link)}</link><guid isPermaLink=\"false\">oak-{xe(str(x.get('no','')))}-{x['date']}</guid><pubDate>{x['date']}</pubDate>"
-                 f"<description>{xe(names)}</description></item>")
-(OUT / 'api' / 'decisions.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Jurnallar atlasi — OAK qarorlari</title>'
-    f'<link>{SITE}</link><description>OAK ro\'yxatiga kiritilgan / chiqarilgan jurnallar</description>' + ''.join(items) + '</channel></rss>', encoding='utf-8')
-(OUT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n', encoding='utf-8')
+(OUT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /admin.html\nSitemap: {SITE}sitemap.xml\n', encoding='utf-8')
 (OUT / 'sitemap.xml').write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{SITE}</loc><lastmod>{dt.date.today().isoformat()}</lastmod></url>' + ''.join(f'<url><loc>{SITE}legal/{p}.html</loc></url>' for p in ('about', 'terms', 'privacy')) + '</urlset>', encoding='utf-8')
 (OUT / '.nojekyll').write_text('')
 (OUT / '404.html').write_text((OUT / 'index.html').read_text(encoding='utf-8'), encoding='utf-8')
-print('site built:', sum(f.stat().st_size for f in OUT.rglob('*') if f.is_file()) // 1024, 'KB; version', meta.get('version'))
+print('site built:', sum(f.stat().st_size for f in OUT.rglob('*') if f.is_file()) // 1024, 'KB; version', meta.get('version'), '(local data)' if LOCAL else '(no public data files)')

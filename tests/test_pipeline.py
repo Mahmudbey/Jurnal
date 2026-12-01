@@ -75,7 +75,11 @@ def test_diff_and_merge():
 
 
 def test_data_file_integrity():
-    d = json.loads((Path(__file__).resolve().parents[1] / 'data' / 'jurnal_data.json').read_text(encoding='utf-8'))
+    p = Path(__file__).resolve().parents[1] / 'data' / 'jurnal_data.json'
+    if not p.exists():
+        import pytest
+        pytest.skip('catalog lives in private storage; run scripts/state.py pull first')
+    d = json.loads(p.read_text(encoding='utf-8'))
     ids = [j['id'] for j in d['j']]
     assert len(ids) == len(set(ids))
     aliases = {a for j in d['j'] for a in j.get('aliases', [])}
