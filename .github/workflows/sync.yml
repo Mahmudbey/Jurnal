@@ -17,10 +17,16 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: { python-version: '3.12' }
       - run: pip install -r requirements.txt pytest
+      - name: Restore API caches (OpenAlex responses, DOAJ CSV)
+        uses: actions/cache@v4
+        with:
+          path: raw
+          key: raw-${{ github.run_id }}
+          restore-keys: raw-
       - name: Fetch official sources and rebuild
         id: sync
         run: python scripts/sync.py --raw raw
@@ -33,6 +39,23 @@ jobs:
           CROSSREF_MAILTO: ${{ vars.CROSSREF_MAILTO }}
         run: python scripts/enrich_crossref.py --max 3000 --stale-days 120
         timeout-minutes: 40
+      - name: Scopus Serial Title API (CiteScore, SNIP, coverage) - needs secret SCOPUS_API_KEY
+        env:
+          SCOPUS_API_KEY: ${{ secrets.SCOPUS_API_KEY }}
+        run: python scripts/enrich_scopus.py --stale-days 25
+        timeout-minutes: 45
+      - name: DOAJ submission facts (fresh CSV each run)
+        run: rm -f raw/doaj.csv && python scripts/enrich_doaj.py
+      - name: MDPI official medians
+        run: python scripts/enrich_mdpi.py
+        timeout-minutes: 15
+      - name: Crossref editorial timelines (rotating ~2500 per week)
+        env:
+          CROSSREF_MAILTO: ${{ vars.CROSSREF_MAILTO }}
+        run: python scripts/enrich_timeline.py --max 2500 --stale-days 120 --workers 3
+        timeout-minutes: 45
+      - name: Merge side data
+        run: python scripts/merge_side.py
       - name: Verify
         run: python -m pytest -q tests
       - name: Summary

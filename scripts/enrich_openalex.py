@@ -17,6 +17,9 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import nethttp  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data'
 FIELDS = 'id,display_name,issn_l,issn,works_count,counts_by_year,apc_usd,apc_prices,is_oa,is_in_doaj,homepage_url,host_organization_name,type'
@@ -29,21 +32,20 @@ def fetch(issns: list[str], cache: Path, offline: bool) -> dict:
         return got
     mail = os.environ.get('OPENALEX_MAILTO', 'jurnallar-atlasi@users.noreply.github.com')
     key = os.environ.get('OPENALEX_API_KEY', '')
+    budget = nethttp.Budget(6)
     for k in range(0, len(todo), 50):
         chunk = todo[k:k + 50]
         q = {'filter': 'issn:' + '|'.join(chunk), 'select': FIELDS, 'per-page': '200', 'mailto': mail}
         if key:
             q['api_key'] = key
         url = 'https://api.openalex.org/sources?' + urllib.parse.urlencode(q, safe=':|,')
-        for attempt in range(5):
-            try:
-                with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'jurnallar-atlasi/1.0'}), timeout=60) as r:
-                    res = json.loads(r.read())['results']
+        res = nethttp.get(url, rate=8, budget=budget)
+        if res is None:
+            if budget.exhausted:
+                print('  OpenAlex: too many failures (quota?) - keeping cached/partial data', flush=True)
                 break
-            except Exception as e:  # 429 / transient
-                if attempt == 4:
-                    raise
-                time.sleep(2 ** attempt)
+            continue  # leave chunk unresolved; retried next run
+        res = res.get('results', [])
         for i in chunk:
             got.setdefault(i, None)
         cset = set(chunk)
@@ -54,7 +56,6 @@ def fetch(issns: list[str], cache: Path, offline: bool) -> dict:
         if k // 50 % 20 == 0:
             cache.write_text(json.dumps(got, ensure_ascii=False), encoding='utf-8')
             print(f'  {k + len(chunk)}/{len(todo)}', flush=True)
-        time.sleep(0.12)
     cache.write_text(json.dumps(got, ensure_ascii=False), encoding='utf-8')
     return got
 

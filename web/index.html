@@ -232,6 +232,14 @@ select.sel,input.inp{width:100%;border:1px solid var(--sep);background:var(--sur
 .acct .rowx{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--sep);padding:8px 0;font-size:13px}
 .acct .rowx:first-child{border-top:0}
 .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+
+.spd{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:11px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.spd.f{background:rgba(52,199,89,.15);color:#1d8a3a}.spd.a{background:rgba(0,113,227,.12);color:#0062c4}.spd.s{background:rgba(255,159,10,.16);color:#a65c00}.spd.v{background:rgba(255,59,48,.13);color:#c4271c}
+.ticks{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mute,#888);margin:-2px 2px 6px}
+table.fmt td,table.tlt td{font-size:12.5px;white-space:normal}.fm{font-size:12px;font-weight:600}.fm.ok{color:#1d8a3a}.fm.mid{color:#a65c00}.fm.no{color:#8a8a8e}
+td.n{color:var(--mute,#888);font-size:11.5px;text-align:right}ul.pnotes,ul.prep{margin:4px 0 8px;padding-left:18px;font-size:12.5px;display:flex;flex-direction:column;gap:3px}ul.prep{list-style:none;padding-left:2px}ul.prep input{margin-right:6px}
+.scw{display:block;margin:8px 0}.scw img{border-radius:8px;max-width:100%;height:auto}
+@media print{header,.tabs,.filters,#tab-j .main>div:last-child,#scrim,.verify,.sync,#toast{display:none!important}#drawer{position:static!important;transform:none!important;box-shadow:none!important;width:auto!important;max-width:none!important;height:auto!important;overflow:visible!important}#dBody{overflow:visible!important}.card{break-inside:avoid}}
 </style>
 
 <header class="bar">
@@ -250,6 +258,8 @@ select.sel,input.inp{width:100%;border:1px solid var(--sep);background:var(--sur
           <button data-x="xlsx"><span>Excel (.xlsx)</span><small data-t="expHint"></small></button>
           <button data-x="csv"><span>CSV (.csv)</span><small data-t="expHint"></small></button>
           <button data-x="json"><span>JSON (.json)</span><small data-t="expHint"></small></button>
+          <button data-x="tsv"><span>Clipboard (TSV)</span><small>Excel / Sheets</small></button>
+          <button data-x="link"><span>🔗 Link</span><small>filters</small></button>
         </div>
       </div>
     </div>
@@ -359,9 +369,9 @@ en:{sub:"OAK list, Scopus and Web of Science journals in one place",new:"New",re
  newOn:"Only new and changed journals",aiT:"Find a journal for my paper",aiL:"Enter the title and abstract. Claude picks the best matches from the current filter.",aiBtn:"Find matching journals",aiWait:"Analysing…",aiNo:"Claude requests are not available in this view.",aiErr:"The request failed. Try again shortly.",aiPh:"E.g. self-similar solutions and numerical analysis of a nonlinear diffusion equation…"
 }};
 
-Object.assign(T.uz,{s_wy:"Maqolalar/yil",onlyFav:"Faqat saralanganlar",acct:"Kirish",tabK:"Tekshiruv",tabQ:"Qarorlar",hideWarn:"OAK ogohlantirishi borlarni yashirish",ver:"Versiya"});
-Object.assign(T.ru,{s_wy:"Статей/год",onlyFav:"Только избранные",acct:"Войти",tabK:"Проверка",tabQ:"Решения",hideWarn:"Скрыть с предупреждением ВАК",ver:"Версия"});
-Object.assign(T.en,{s_wy:"Articles/yr",onlyFav:"Favourites only",acct:"Sign in",tabK:"Checker",tabQ:"Decisions",hideWarn:"Hide titles with OAK warnings",ver:"Version"});
+Object.assign(T.uz,{s_pt:"Jarayon (tez → sekin)",s_cs:"CiteScore",s_wy:"Maqolalar/yil",onlyFav:"Faqat saralanganlar",acct:"Kirish",tabK:"Tekshiruv",tabQ:"Qarorlar",hideWarn:"OAK ogohlantirishi borlarni yashirish",ver:"Versiya"});
+Object.assign(T.ru,{s_pt:"Срок (быстро → медленно)",s_cs:"CiteScore",s_wy:"Статей/год",onlyFav:"Только избранные",acct:"Войти",tabK:"Проверка",tabQ:"Решения",hideWarn:"Скрыть с предупреждением ВАК",ver:"Версия"});
+Object.assign(T.en,{s_pt:"Time to publish (fast → slow)",s_cs:"CiteScore",s_wy:"Articles/yr",onlyFav:"Favourites only",acct:"Sign in",tabK:"Checker",tabQ:"Decisions",hideWarn:"Hide titles with OAK warnings",ver:"Version"});
 const tr=a=>a[LI()]??a[0];
 let L=(()=>{try{return localStorage.getItem("oakL")||"uz"}catch(e){return "uz"}})();
 const LI=()=>({uz:0,ru:1,en:2})[L];
@@ -372,7 +382,7 @@ const fmt=n=>Number(n).toLocaleString(L==="en"?"en-US":L==="ru"?"ru-RU":"uz-UZ")
 
 /* ───────── state ───────── */
 let DATA=[],META={},PATCHES=[],SYNC=null;
-const S={q:"",fields:new Set(),types:new Set(),status:"a",regions:new Set(),country:"",ix:new Set(),ixMode:"any",qs:new Set(),apc:new Set(),maxUsd:5000,incUnk:true,minFreq:0,rv:new Set(),oa:false,site:false,mail:false,hideDisc:true,onlyEn:false,onlyNew:false,hideWarn:false,onlyFav:false,freqUnk:true,freqCont:true,minWy:0,wyUnk:true,sort:"rel",dir:-1,shown:60};
+const S={q:"",fields:new Set(),types:new Set(),status:"a",regions:new Set(),country:"",ix:new Set(),ixMode:"any",qs:new Set(),apc:new Set(),maxUsd:5000,incUnk:true,minFreq:0,rv:new Set(),oa:false,site:false,mail:false,hideDisc:true,onlyEn:false,onlyNew:false,hideWarn:false,onlyFav:false,freqUnk:true,freqCont:true,minWy:0,wyUnk:true,fmt:new Set(),fmtJ:true,fmtUnk:false,ps:new Set(),maxPt:25,ptUnk:true,sort:"rel",dir:-1,shown:60};
 const NEW_SINCE=(()=>{const d=new Date();d.setFullYear(d.getFullYear()-1);return d.toISOString().slice(0,10)})();
 const isNew=j=>!!(j._patched||(j.ld&&j.ld>=NEW_SINCE&&j.cd.some(c=>/Qo‘shildi|O‘zgartirildi/.test(c[1]))));
 const IXLIST=["Scopus","WoS SCIE","WoS ESCI","WoS SSCI","WoS","RSCI","RINC","VAK RF","zbMATH","MathSciNet","DOAJ","Crossref","Google Scholar","EBSCO","CAS","Compendex","PubMed","AGRIS","GeoRef"];
@@ -418,6 +428,9 @@ function match(j,skip){
   if(S.minFreq>0){const v=fval(j);if(v==null){if(j.fc?!S.freqCont:!S.freqUnk)return false}else if(v<S.minFreq)return false}
   if(S.minWy>0&&(j.wy==null?!S.wyUnk:j.wy<S.minWy))return false;
   if(skip!=="rv"&&S.rv.size&&!S.rv.has(j.rv||"?"))return false;
+  if(skip!=="fmt"&&S.fmt.size){const p=P(j);if(!p){if(!S.fmtUnk)return false}else{for(const f of S.fmt){const v=p.fmt[f];if(!(v===1||(v==="j"&&S.fmtJ)))return false}}}
+  if(skip!=="ps"&&S.ps.size){if(!j.ps){if(!S.ptUnk)return false}else if(!S.ps.has(j.ps))return false}
+  if(S.maxPt<25){if(!j.pt){if(!S.ptUnk)return false}else if(j.pt[1]>S.maxPt*30.4)return false}
   if(S.oa&&j.oa!==true)return false;
   if(S.site&&!j.site)return false;
   if(S.mail&&!j.em)return false;
@@ -431,7 +444,7 @@ function match(j,skip){
 function relScore(j){let s=0;if(j.q)s+=(5-qn(j.q))*10;if(j.en)s+=8;if(j.site)s+=3;if(j.ix)s+=j.ix.length;if(j.t==="M")s+=2;if(j.st==="r")s-=30;if(S.q&&j.n.toLowerCase().includes(S.q.toLowerCase()))s+=40;return s}
 function sorted(arr){
   const k=S.sort,d=S.dir;
-  const v=j=>k==="name"?j.n.toLowerCase():k==="q"?qn(j.q):k==="sjr"?(j.sjr??-1):k==="h"?(j.h??-1):k==="apc"?(j.usd??(d>0?1e9:-1)):k==="freq"?(fval(j)??-1):k==="wy"?(j.wy??-1):k==="date"?(j.ld||""):relScore(j);
+  const v=j=>k==="name"?j.n.toLowerCase():k==="q"?qn(j.q):k==="sjr"?(j.sjr??-1):k==="h"?(j.h??-1):k==="apc"?(j.usd??(d>0?1e9:-1)):k==="freq"?(fval(j)??-1):k==="wy"?(j.wy??-1):k==="date"?(j.ld||""):k==="pt"?(j.pt?j.pt[1]:(d>0?1e9:-1)):k==="cs"?(j.cs??-1):relScore(j);
   return arr.slice().sort((a,b)=>{const x=v(a),y=v(b);let r=typeof x==="string"?x.localeCompare(y):x-y;if(k==="q")r=-r;return d*r||a.n.localeCompare(b.n)});
 }
 let VIEW=[];
@@ -466,9 +479,16 @@ function renderFilters(){
   h+=fs("apc",t("f_apc"),(S.apc.size+(S.maxUsd<5000?1:0))||"",chipsHTML("apc",[["dia",tr(["Bepul (diamond OA)","Бесплатно (diamond OA)","Free (diamond OA)"]),ca.dia||0],["hyb",tr(["Bepul — obuna/gibrid","Бесплатно — подписка/гибрид","Free — subscription/hybrid"]),ca.hyb||0],["paid",tr(["Pullik (gold OA)","Платно (gold OA)","Paid (gold OA)"]),ca.paid||0],["unk",t("unk"),ca.unk||0]],S.apc)+
      `<div class="rangev"><span>${t("maxApc")}</span><b id="usdV">${S.maxUsd>=5000?"∞":"$"+fmt(S.maxUsd)}</b></div><input type="range" id="usd" min="0" max="5000" step="50" value="${S.maxUsd}" aria-label="${t("maxApc")}">
       <label class="chk"><input type="checkbox" id="incUnk" ${S.incUnk?"checked":""}>${t("incUnk")}</label>`);
+  {const cfm=countBy("fmt",j=>{const p=P(j);if(!p)return ["?"];return Object.keys(p.fmt).filter(f=>p.fmt[f]===1||(p.fmt[f]==="j"&&S.fmtJ))});
+   h+=fs("fmt",tr(["Qabul qilinadigan format","Принимаемый формат","Accepted manuscript format"]),S.fmt.size||"",chipsHTML("fmt",["word","tex","pdf","rtf"].map(k=>[k,FMTL[k][li],cfm[k]||0]),S.fmt)+
+   `<label class="chk"><input type="checkbox" id="fmtJ" ${S.fmtJ?"checked":""}>${tr(["“Jurnalga bog‘liq” deb belgilanganlarni ham qo‘sh","Включать «зависит от журнала»","Include “depends on journal”"])}</label><label class="chk"><input type="checkbox" id="fmtUnk" ${S.fmtUnk?"checked":""}>${tr(["Nashriyot siyosati noma’lumlarni ham ko‘rsat","Показывать без данных об издателе","Include unknown publisher policy"])} <span class="n">${fmt(cfm["?"]||0)}</span></label><p class="note" style="margin:4px 0 8px">${tr(["Nashriyot darajasidagi rasmiy yo‘riqnomalar (",""+"Официальные руководства издателей (","Publisher-level official guidelines ("])}${esc(String((META.pubs||{}).checked||""))}). ${tr(["Yakuniy talab — jurnal sahifasida. .docm (makrosli Word) hech bir nashriyot ro‘yxatida yo‘q: .docx sifatida saqlang.","Окончательно — по странице журнала. .docm (Word с макросами) не указан ни одним издателем: сохраните как .docx.","The journal page is final. .docm (macro Word) is listed by no publisher: save as .docx."])}</p>`);
+   const cps=countBy("ps",j=>[j.ps||"?"]);const ns=DATA.filter(j=>j.pt).length;
+   h+=fs("pt",tr(["Jarayon: topshirishdan nashrgacha","Срок: от подачи до публикации","Process: submission → publication"]),(S.ps.size+(S.maxPt<25?1:0))||"",chipsHTML("ps",["f","a","s","v"].map(k=>[k,PSL[k][li],cps[k]||0]),S.ps)+
+   `<div class="rangev"><span>${tr(["Median muddat ko‘pi bilan","Медианный срок не более","Median time at most"])}</span><b id="ptV">${S.maxPt>=25?"∞":S.maxPt+" "+tr(["oy","мес","mo"])}</b></div><input type="range" id="ptR" min="1" max="25" step="1" value="${S.maxPt}" aria-label="months"><div class="ticks"><span>1</span><span>3</span><span>6</span><span>12</span><span>24</span><span>∞</span></div>
+   <label class="chk"><input type="checkbox" id="ptUnk" ${S.ptUnk?"checked":""}>${tr(["Ma’lumoti yo‘qlarni ham ko‘rsat","Показывать без данных","Include journals without data"])} <span class="n">${fmt(cps["?"]||0)}</span></label><p class="note" style="margin:4px 0 8px">${tr(["Ma’lumot bor","Есть данные","Data available"])}: ${fmt(ns)} / ${fmt(DATA.length)}. ${tr(["Manba: Crossref maqola sanalari (qabul qilindi → onlayn, 80% oraliq) yoki DOAJ.","Источник: даты статей Crossref (получено → онлайн, 80% интервал) или DOAJ.","Source: Crossref article dates (received → online, 80% range) or DOAJ."])}</p>`);}
   h+=fs("freq",t("f_freq"),S.minFreq||"",`<div class="rangev"><span>${t("minFreq")}</span><b id="frV">${S.minFreq||"—"}</b></div><input type="range" id="freq" min="0" max="24" step="1" value="${S.minFreq}" aria-label="${t("f_freq")}"><label class="chk"><input type="checkbox" id="freqCont" ${S.freqCont?"checked":""}>${tr(["Uzluksiz nashr (son raqamisiz) jurnallarni ham ko‘rsat","Показывать журналы с непрерывной публикацией","Include continuous-publication journals"])}</label><label class="chk"><input type="checkbox" id="freqUnk" ${S.freqUnk?"checked":""}>${tr(["Ma’lumoti yo‘qlarni ham ko‘rsat","Показывать без данных","Include journals without data"])}</label><p class="note" style="margin:4px 0 8px">${tr(["Jurnal sayti bo‘yicha","По сайту журнала","From journal site"])}: ${fmt(cfk)} · ${tr(["Crossref bahosi","Оценка Crossref","Crossref estimate"])}: ${fmt(cfe)} · ${tr(["Uzluksiz","Непрерывные","Continuous"])}: ${fmt(cfc)} · ${tr(["Ma’lumot yo‘q","Нет данных","No data"])}: ${fmt(DATA.length-cfk-cfe-cfc)}</p>`);
   h+=fs("wy",tr(["Yillik maqolalar (OpenAlex)","Статей в год (OpenAlex)","Articles per year (OpenAlex)"]),S.minWy||"",`<select class="sel" id="minWy">${[0,10,25,50,100,200,500,1000].map(v=>`<option value="${v}" ${S.minWy===v?"selected":""}>${v?"≥ "+fmt(v):tr(["Istalgan","Любое","Any"])}</option>`).join("")}</select><label class="chk"><input type="checkbox" id="wyUnk" ${S.wyUnk?"checked":""}>${tr(["Ma’lumoti yo‘qlarni ham ko‘rsat","Показывать без данных","Include journals without data"])}</label><p class="note" style="margin:4px 0 8px">${tr(["Ma’lumot bor","Есть данные","Data available"])}: ${fmt(cwk)} / ${fmt(DATA.length)} · ${esc(String((META.openalex||{}).date||""))}</p>`);
-  h+=fs("rv",t("f_review"),S.rv.size||"",chipsHTML("rv",[["double-blind","Double-blind",cv["double-blind"]||0],["single-blind","Single-blind",cv["single-blind"]||0],["open","Open",cv.open||0],["?",t("unk"),cv["?"]||0]],S.rv));
+  h+=fs("rv",t("f_review"),S.rv.size||"",chipsHTML("rv",[["double-blind","Double-blind",cv["double-blind"]||0],["single-blind","Single-blind",cv["single-blind"]||0],["blind","Blind",cv.blind||0],["open","Open",cv.open||0],["editorial","Editorial",cv.editorial||0],["?",t("unk"),cv["?"]||0]],S.rv));
   h+=fs("more",t("f_more"),"",[["oa","oa"],["site","hasSite"],["mail","hasMail"],["hideDisc","hideDisc"],["hideWarn","hideWarn"],["onlyFav","onlyFav"],["onlyEn","onlyEn"],["onlyNew","newOn"]].map(([k,l])=>`<label class="chk"><input type="checkbox" data-b="${k}" ${S[k]?"checked":""}>${t(l)}</label>`).join(""));
   $("#fsets").innerHTML=h;
 }
@@ -486,12 +506,22 @@ function activeChips(){
   if(S.minWy)a.push(["minWy","","≥ "+fmt(S.minWy)+" "+tr(["maq./yil","ст./год","art./yr"])]);
   for(const k of["hideWarn","onlyFav"])if(S[k])a.push([k,"",t(k)]);
   for(const c of S.rv)a.push(["rv",c,c]);
+  for(const c of S.fmt)a.push(["fmt",c,FMTL[c][li]]);
+  for(const c of S.ps)a.push(["ps",c,PSL[c][li]]);
+  if(S.maxPt<25)a.push(["maxPt","","≤ "+S.maxPt+" "+tr(["oy","мес","mo"])]);
   for(const k of["oa","site","mail","onlyEn","onlyNew"])if(S[k])a.push([k,"",t({oa:"oa",site:"hasSite",mail:"hasMail",onlyEn:"onlyEn",onlyNew:"newOn"}[k])]);
   $("#activeChips").innerHTML=a.map(([k,v,l])=>`<button class="achip" data-k="${k}" data-v="${esc(v)}">${esc(l)}</button>`).join("");
   $("#fCount").textContent=a.length?"("+a.length+")":"";
 }
 
 /* ───────── list & stats ───────── */
+let PUBM=null,PUBMeta=null;
+function P(j){if(PUBMeta!==META){PUBMeta=META;PUBM={};for(const p of ((META.pubs||{}).p||[]))PUBM[p.k]=p}return j&&j.pk?PUBM[j.pk]:null}
+const FMTL={word:["MS Word (.docx/.doc)","MS Word (.docx/.doc)","MS Word (.docx/.doc)"],tex:["LaTeX (.tex + .cls/.sty/.bib)","LaTeX (.tex + .cls/.sty/.bib)","LaTeX (.tex + .cls/.sty/.bib)"],pdf:["PDF (dastlabki topshiriq)","PDF (первичная подача)","PDF (first submission)"],rtf:["RTF","RTF","RTF"]};
+const PSL={f:["Tez · ≤ 3 oy","Быстро · ≤ 3 мес","Fast · ≤ 3 mo"],a:["O‘rtacha · 3–6 oy","Средне · 3–6 мес","Average · 3–6 mo"],s:["Sekin · 6–12 oy","Медленно · 6–12 мес","Slower · 6–12 mo"],v:["Juda sekin · > 12 oy","Очень медленно · > 12 мес","Very slow · > 12 mo"],"?":["Ma’lumot yo‘q","Нет данных","No data"]};
+const PTSRC={cr:["Crossref: qabul qilindi → onlayn (maqolalar sanasi)","Crossref: получено → онлайн (даты статей)","Crossref: received → online (article dates)"],cr2:["Crossref: ko‘rib chiqish + ishlab chiqarish yig‘indisi","Crossref: рецензирование + производство","Crossref: review + production sum"],doaj:["DOAJ: jurnal e’lon qilgan o‘rtacha hafta","DOAJ: средние недели, заявленные журналом","DOAJ: average weeks stated by the journal"]};
+function dur(d){if(d==null)return "";if(d<45)return d+" "+tr(["kun","дн.","d"]);const m=d/30.4;return (m<10?m.toFixed(1).replace(/\.0$/,""):Math.round(m))+" "+tr(["oy","мес","mo"])}
+function rng(a){return a?(a[0]===a[2]?dur(a[1]):dur(a[0])+" – "+dur(a[2])):""}
 function fval(j){return j.f??j.fe??null}
 function freqText(j){return j.f!=null?j.f+" "+t("perYear"):j.fe!=null?"≈ "+j.fe+" "+t("perYear")+(j.fvol>1?" ("+j.fvol+" "+tr(["jild","томов","vols"])+")":""):j.fc?tr(["uzluksiz","непрерывно","continuous"]):""}
 function apcCat(j){return j.apk==="hybrid"?"hyb":j.apk==="diamond"?"dia":j.apk==="unk"?"unk":j.apc==="paid"?"paid":j.apc==="free"?"dia":"unk"}
@@ -510,7 +540,7 @@ function rowHTML(j){
    <div style="min-width:0"><div class="t">${esc(j.n)}</div>
     <div class="s">${esc(TYPES[j.t][li])} · ${esc(j.co)}${j.city?" · "+esc(j.city):""}${j.pub?" · "+esc(j.pub):""}</div>
     <div class="tags">${j.st==="r"?`<span class="tag rm">OAK</span>`:""}${j.ow?`<span class="tag bad" title="${esc(j.ow.map(w=>WK[w.k]?WK[w.k][LI()]:w.k).join("; "))}">⚠ OAK</span>`:""}${isNew(j)?`<span class="tag new">${t("new")}</span>`:""}${j.disc?`<span class="tag warn">Scopus ✕${typeof j.disc==="string"?" "+j.disc:""}</span>`:""}${j.chg?`<span class="tag warn" title="Scopus: journal change policy">⚠ ${j.chg}</span>`:""}${codes.map(c=>`<span class="tag code" title="${esc(FIELDS[c]?.[li]||"")}">${c}</span>`).join("")}${ix.map(x=>`<span class="tag ix">${esc(x)}</span>`).join("")}</div></div>
-   <div class="side"><span class="q ${j.q||"none"}">${j.q||"—"}</span>${apcHTML(j)}${freqText(j)?`<span class="meta-s">${esc(freqText(j))}</span>`:j.wy!=null?`<span class="meta-s">${fmt(j.wy)} ${tr(["maq./yil","ст./год","art./yr"])}</span>`:""}</div></div>`;
+   <div class="side"><span class="q ${j.q||"none"}">${j.q||"—"}</span>${apcHTML(j)}${j.pt?`<span class="spd ${j.ps}" title="${esc(tr(["Topshirishdan nashrgacha (median)","От подачи до публикации (медиана)","Submission → publication (median)"]))}">⏱ ${esc(dur(j.pt[1]))}</span>`:""}${freqText(j)?`<span class="meta-s">${esc(freqText(j))}</span>`:j.wy!=null?`<span class="meta-s">${fmt(j.wy)} ${tr(["maq./yil","ст./год","art./yr"])}</span>`:""}</div></div>`;
 }
 function renderList(){
   const n=VIEW.length;
@@ -527,24 +557,73 @@ function renderStats(){
   $("#stats").onclick=e=>{const b=e.target.closest(".stat");if(!b)return;const f=k[+b.dataset.i][2];if(f){f();update()}};
 }
 function renderSort(){
-  $("#sort").innerHTML=["rel","name","q","sjr","h","apc","freq","wy","date"].map(k=>`<option value="${k}" ${S.sort===k?"selected":""}>${t("s_"+k)}</option>`).join("");
+  $("#sort").innerHTML=["rel","name","q","sjr","cs","h","apc","freq","wy","pt","date"].map(k=>`<option value="${k}" ${S.sort===k?"selected":""}>${t("s_"+k)}</option>`).join("");
   $("#sortDir").textContent=S.dir<0?"↓":"↑";
 }
-function update(keepShown){if(!keepShown)S.shown=60;compute();renderFilters();activeChips();renderStats();renderList();$("#btnNew").setAttribute("aria-pressed",S.onlyNew);$("#btnNew").classList.toggle("on",S.onlyNew)}
+function update(keepShown){if(!keepShown)S.shown=60;saveHash();compute();renderFilters();activeChips();renderStats();renderList();$("#btnNew").setAttribute("aria-pressed",S.onlyNew);$("#btnNew").classList.toggle("on",S.onlyNew)}
 
 /* ───────── detail drawer ───────── */
 function kv(k,v){return v==null||v===""?"":`<div class="kv"><div class="k">${k}</div><div class="v">${v}</div></div>`}
 function link(u){if(!u)return "";const href=/^https?:/.test(u)?u:"https://"+u;return `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//,"").replace(/\/$/,""))}</a>`}
 function copyBtn(v){return `<button class="copy" data-copy="${esc(v)}">${t("copy")}</button>`}
+const STG=[["rr",["Qabul qilindi → qayta ishlangan versiya (≈ 1-qaror)","Получено → исправленная версия (≈ 1-е решение)","Received → revised version (≈ first decision)"]],["ra",["Qabul qilindi → tasdiqlandi (ko‘rib chiqish)","Получено → принято (рецензирование)","Received → accepted (peer review)"]],["ao",["Tasdiqlandi → onlayn (ishlab chiqarish)","Принято → онлайн (производство)","Accepted → online (production)"]],["ro",["Qabul qilindi → onlayn (jami)","Получено → онлайн (всего)","Received → online (total)"]],["op",["Onlayn → bosma son","Онлайн → печатный выпуск","Online → print issue"]]];
+const YN=v=>v===true?tr(["Ha","Да","Yes"]):v===false?tr(["Yo‘q","Нет","No"]):"";
+function fmtCell(v){return v===1?`<span class="fm ok">✓ ${tr(["qabul qilinadi","принимается","accepted"])}</span>`:v==="j"?`<span class="fm mid">~ ${tr(["jurnalga bog‘liq","зависит от журнала","depends on journal"])}</span>`:`<span class="fm no">✕ ${tr(["ko‘rsatilmagan","не указан","not listed"])}</span>`}
+function subCard(j){
+  const p=P(j),tl=j.tl||{},li=LI();let h=`<div class="card sub"><h3>${tr(["Topshirishdan oldin (Submit)","Перед подачей (Submit)","Before you submit"])}</h3>`;
+  // formats
+  if(p){h+=`<div class="tbl"><table class="fmt"><thead><tr><th>${tr(["Format","Формат","Format"])}</th><th>${p.name}</th></tr></thead><tbody>${["word","tex","pdf","rtf"].map(f=>`<tr><td>${FMTL[f][li]}</td><td>${fmtCell(p.fmt[f])}</td></tr>`).join("")}<tr><td>.docm</td><td><span class="fm no">✕ ${tr(["ro‘yxatda yo‘q — .docx qilib saqlang","нет в списке — сохраните как .docx","not listed — save as .docx"])}</span></td></tr></tbody></table></div>`;
+    h+=kv(tr(["LaTeX klassi / shablon","Класс LaTeX / шаблон","LaTeX class / template"]),esc(p.cls)+(p.tpl?` · <a href="${esc(safeUrl(p.tpl))}" target="_blank" rel="noopener">${tr(["shablon","шаблон","template"])} ↗</a>`:""));
+    h+=kv(tr(["Topshirish tizimi","Система подачи","Submission system"]),esc(p.sys));
+    h+=`<ul class="pnotes">${p.notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><p class="note">${tr(["Nashriyot darajasidagi qoida, tekshirilgan","Правило уровня издателя, проверено","Publisher-level rule, checked"])} ${esc((META.pubs||{}).checked||"")}: ${p.src.map((u,i)=>`<a href="${esc(safeUrl(u))}" target="_blank" rel="noopener">[${i+1}]</a>`).join(" ")}. ${tr(["Jurnal yo‘riqnomasi ustun turadi.","Руководство журнала имеет приоритет.","The journal's own guide takes precedence."])}</p>`}
+  else h+=`<p class="note">${tr(["Bu nashriyot uchun format qoidasi bazada yo‘q — jurnalning “Mualliflar uchun” sahifasini oching.","Для этого издателя правило формата не внесено — откройте страницу журнала «Для авторов».","No format rule stored for this publisher — open the journal's author guidelines."])}</p>`;
+  h+=kv(tr(["Mualliflar uchun yo‘riqnoma","Руководство для авторов","Author guidelines"]),j.guide?link(j.guide):j.sub?link(j.sub):"");
+  h+=kv(tr(["Maqsad va ko‘lam","Цели и тематика","Aims & scope"]),j.aims?link(j.aims):"");
+  h+=kv(tr(["Taqriz turi","Тип рецензирования","Peer review"]),j.rvD?esc(j.rvD)+(j.rvU?` · <a href="${esc(safeUrl(j.rvU))}" target="_blank" rel="noopener">↗</a>`:"")+` <span class="note">DOAJ</span>`:(j.rv&&j.rv!=="?"?esc(j.rv):""));
+  // timeline
+  const rows=STG.filter(([k])=>tl[k]).map(([k,l])=>`<tr><td>${esc(tr(l))}</td><td><b>${rng(tl[k])}</b></td><td>${dur(tl[k][1])}</td><td class="n">${tl[k][3]}</td></tr>`);
+  if(j.md){if(j.md.fdM!=null)rows.push(`<tr><td>${tr(["Topshirish → birinchi qaror (MDPI median)","Подача → первое решение (медиана MDPI)","Submission → first decision (MDPI median)"])}</td><td>—</td><td><b>${dur(Math.round(j.md.fdM))}</b></td><td class="n"><a href="${esc(safeUrl(j.md.src))}" target="_blank" rel="noopener">MDPI</a></td></tr>`);if(j.md.apM!=null)rows.push(`<tr><td>${tr(["Tasdiqlash → nashr (MDPI median)","Принятие → публикация (медиана MDPI)","Acceptance → publication (MDPI median)"])}</td><td>—</td><td><b>${dur(Math.round(j.md.apM))}</b></td><td class="n">MDPI</td></tr>`)}
+  if(j.wkD)rows.push(`<tr><td>${tr(["Topshirish → nashr (jurnal e’loni)","Подача → публикация (заявлено журналом)","Submission → publication (journal-stated)"])}</td><td>—</td><td><b>${j.wkD} ${tr(["hafta","нед.","wk"])}</b></td><td class="n">DOAJ</td></tr>`);
+  h+=`<h3>${tr(["Jarayon muddatlari","Сроки процесса","Process timeline"])}${j.ps?` <span class="spd ${j.ps}">${esc(PSL[j.ps][li])}</span>`:""}</h3>`;
+  if(rows.length)h+=`<div class="tbl"><table class="tlt"><thead><tr><th>${tr(["Bosqich","Этап","Stage"])}</th><th>${tr(["Min – max (80%)","Мин – макс (80%)","Min – max (80%)"])}</th><th>${tr(["Median","Медиана","Median"])}</th><th>n</th></tr></thead><tbody>${rows.join("")}</tbody></table></div><p class="note">${tr(["Crossref’dagi so‘nggi maqolalar sanalari bo‘yicha (10–90 persentil). Kafolat emas: tahririyat yuklamasi va qayta ishlash soni muddatni o‘zgartiradi.","По датам последних статей в Crossref (10–90 перцентиль). Не гарантия: срок зависит от нагрузки редакции и числа доработок.","From dates of recent articles in Crossref (10th–90th percentile). Not a guarantee: editorial load and revision rounds change it."])}${tl.d?" · "+esc(tl.d):""}</p>`;
+  else h+=`<p class="note">${tr(["Muddat bo‘yicha ochiq ma’lumot topilmadi (nashriyot Crossref’ga sanalarni yubormaydi).","Открытых данных о сроках нет (издатель не передаёт даты в Crossref).","No open timing data (the publisher does not deposit dates in Crossref)."])}${p&&p.ins?" "+tr(["Elsevier “Journal Insights” sahifasini oching.","Откройте Elsevier «Journal Insights».","Open Elsevier “Journal Insights”."]):""}</p>`;
+  // policies
+  h+=kv(tr(["Litsenziya","Лицензия","Licence"]),esc(j.lic||""))+kv(tr(["Mualliflik huquqi muallifda","Авторское право у автора","Author retains copyright"]),YN(j.cpy))+kv(tr(["Plagiat tekshiruvi","Проверка на плагиат","Plagiarism screening"]),YN(j.plag))+kv(tr(["APC chegirmasi (waiver)","Скидка APC (waiver)","APC waiver"]),YN(j.wav))+kv(tr(["Boshqa to‘lovlar","Другие сборы","Other fees"]),YN(j.ofee))+kv(tr(["Qo‘lyozma tillari","Языки рукописи","Manuscript languages"]),esc(j.lgs||""))+kv(tr(["Arxivlash","Архивирование","Preservation"]),esc(j.pres||""))+kv("APC (DOAJ)",j.apcD?esc(j.apcD)+(j.apcU?` · <a href="${esc(safeUrl(j.apcU))}" target="_blank" rel="noopener">↗</a>`:""):"");
+  // checklist
+  const dbl=/double/i.test(j.rvD||j.rv||"");
+  const items=[["Cover letter (muharrirga xat): yangilik, ko‘lamga mosligi, boshqa joyda ko‘rib chiqilmayotgani","Сопроводительное письмо: новизна, соответствие тематике, не рассматривается в другом месте","Cover letter: novelty, scope fit, not under consideration elsewhere"],
+   dbl?["Double-blind: anonimlashtirilgan qo‘lyozma + alohida sarlavha sahifasi (mualliflar, affiliatsiya)","Double-blind: анонимизированная рукопись + отдельный титульный лист","Double-blind: anonymised manuscript + separate title page"]:["Sarlavha sahifasi: mualliflar, affiliatsiya, korrespondent e-mail","Титульный лист: авторы, аффилиации, e-mail для переписки","Title page: authors, affiliations, corresponding e-mail"],
+   ["Barcha mualliflar ORCID iD","ORCID iD всех авторов","ORCID iD for all authors"],["Annotatsiya va kalit so‘zlar jurnal limitida","Аннотация и ключевые слова в пределах лимита","Abstract and keywords within limits"],
+   ["Manfaatlar to‘qnashuvi, moliyalashtirish, CRediT mualliflik hissasi","Конфликт интересов, финансирование, вклад авторов (CRediT)","Competing interests, funding, CRediT author contributions"],
+   ["Ma’lumotlar mavjudligi (Data availability) va etika bayonoti","Доступность данных и этическое заявление","Data availability and ethics statement"],
+   ["Generativ AI ishlatilganini e’lon qilish (talab bo‘lsa)","Заявление об использовании генеративного ИИ","Generative-AI use declaration (if required)"],
+   ["Rasmlar alohida fayl, yuqori sifat (TIFF/EPS/PDF/PNG, ≥300 dpi)","Рисунки отдельными файлами, высокое качество (≥300 dpi)","Figures as separate high-resolution files (≥300 dpi)"],
+   ["Adabiyotlar jurnal uslubida (.bib/.bst yoki Word uslubi)","Список литературы в стиле журнала","References in the journal's style"],
+   ["Taklif etiladigan taqrizchilar (so‘ralsa)","Предлагаемые рецензенты (если требуется)","Suggested reviewers (if requested)"],
+   ["Boshqa manbadan olingan rasm/jadval uchun ruxsat","Разрешения на заимствованные материалы","Permissions for reused material"]];
+  if(j.pk==="elsevier")items.push(["Ko‘p Elsevier jurnallarida: Highlights (3–5 band) va Declaration of competing interest (.docx shablon)","Во многих журналах Elsevier: Highlights и Declaration of competing interest (.docx)","Many Elsevier journals: Highlights and Declaration of competing interest (.docx template)"]);
+  if(j.pk==="springer")items.push(["Springer Nature: har bir topshiriqda tahrirlanadigan manba fayllar (.docx yoki LaTeX)","Springer Nature: редактируемые исходники при каждой подаче","Springer Nature: editable source files at every submission"]);
+  if(j.pk==="mdpi")items.push(["MDPI shabloni; LaTeX bo‘lsa barcha manbalar bitta ZIP’da, ≤120 MB","Шаблон MDPI; для LaTeX — один ZIP, ≤120 МБ","MDPI template; LaTeX as one ZIP, ≤120 MB"]);
+  h+=`<h3>${tr(["Tayyorlash ro‘yxati","Чек-лист подготовки","Preparation checklist"])}</h3><ul class="prep">${items.map((x,i)=>`<li><label><input type="checkbox"> ${esc(tr(x))}</label></li>`).join("")}</ul><p class="note">${tr(["Umumiy amaliyot; aniq talablar jurnal yo‘riqnomasida.","Общая практика; точные требования — в руководстве журнала.","General practice; exact requirements are in the journal guide."])} <button class="linkbtn" data-copy="${esc(items.map(x=>"☐ "+tr(x)).join("\n"))}">${t("copy")}</button></p></div>`;
+  return h;
+}
+function cardText(j){const p=P(j);return [j.n+(j.ne&&j.ne!==j.n?" / "+j.ne:""),"ISSN: "+[j.ip,j.ie].filter(Boolean).join(", "),j.pub?"Publisher: "+j.pub:"",j.q?"Quartile: "+j.q+(j.sjr!=null?" · SJR "+j.sjr:""):"",j.cs!=null?"CiteScore: "+j.cs:"",(j.ix||[]).length?"Indexing: "+j.ix.join(", "):"","APC: "+(j.apk==="hybrid"?"free (subscription/hybrid)":j.apc==="paid"?(fmtMoney(j)||"paid"):j.apc||"?"),j.pt?"Submission→publication: ~"+dur(j.pt[1])+" (range "+rng(j.pt)+")":"",p?"Formats: "+["word","tex","pdf","rtf"].filter(f=>p.fmt[f]).map(f=>f+(p.fmt[f]==="j"?"*":"")).join(", "):"",j.site?"Site: "+j.site:"",j.guide?"Guide: "+j.guide:"",j.em?"E-mail: "+j.em:"",(j.sc||j.sid)?"SCImago: https://www.scimagojr.com/journalsearch.php?q="+(j.sc||j.sid)+"&tip=sid":"",shareURL(j.id)].filter(Boolean).join("\n")}
+function reportURL(j){const b=`Journal: ${j.n}\nID: ${j.id}\nISSN: ${[j.ip,j.ie].filter(Boolean).join(", ")}\nLink: ${shareURL(j.id)}\n\nWhat is wrong (field, current value, correct value):\n\nSource (URL) for the correct value:\n`;return "https://github.com/Mahmudbey/Jurnal/issues/new?title="+encodeURIComponent("Data error: "+j.n)+"&labels=data&body="+encodeURIComponent(b)}
 function openDetail(id){
   const j=DATA.find(x=>x.id===id)||DATA.find(x=>(x.aliases||[]).includes(id));if(!j)return;id=j.id;const li=LI();
   $("#dTitle").innerHTML=`<h2>${esc(j.n)}</h2>${j.ne&&j.ne!==j.n?`<div class="sub">${esc(j.ne)}</div>`:""}${j.nv&&j.nv.length?`<div class="nv">${tr(["OAK ro‘yxatidagi boshqa yozilishlar","Варианты в перечне ВАК","Other spellings in the OAK list"])}: ${j.nv.map(esc).join(" · ")}</div>`:""}<div class="hero-tags"><button class="star" data-fav="${esc(j.id)}" aria-pressed="${FAV.has(j.id)}">${FAV.has(j.id)?"★":"☆"} ${esc(tr(["Saralash","В избранное","Save"]))}</button><span class="q ${j.q||"none"}">${j.q||"—"}</span><span class="tag">${esc(TYPES[j.t][li])}</span>${j.st==="r"?`<span class="tag rm">OAK</span>`:""}${isNew(j)?`<span class="tag new">${t("new")}</span>`:""}${(j.ix||[]).map(x=>`<span class="tag ix">${esc(x)}</span>`).join("")}</div>`;
   const issn=j.ie||j.ip||"";
   const qs=encodeURIComponent(issn||j.ne||j.n);
+  const sid=j.sc||j.sid;const pol=P(j);const issnP=j.ip||j.ie||"";
+  const scim=sid?`https://www.scimagojr.com/journalsearch.php?q=${sid}&tip=sid&clean=0`:`https://www.scimagojr.com/journalsearch.php?q=${qs}`;
+  const scop=sid?`https://www.scopus.com/sourceid/${sid}`:`https://www.scopus.com/sources?query=${qs}`;
   const verify=`<div class="verify">
-    <a class="btn" href="https://www.scimagojr.com/journalsearch.php?q=${qs}" target="_blank" rel="noopener">SCImago</a>
-    <a class="btn" href="https://mjl.clarivate.com/search-results?search=${qs}" target="_blank" rel="noopener">Web of Science MJL</a>
-    <a class="btn" href="https://www.scopus.com/sources?query=${qs}" target="_blank" rel="noopener">Scopus</a>
+    <a class="btn" href="${scim}" target="_blank" rel="noopener">SCImago${sid?" ↗":""}</a>
+    <a class="btn" href="${scop}" target="_blank" rel="noopener">Scopus${sid?" Source ↗":""}</a>
+    <a class="btn" href="https://mjl.clarivate.com/search-results?search=${qs}" target="_blank" rel="noopener">WoS MJL / ESCI</a>
+    ${j.doajU?`<a class="btn" href="${esc(safeUrl(j.doajU))}" target="_blank" rel="noopener">DOAJ</a>`:""}
+    ${j.oax?`<a class="btn" href="https://openalex.org/${esc(j.oax)}" target="_blank" rel="noopener">OpenAlex</a>`:""}
+    ${pol&&pol.ins&&issnP?`<a class="btn" href="${esc(pol.ins.replace("{issn}",issnP.replace("-","")))}" target="_blank" rel="noopener">Journal Insights</a>`:""}
     <a class="btn" href="https://portal.issn.org/resource/ISSN/${encodeURIComponent(issn)}" target="_blank" rel="noopener" ${issn?"":"hidden"}>ISSN Portal</a>
     <a class="btn" href="https://scholar.google.com/scholar?q=${encodeURIComponent('"'+(j.ne||j.n)+'"')}" target="_blank" rel="noopener">Google Scholar</a>
     ${j.t==="R"?`<a class="btn" href="https://elibrary.ru/titles.asp?titlename=${encodeURIComponent(j.n)}" target="_blank" rel="noopener">eLIBRARY</a>`:""}
@@ -566,6 +645,7 @@ function openDetail(id){
   b+=`<div class="card"><h3>${t("forAuthor")}</h3><ul class="checklist">${ch.map(([s,x])=>`<li><span class="dot ${s}">${s==="ok"?"✓":s==="no"?"✕":"!"}</span><span>${esc(x)}</span></li>`).join("")}</ul>
       ${j.g?kv(t("guideL"),esc(j.g)):""}
       <h3>${t("steps")}</h3><ol style="margin:4px 0 12px;padding-left:20px;font-size:13px;display:flex;flex-direction:column;gap:4px">${[1,2,3,4,5].map(i=>`<li>${t("step"+i)}</li>`).join("")}</ol></div>`;
+  b+=subCard(j);
   b+=`<div class="card"><h3>${t("contact")}</h3>${!j.en?`<p class="note" style="margin:6px 0">${t("notVerified")}</p>`:""}
       ${kv(t("site"),link(j.site))}${kv(t("submit"),link(j.sub))}${kv(t("email"),j.em?`<span class="mono">${esc(j.em)}</span>${copyBtn(j.em)}`:"")}${kv(t("phone"),j.ph?esc(j.ph)+copyBtn(j.ph):"")}</div>`;
   b+=`<div class="card"><h3>${t("pubinfo")}</h3>${kv(t("publisher"),esc(j.pub))}${kv(t("country"),esc(j.co)+(j.city?" · "+esc(j.city):"")+` <span class="note">(${esc(REG[j.rg]?.[li]||"")})</span>`)}
@@ -575,16 +655,23 @@ function openDetail(id){
       ${kv(tr(["Yillik maqolalar","Статей в год","Articles per year"]),j.wy!=null?`${fmt(j.wy)} <span class="note">(${(META.openalex&&META.openalex.date||"").slice(0,4)-1||""} · ${tr(["3 yil o‘rtacha","среднее за 3 года","3-yr mean"])} ${fmt(j.wy3??0)} · <a href="https://openalex.org/${esc(j.oax||"")}" target="_blank" rel="noopener">OpenAlex</a>)</span>`:"")}
       ${kv(t("apcL"),j.apk==="hybrid"?tr(["Bepul (obuna/gibrid)","Бесплатно (подписка/гибрид)","Free (subscription/hybrid)"])+(j.oafee?` <span class="note">${tr(["OA ixtiyoriy","OA по желанию","optional OA"])} ≈ $${fmt(j.oafee)}${j.apsrc?" · "+esc(j.apsrc):""}</span>`:""):j.apc==="free"?t("free"):j.apc==="paid"?esc(fmtMoney(j)||t("paid"))+(j.usd&&j.apcur&&j.apcur!=="USD"?` <span class="note">≈ $${fmt(j.usd)}</span>`:"")+(j.apsrc?` <span class="note">${esc(j.apsrc)}</span>`:"")+(j.apn?` <span class="note">${esc(j.apn)}</span>`:""):t("unk"))}
       ${kv(t("topics"),(j.tp||[]).map(esc).join(" · "))}</div>`;
-  b+=`<div class="card"><h3>${t("index")}</h3>${kv(t("quart"),j.q?`<span class="q ${j.q}">${j.q}</span>`:"—")}${kv("SJR",j.sjr!=null?j.sjr:"")}${kv("H-index",j.h!=null?j.h:"")}${kv(t("cat"),esc(j.cat||""))}${kv("",(j.ix||[]).map(x=>`<span class="tag ix">${esc(x)}</span>`).join(" "))}
-      <h3>${t("verify")}</h3>${verify}</div>`;
+  b+=`<div class="card"><h3>${t("index")}</h3>${kv(t("quart"),j.q?`<span class="q ${j.q}">${j.q}</span>`:"—")}${kv("SJR",j.sjr!=null?j.sjr:"")}${kv("H-index",j.h!=null?j.h:"")}${kv("CiteScore",j.cs!=null?`<b>${j.cs}</b> <span class="note">${j.csy||""}${j.cst!=null?" · Tracker "+j.cst:""}</span>`:"")}${kv("SNIP",j.snip!=null?j.snip:"")}${kv(tr(["Scopus qamrovi","Покрытие Scopus","Scopus coverage"]),j.scv&&!(j.cs!=null&&(j.scv[1]||0)<new Date().getFullYear()-1)?esc((j.scv[0]||"?")+" – "+(j.scv[1]||"?"))+(j.scd?` <span class="tag warn">${tr(["qamrov to‘xtagan bo‘lishi mumkin","покрытие могло прекратиться","coverage may have ended"])}</span>`:""):"")}${kv(tr(["Scopus sohalari","Области Scopus","Scopus subject areas"]),(j.sca||[]).map(esc).join(" · "))}${j.scdt?`<p class="note" style="margin:2px 0 6px">Scopus API · ${esc(j.scdt)}</p>`:""}${kv(t("cat"),esc(j.cat||""))}${kv("",(j.ix||[]).map(x=>`<span class="tag ix">${esc(x)}</span>`).join(" "))}
+      ${sid?`<a class="scw" href="${scim}" target="_blank" rel="noopener" title="SCImago Journal &amp; Country Rank"><img src="https://www.scimagojr.com/journal_img.php?id=${sid}" alt="SCImago Journal &amp; Country Rank" loading="lazy" onerror="this.parentNode.hidden=true"></a>`:""}
+      <h3>${t("verify")}</h3>${verify}
+      <div class="verify" style="margin-top:6px"><button class="btn" data-copy="${esc(shareURL(j.id))}">🔗 ${tr(["Havolani nusxalash","Копировать ссылку","Copy link"])}</button><button class="btn" data-copy="${esc(cardText(j))}">${tr(["Ma’lumotni nusxalash","Копировать сведения","Copy summary"])}</button><button class="btn" onclick="window.print()">${tr(["Chop etish / PDF","Печать / PDF","Print / PDF"])}</button><a class="btn" href="${esc(reportURL(j))}" target="_blank" rel="noopener">⚑ ${tr(["Xato haqida xabar","Сообщить об ошибке","Report an error"])}</a></div></div>`;
   if(j.t==="I")b+=`<div class="card"><h3>${t("fieldsL")}</h3><p class="note" style="margin:8px 0 12px">${j.cd.map(c=>c[0]+" "+(FIELDS[c[0]]?.[li]||"")).join(" · ")} — ${["Scopus sohasi bo‘yicha taxminiy moslik, OAK ro‘yxati emas","Ориентировочное соответствие по области Scopus, не перечень ВАК","Approximate mapping from Scopus subject area, not the OAK list"][li]}</p></div>`;
   if(j.t!=="I")b+=`<div class="card"><h3>${t("oakL")}</h3><div class="tbl" style="margin-bottom:10px"><table style="min-width:420px"><thead><tr><th>${t("code")}</th><th>${t("status")}</th><th>${t("added")}</th><th>${t("removed")}</th><th>${t("decision")}</th></tr></thead><tbody>${codes}</tbody></table></div><p class="note">№ ${j.no||"—"} · OAK ${esc(META.oak_date||"")}</p></div>`;
   b+=provCard(j);
   if(j.src&&j.src.length)b+=`<div class="card"><h3>${t("sources")}</h3><div style="display:flex;flex-direction:column;gap:4px;padding-bottom:12px;font-size:12.5px">${j.src.map(link).join("")}</div></div>`;
   $("#dBody").innerHTML=b;renderTT();
-  try{history.replaceState(null,"","#j-"+id)}catch(e){}$("#dBody").scrollTop=0;
+  try{history.replaceState(null,"",location.pathname+location.search+"#j-"+id)}catch(e){}$("#dBody").scrollTop=0;
   $("#drawer").classList.add("open");$("#drawer").setAttribute("aria-hidden","false");$("#scrim").hidden=false;
 }
+const SKEYS={sets:["fields","types","regions","ix","qs","apc","rv","fmt","ps"],nums:{maxUsd:5000,minFreq:0,minWy:0,maxPt:25},bools:{incUnk:true,oa:false,site:false,mail:false,hideDisc:true,onlyEn:false,onlyNew:false,hideWarn:false,onlyFav:false,freqUnk:true,freqCont:true,wyUnk:true,fmtJ:true,fmtUnk:false,ptUnk:true},strs:{q:"",status:"a",country:"",ixMode:"any",sort:"rel"}};
+function stateQS(){const u=new URLSearchParams();for(const k of SKEYS.sets)if(S[k].size)u.set(k,[...S[k]].join(","));for(const[k,d]of Object.entries(SKEYS.nums))if(S[k]!==d)u.set(k,S[k]);for(const[k,d]of Object.entries(SKEYS.bools))if(S[k]!==d)u.set(k,S[k]?1:0);for(const[k,d]of Object.entries(SKEYS.strs))if(S[k]!==d)u.set(k,S[k]);if(S.dir!==-1)u.set("dir",S.dir);return u.toString()}
+function saveHash(){try{const q=stateQS();const h=location.hash.startsWith("#j-")?location.hash:"";const nu=location.pathname+(q?"?"+q:"")+h;if(nu!==location.pathname+location.search+location.hash)history.replaceState(null,"",nu)}catch(e){}}
+function loadState(){try{const u=new URLSearchParams(location.search);for(const k of SKEYS.sets)if(u.has(k))S[k]=new Set(u.get(k).split(",").filter(Boolean));for(const k in SKEYS.nums)if(u.has(k)&&!isNaN(+u.get(k)))S[k]=+u.get(k);for(const k in SKEYS.bools)if(u.has(k))S[k]=u.get(k)==="1";for(const k in SKEYS.strs)if(u.has(k))S[k]=u.get(k);if(u.has("dir"))S.dir=+u.get("dir")===1?1:-1;if(S.q)$("#q").value=S.q}catch(e){}}
+function shareURL(id){let u=location.origin+location.pathname;const q=stateQS();if(q)u+="?"+q;if(id)u+="#j-"+encodeURIComponent(id);return u}
 function closeDrawer(){try{if(location.hash.startsWith("#j-"))history.replaceState(null,"",location.pathname+location.search)}catch(e){}$("#drawer").classList.remove("open");$("#drawer").setAttribute("aria-hidden","true");$("#scrim").hidden=true;$("#filters").classList.remove("open")}
 
 /* ───────── docs tabs ───────── */
@@ -678,12 +765,17 @@ function rowsForExport(){
     "Website":j.site||"","Submission":j.sub||"","E-mail":j.em||"","Phone":j.ph||"","ISSN print":j.ip||"","ISSN online":j.ie||"",
     "Indexing":(j.ix||[]).join("; "),"SJR source id":j.sid||"","Quartile":j.q||"","SJR":j.sjr??"","H-index":j.h??"","Scopus category":j.cat||"","Discontinued":j.disc?"yes":"",
     "APC":j.apc||"?","APC amount":j.apa??"","APC currency":j.apcur||"","APC ≈ USD":j.usd??"","APC note":j.apn||"","Issues/year":fval(j)??(j.fc?"continuous":""),"Issues/year source":j.f!=null?"journal":j.fe!=null?"Crossref "+(j.fem||""):"","Articles/year (OpenAlex)":j.wy??"","APC type":j.apk||"","Optional OA fee USD":j.oafee??"","Peer review":j.rv||"","Acceptance %":j.ac??"","Days to decision":j.dy??"",
+    "CiteScore":j.cs??"","CiteScore year":j.csy??"","SNIP":j.snip??"","Scopus coverage":j.scv?j.scv.join("–"):"","Scopus source page":(j.sc||j.sid)?"https://www.scopus.com/sourceid/"+(j.sc||j.sid):"","SCImago page":(j.sc||j.sid)?"https://www.scimagojr.com/journalsearch.php?q="+(j.sc||j.sid)+"&tip=sid":"",
+    "Word":(P(j)||{fmt:{}}).fmt.word??"","LaTeX":(P(j)||{fmt:{}}).fmt.tex??"","PDF first submission":(P(j)||{fmt:{}}).fmt.pdf??"","Submission system":(P(j)||{}).sys||"","Author guidelines":j.guide||"","Review (DOAJ)":j.rvD||"",
+    "Submission→publication median (days)":j.pt?j.pt[1]:"","Submission→publication range (days)":j.pt?j.pt[0]+"–"+j.pt[2]:"","Timeline source":j.pt?j.pt[3]:"","Speed":j.ps?PSL[j.ps][2]:"","Review days median":j.tl&&j.tl.ra?j.tl.ra[1]:"","Accepted→online days median":j.tl&&j.tl.ao?j.tl.ao[1]:"","DOAJ weeks to publication":j.wkD??"","Licence":j.lic||"",
     "Languages":(j.lg||[]).join(", "),"Open access":j.oa==null?"":j.oa?"yes":"no","Topics":(j.tp||[]).join("; "),"Author notes":j.g||"","OAK last date":j.ld||"","Decisions":j.cd.map(c=>c[4]).filter(Boolean).join("; ")}));
 }
 function toCSV(rows){if(!rows.length)return "";const h=Object.keys(rows[0]);const q=v=>{v=String(v??"");return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};return "﻿"+[h.join(","),...rows.map(r=>h.map(k=>q(r[k])).join(","))].join("\r\n")}
 let DL=null;
 async function doExport(kind){
   $("#expPop").hidden=true;
+  if(kind==="link"){await copyText(shareURL());return}
+  if(kind==="tsv"){const r=rowsForExport();if(!r.length)return;const h=Object.keys(r[0]);const c=v=>String(v??"").replace(/[\t\r\n]+/g," ");await copyText([h.join("\t"),...r.map(x=>h.map(k=>c(x[k])).join("\t"))].join("\n"));return}
   const rows=rowsForExport();const stamp=new Date().toISOString().slice(0,10);const name=`OAK_jurnallar_${stamp}.${kind}`;
   let data;
   if(kind==="csv")data=toCSV(rows);
@@ -734,7 +826,7 @@ document.addEventListener("click",async e=>{
   const lb=e.target.closest("#langSeg button");if(lb){L=lb.dataset.l;try{localStorage.setItem("oakL",L)}catch(x){}applyLang();update(true);return}
   const chip=e.target.closest("#fsets [data-k]");
   if(chip&&chip.tagName==="BUTTON"){const k=chip.dataset.k,v=chip.dataset.v;if(k==="status"||k==="ixMode")S[k]=v;else{S[k].has(v)?S[k].delete(v):S[k].add(v)}update();return}
-  const ac=e.target.closest(".achip");if(ac){const k=ac.dataset.k,v=ac.dataset.v;if(S[k] instanceof Set)S[k].delete(v);else if(k==="country")S.country="";else if(k==="maxUsd")S.maxUsd=5000;else if(k==="minFreq")S.minFreq=0;else if(k==="minWy")S.minWy=0;else S[k]=false;update();return}
+  const ac=e.target.closest(".achip");if(ac){const k=ac.dataset.k,v=ac.dataset.v;if(S[k] instanceof Set)S[k].delete(v);else if(k==="country")S.country="";else if(k==="maxUsd")S.maxUsd=5000;else if(k==="minFreq")S.minFreq=0;else if(k==="minWy")S.minWy=0;else if(k==="maxPt")S.maxPt=25;else S[k]=false;update();return}
   const row=e.target.closest(".row,.pick");if(row){openDetail(row.dataset.id);return}
   if(e.target.closest("#expMenu .pop button")){doExport(e.target.closest("button").dataset.x);return}
   if(e.target.closest("#btnExport")){$("#expPop").hidden=!$("#expPop").hidden;return}
@@ -749,15 +841,19 @@ $("#fsets").addEventListener("change",e=>{
   else if(x.id==="freqUnk"){S.freqUnk=x.checked;update()}
   else if(x.id==="freqCont"){S.freqCont=x.checked;update()}
   else if(x.id==="wyUnk"){S.wyUnk=x.checked;update()}
+  else if(x.id==="fmtJ"){S.fmtJ=x.checked;update()}
+  else if(x.id==="fmtUnk"){S.fmtUnk=x.checked;update()}
+  else if(x.id==="ptUnk"){S.ptUnk=x.checked;update()}
   else if(x.id==="minWy"){S.minWy=+x.value;update()}
   else if(x.dataset.b){S[x.dataset.b]=x.checked;update()}
 });
 $("#fsets").addEventListener("input",e=>{const x=e.target;
   if(x.id==="usd"){S.maxUsd=+x.value;$("#usdV").textContent=S.maxUsd>=5000?"∞":"$"+fmt(S.maxUsd);clearTimeout(x._t);x._t=setTimeout(()=>{compute();activeChips();renderStats();renderList()},120)}
+  if(x.id==="ptR"){S.maxPt=+x.value;$("#ptV").textContent=S.maxPt>=25?"∞":S.maxPt+" "+tr(["oy","мес","mo"]);clearTimeout(x._t);x._t=setTimeout(()=>{compute();activeChips();renderStats();renderList();saveHash()},120)}
   if(x.id==="freq"){S.minFreq=+x.value;$("#frV").textContent=S.minFreq||"—";clearTimeout(x._t);x._t=setTimeout(()=>{compute();activeChips();renderStats();renderList()},120)}});
 $("#fsets").addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.id){openSets[d.dataset.id]=d.open?1:0;try{localStorage.setItem("oakOpen",JSON.stringify(openSets))}catch(x){}}},true);
 let qt;$("#q").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.target.value.trim();if(S.q&&S.sort==="rel"){}update()},160)});
-$("#sort").addEventListener("change",e=>{S.sort=e.target.value;S.dir=e.target.value==="name"||e.target.value==="apc"?1:-1;renderSort();update(true)});
+$("#sort").addEventListener("change",e=>{S.sort=e.target.value;S.dir=e.target.value==="name"||e.target.value==="apc"||e.target.value==="pt"?1:-1;renderSort();update(true)});
 $("#sortDir").addEventListener("click",()=>{S.dir*=-1;renderSort();update(true)});
 $("#moreBtn").addEventListener("click",()=>{S.shown+=60;renderList()});
 $("#resetAll").addEventListener("click",()=>{Object.assign(S,{q:"",fields:new Set(),types:new Set(),status:"a",regions:new Set(),country:"",ix:new Set(),qs:new Set(),apc:new Set(),maxUsd:5000,incUnk:true,minFreq:0,rv:new Set(),oa:false,site:false,mail:false,hideDisc:true,onlyEn:false,onlyNew:false,hideWarn:false,onlyFav:false,freqUnk:true,freqCont:true,minWy:0,wyUnk:true});$("#q").value="";update()});
@@ -1050,7 +1146,7 @@ document.addEventListener("change",async e=>{
   let tab="j";try{tab=localStorage.getItem("oakTab")||"j"}catch(e){}
   setTab(tab);applyLang();
   try{await loadBase()}catch(e){$("#list").innerHTML=`<div class="empty"><b>data.json</b>${esc(e.message)}</div>`;return}
-  syncLine();update();renderDocs();
+  loadState();renderSort();syncLine();update();renderDocs();
   loadDecisions();
   if(window.claude&&window.claude.use){
     claude.use("downloads").then(d=>{DL=d}).catch(()=>{});

@@ -106,3 +106,31 @@ def test_openalex_apc_rules():
     assert (h['apc'], h['apk'], h['usd'], h['oafee']) == ('free', 'hybrid', 0, 3500)   # optional OA fee is not an APC
     assert 'wy' not in u                                                                # zero coverage ≠ zero articles
     assert v['apa'] == 100 and v.get('usd') is None                                     # hand-verified amount kept
+
+
+def test_merge_side_helpers():
+    import merge_side as M
+    assert M.rv_norm('Double anonymous peer review') == 'double-blind'
+    assert M.rv_norm('Anonymous peer review') == 'single-blind'
+    assert M.rv_norm('Open peer review') == 'open'
+    assert M.rv_norm('Blind peer review') == 'blind'
+    assert M.speed(60) == 'f' and M.speed(150) == 'a' and M.speed(300) == 's' and M.speed(400) == 'v'
+
+
+def test_scopus_parse():
+    import enrich_scopus as S
+    e = {'source-id': '130128', 'citeScoreYearInfoList': {'citeScoreCurrentMetric': '0.8', 'citeScoreCurrentMetricYear': '2025', 'citeScoreTracker': '0.9'},
+         'SNIPList': {'SNIP': [{'@year': '2025', '$': '0.518'}]}, 'SJRList': {'SJR': [{'@year': '2025', '$': '0.253'}]},
+         'coverageStartYear': '1994', 'coverageEndYear': '2026', 'subject-area': [{'$': 'Applied Mathematics'}], 'dc:title': 'JMS'}
+    r = S.parse(e, 2026)
+    assert r['sc'] == 130128 and r['cs'] == 0.8 and r['cst'] == 0.9 and r['snip'] == 0.518 and r['scv'] == [1994, 2026] and r['scd'] is False
+    assert S.parse({**e, 'coverageEndYear': '2019'}, 2026)['scd'] is True
+
+
+def test_timeline_stats_and_dates():
+    import enrich_timeline as T
+    assert T.pdate('9 March 2024').isoformat() == '2024-03-09'
+    assert T.pdate('2024-03-09').isoformat() == '2024-03-09'
+    assert T.stats([1, 2, 3]) is None
+    s = T.stats(list(range(10, 110, 10)))
+    assert s[3] == 10 and s[0] <= s[1] <= s[2]
