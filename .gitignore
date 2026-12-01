@@ -17,3 +17,8 @@ AUDIT*.md
 .claude/
 supabase/.branches/
 supabase/migrations/
+
+# catalog and pipeline state live in private Supabase Storage (scripts/state.py)
+data/*
+!data/publishers.json
+!data/overrides.json

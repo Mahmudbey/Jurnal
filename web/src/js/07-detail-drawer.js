@@ -56,7 +56,11 @@ function openDetail(id){if(window.CLOUD)CLOUD.log("open_journal",id);
   const verify=`<div class="verify">
     <a class="btn" href="${scim}" target="_blank" rel="noopener">SCImago${sid?" ↗":""}</a>
     <a class="btn" href="${scop}" target="_blank" rel="noopener">Scopus${sid?" Source ↗":""}</a>
-    <a class="btn" href="https://mjl.clarivate.com/search-results?search=${qs}" target="_blank" rel="noopener">WoS MJL / ESCI</a>
+    <a class="btn" href="https://mjl.clarivate.com/search-results?${issnP?"issn="+encodeURIComponent(issnP):"search="+qs}" target="_blank" rel="noopener">WoS MJL / ESCI</a>
+    <a class="btn" href="https://wos-journal.info/?jsearch=${encodeURIComponent(j.ne||j.n)}" target="_blank" rel="noopener" title="WoS indeksi va JIF (uchinchi tomon)">WoS Journal Info</a>
+    <a class="btn" href="https://www.letpub.com.cn/index.php?page=journalapp&amp;view=search&amp;searchname=${encodeURIComponent(issnP||(j.ne||j.n))}" target="_blank" rel="noopener" title="JIF, kvartil, muddatlar (uchinchi tomon)">LetPub</a>
+    <a class="btn" href="https://www.journalindicators.com/indicators?search=${encodeURIComponent(issnP||(j.ne||j.n))}" target="_blank" rel="noopener" title="CWTS: SNIP, IPP">CWTS Journal Indicators</a>
+    <a class="btn" href="https://www.google.com/search?q=site%3Aexaly.com+%22${encodeURIComponent(j.ne||j.n)}%22" target="_blank" rel="noopener" title="exaly (CC BY-SA)">exaly</a>
     ${j.doajU?`<a class="btn" href="${esc(safeUrl(j.doajU))}" target="_blank" rel="noopener">DOAJ</a>`:""}
     ${j.oax?`<a class="btn" href="https://openalex.org/${esc(j.oax)}" target="_blank" rel="noopener">OpenAlex</a>`:""}
     ${pol&&pol.ins&&issnP?`<a class="btn" href="${esc(pol.ins.replace("{issn}",issnP.replace("-","")))}" target="_blank" rel="noopener">Journal Insights</a>`:""}
