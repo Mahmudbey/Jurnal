@@ -83,8 +83,8 @@ jobs:
           git commit -m "data: OAK sync $(date -u +%F) (${{ steps.sync.outputs.patches || 0 }} patches)"
           git push
       - name: Push to Supabase
-        if: vars.SUPABASE_URL != '' && (steps.sync.outputs.changed == 'true' || inputs.push_db)
+        if: steps.sync.outputs.changed == 'true' || inputs.push_db
         env:
-          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL || 'https://hxzuhsbdwnodqmaajxph.supabase.co' }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python scripts/push_supabase.py

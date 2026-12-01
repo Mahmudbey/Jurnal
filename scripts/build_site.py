@@ -20,7 +20,10 @@ for _j in _full['j']:
         _j['tl'].pop('n', None)
 (OUT / 'data.json').write_text(json.dumps(_full, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 shutil.copy(ROOT / 'data' / 'decisions.json', OUT / 'decisions.json')
-cfg = {'supabaseUrl': os.environ.get('SUPABASE_URL', ''), 'supabaseAnonKey': os.environ.get('SUPABASE_ANON_KEY', ''),
+# public values (safe in the browser; data is protected by RLS). Override with env for forks.
+cfg = {'supabaseUrl': os.environ.get('SUPABASE_URL') or 'https://hxzuhsbdwnodqmaajxph.supabase.co',
+       'supabaseAnonKey': os.environ.get('SUPABASE_ANON_KEY') or 'sb_publishable_3WH85fzLdrWsrzDXFaDCAQ_YBM5eNqk',
+       'telegramBot': 'jurnal1bot',
        'maxUploadMB': int(os.environ.get('MAX_UPLOAD_MB', '20') or 20), 'siteName': 'Jurnallar atlasi'}
 (OUT / 'config.js').write_text('window.ATLAS_CONFIG = ' + json.dumps(cfg, ensure_ascii=False, indent=1) + ';\n', encoding='utf-8')
 meta = json.loads((OUT / 'data.json').read_text(encoding='utf-8'))['meta']

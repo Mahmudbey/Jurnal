@@ -25,8 +25,8 @@ jobs:
         with: { python-version: '3.12' }
       - name: Build
         env:
-          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL || 'https://hxzuhsbdwnodqmaajxph.supabase.co' }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY || 'sb_publishable_3WH85fzLdrWsrzDXFaDCAQ_YBM5eNqk' }}
           MAX_UPLOAD_MB: ${{ vars.MAX_UPLOAD_MB }}
         run: python scripts/build_site.py
       - uses: actions/configure-pages@v5

@@ -47,7 +47,8 @@ def rows_patches() -> list:
 def post(url: str, key: str, table: str, rows: list, conflict: str):
     body = json.dumps(rows, ensure_ascii=False).encode('utf-8')
     req = urllib.request.Request(f'{url}/rest/v1/{table}?on_conflict={conflict}', data=body, method='POST', headers={
-        'apikey': key, 'Authorization': f'Bearer {key}', 'Content-Type': 'application/json',
+        'apikey': key, **({} if key.startswith('sb_') else {'Authorization': f'Bearer {key}'}),  # new sb_secret_ keys go in apikey only
+        'Content-Type': 'application/json',
         'Prefer': 'resolution=merge-duplicates,return=minimal'})
     for attempt in range(4):
         try:
