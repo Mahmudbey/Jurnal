@@ -1,0 +1,14 @@
+{
+  "name": "jurnallar-atlasi",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build_web.mjs",
+    "build:dev": "node scripts/build_web.mjs --no-minify",
+    "check": "node scripts/build_web.mjs --check"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

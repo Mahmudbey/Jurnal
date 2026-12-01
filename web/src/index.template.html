@@ -1,0 +1,85 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Jurnallar atlasi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/*@@CSS@@*/
+</style>
+
+<header class="bar">
+  <div class="wrap">
+    <div class="brand"><div class="mark">OAK</div><div style="min-width:0"><h1 id="appTitle">Jurnallar atlasi</h1><small id="appSub"></small></div></div>
+    <div class="actions">
+      <div class="seg" role="group" aria-label="Language" id="langSeg">
+        <button data-l="uz">UZ</button><button data-l="ru">RU</button><button data-l="en">EN</button>
+      </div>
+      <button class="btn" id="btnNew" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg><span data-t="new"></span><span class="badge" id="newBadge">0</span></button>
+      <button class="btn" id="btnRefresh" title=""><svg class="ico" id="refIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span data-t="refresh"></span></button>
+      <button class="btn" id="btnAcct" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span id="acctLbl"></span></button>
+      <div class="menu" id="expMenu">
+        <button class="btn pri" id="btnExport"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span data-t="export"></span></button>
+        <div class="pop" id="expPop" hidden>
+          <button data-x="xlsx"><span>Excel (.xlsx)</span><small data-t="expHint"></small></button>
+          <button data-x="csv"><span>CSV (.csv)</span><small data-t="expHint"></small></button>
+          <button data-x="json"><span>JSON (.json)</span><small data-t="expHint"></small></button>
+          <button data-x="tsv"><span>Clipboard (TSV)</span><small>Excel / Sheets</small></button>
+          <button data-x="link"><span>🔗 Link</span><small>filters</small></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="tabs"><div class="seg" role="tablist" id="tabSeg">
+    <button data-tab="j" data-t="tabJ"></button><button data-tab="k" data-t="tabK"></button><button data-tab="q" data-t="tabQ"></button><button data-tab="a" data-t="tabA"></button><button data-tab="b" data-t="tabB"></button><button data-tab="n" data-t="tabN"></button>
+  </div></nav>
+  <div class="sync" id="syncLine" style="text-align:center"></div>
+</div>
+
+<!-- JOURNALS -->
+<section id="tab-j" class="wrap">
+  <div class="main">
+    <aside class="filters" id="filters" aria-label="Filters">
+      <div class="fhead"><b data-t="filters"></b><button class="linkbtn" id="resetAll" data-t="reset"></button></div>
+      <div id="fsets"></div>
+    </aside>
+    <div style="min-width:0">
+      <div class="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" autocomplete="off"></div>
+      <div class="toolbar">
+        <button class="btn mobile-only" id="openFilters"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span data-t="filters"></span> <span id="fCount"></span></button>
+        <span class="count" id="countLine"></span><span class="grow"></span>
+        <label class="meta-s" for="sort" data-t="sort"></label>
+        <select class="sel" id="sort" style="width:auto"></select>
+        <button class="btn" id="sortDir" aria-label="direction">↓</button>
+      </div>
+      <div class="active-chips" id="activeChips"></div>
+      <div class="stats" id="stats"></div>
+      <div class="list" id="list"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+      <div class="more" id="moreWrap" hidden><button class="btn" id="moreBtn"></button></div>
+    </div>
+  </div>
+</section>
+
+<!-- AUTHOR GUIDE -->
+<section id="tab-k" class="wrap" hidden><div class="doc" id="docK"></div></section>
+
+<section id="tab-q" class="wrap" hidden><div class="doc" id="docQ"></div></section>
+
+<section id="tab-a" class="wrap" hidden><div class="doc" id="docA"></div></section>
+<!-- DATABASES -->
+<section id="tab-b" class="wrap" hidden><div class="doc" id="docB"></div></section>
+<!-- NEWS -->
+<section id="tab-n" class="wrap" hidden><div class="doc" id="docN"></div></section>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-hidden="true"><div class="dhead"><div style="flex:1;min-width:0" id="dTitle"></div><button class="close" id="dClose" aria-label="Close">✕</button></div><div class="dbody" id="dBody"></div></aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="config.js"></script>
+<script src="cloud.js"></script>
+<script>
+/*@@JS@@*/
+</script>
+
+</body></html>

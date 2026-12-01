@@ -60,3 +60,15 @@ GitHub sozlamalari: **Secrets → `SCOPUS_API_KEY`** (Scopus kaliti; saytga hech
 ## Litsenziya
 
 © 2026 M. M. Bobokandov. Barcha huquqlar himoyalangan. Tijoriy maqsadda foydalanish, nusxalash, qayta tarqatish va o‘zgartirish faqat muallifning yozma ruxsati bilan ([LICENSE](LICENSE)).
+
+## Ishlab chiqish
+Interfeys manbasi `web/src/` da: `index.template.html`, `styles.css`, `js/NN-*.js` (tartib bo‘yicha birlashtiriladi).
+`web/index.html` qo‘lda tahrirlanmaydi, u yig‘iladi:
+```bash
+npm ci
+npm run build       # web/index.html (siqilgan)
+npm run build:dev   # o‘qiladigan versiya
+npm run check       # CI: web/index.html manbaga mosmi
+python scripts/build_site.py   # _site/ (GitHub Pages)
+```
+Reja: `ROADMAP.md`.

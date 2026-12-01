@@ -37,7 +37,7 @@ desc = ("OAK (O'zbekiston), Scopus va WoS jurnallari: kvartil, CiteScore, APC, c
 head = (f'<meta name="description" content="{desc}">'
         f'<meta property="og:title" content="Jurnallar atlasi"><meta property="og:description" content="{desc}">'
         f'<meta property="og:type" content="website"><meta property="og:url" content="{SITE}">'
-        '<meta name="twitter:card" content="summary"><link rel="manifest" href="manifest.webmanifest">'
+        '<meta name="twitter:card" content="summary"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">'
         '<meta name="theme-color" content="#0071e3"><link rel="alternate" type="application/rss+xml" title="OAK qarorlari" href="api/decisions.xml">'
         f'<link rel="canonical" href="{SITE}">')
 idx = (OUT / 'index.html').read_text(encoding='utf-8')

@@ -15,9 +15,14 @@ jobs:
       - run: pip install -r requirements.txt pytest
       - name: Unit tests and data integrity
         run: python -m pytest -q tests
+      - uses: actions/setup-node@v5
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - name: web/index.html is built from web/src (run `npm run build` before committing)
+        run: npm run check
       - name: JavaScript syntax
         run: |
-          node -e "const h=require('fs').readFileSync('web/index.html','utf8');const m=h.split('<script>\n\"use strict\";')[1].split('</script>')[0];new Function(m);console.log('index.html ok')"
+          node -e "const h=require('fs').readFileSync('web/index.html','utf8');const i=h.lastIndexOf('<script>');const m=h.slice(i+8,h.indexOf('</script>',i));new Function(m);console.log('index.html ok')"
           node -e "new Function(require('fs').readFileSync('web/cloud.js','utf8'));console.log('cloud.js ok')"
       - name: Build site
         run: python scripts/build_site.py
