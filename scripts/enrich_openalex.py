@@ -111,15 +111,27 @@ def apply(J: list, oa: dict, today: str) -> dict:
         if s.get('host_organization_name') and not j.get('pub'):
             j['pub'] = s['host_organization_name']
     # classify the remaining APC states without inventing amounts
+    SUBS = ('elsevier', 'springer', 'wiley', 'taylor', 'ieee', 'american chemical', 'iop', 'american physical',
+            'aip', 'oxford university', 'cambridge university', 'sage', 'emerald', 'de gruyter', 'world scientific',
+            'american mathematical', 'siam', 'society for industrial', 'ios press', 'thieme', 'karger', 'brill',
+            'asme', 'american society of civil', 'institution of engineering', 'royal society of chemistry', 'pleiades', 'maik')
     for j in J:
-        if j.get('apk'):
+        if j.get('apk') in ('gold', 'diamond') or (j.get('apk') == 'hybrid' and j.get('oafee')):
             continue
-        if j.get('apc') == 'free' and (j.get('hy') or 'hybrid' in (j.get('apn') or '').lower() or 'subscription' in (j.get('apn') or '').lower()):
-            j['apk'] = 'hybrid'       # subscription journal: free to publish, optional paid OA
-        elif j.get('apc') == 'free':
+        pub = (j.get('pub') or '').lower()
+        note = (j.get('apn') or '').lower()
+        if j.get('apa') is not None:                      # hand-verified amount
+            j['apk'] = 'gold' if j.get('apc') == 'paid' else 'diamond'
+        elif 'diamond' in note or (j.get('doaj') and j.get('apc') == 'free'):
             j['apk'] = 'diamond'
+        elif j.get('oa') is False and ('subscription' in note or 'hybrid' in note or any(x in pub for x in SUBS)):
+            j['apk'] = 'hybrid'                           # subscription journal of a known publisher: free to publish
         elif j.get('apc') == 'paid':
             j['apk'] = 'gold'
+        else:                                             # no evidence either way: do not claim "free"
+            j['apk'] = 'unk'
+            if j.get('apc') == 'free' and not j.get('en'):
+                j['apc'], j['usd'] = '?', None
     return stats
 
 

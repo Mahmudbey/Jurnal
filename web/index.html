@@ -493,8 +493,8 @@ function activeChips(){
 
 /* ───────── list & stats ───────── */
 function fval(j){return j.f??j.fe??null}
-function freqText(j){return j.f!=null?j.f+" "+t("perYear"):j.fe!=null?"≈ "+j.fe+" "+t("perYear"):j.fc?tr(["uzluksiz","непрерывно","continuous"]):""}
-function apcCat(j){return j.apk==="hybrid"?"hyb":j.apk==="diamond"?"dia":j.apc==="paid"?"paid":j.apc==="free"?"dia":"unk"}
+function freqText(j){return j.f!=null?j.f+" "+t("perYear"):j.fe!=null?"≈ "+j.fe+" "+t("perYear")+(j.fvol>1?" ("+j.fvol+" "+tr(["jild","томов","vols"])+")":""):j.fc?tr(["uzluksiz","непрерывно","continuous"]):""}
+function apcCat(j){return j.apk==="hybrid"?"hyb":j.apk==="diamond"?"dia":j.apk==="unk"?"unk":j.apc==="paid"?"paid":j.apc==="free"?"dia":"unk"}
 function apcHTML(j){
   if(j.apk==="hybrid")return `<span class="apc free" title="${esc(tr(["Obuna jurnali: chop etish bepul, ochiq kirish ixtiyoriy va pullik","Подписной журнал: публикация бесплатна, открытый доступ — платно по желанию","Subscription journal: free to publish; open access optional and paid"]))}">${tr(["Bepul·gibrid","Беспл.·гибрид","Free·hybrid"])}</span>`;
   if(j.apc==="free")return `<span class="apc free">${t("free")}</span>`;

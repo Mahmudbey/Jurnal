@@ -41,7 +41,7 @@ def _throttle(rate=7.0):
 
 
 def query(issn: str, year: int, sample: bool):
-    q = {'filter': f'from-pub-date:{year}-01-01,until-pub-date:{year}-12-31', 'select': 'issue,volume', 'mailto': MAIL}
+    q = {'filter': f'from-pub-date:{year}-01-01,until-pub-date:{year}-12-31', 'select': 'issue,volume,published-print', 'mailto': MAIL}
     q['sample' if sample else 'rows'] = '100' if sample else '1000'
     url = f'https://api.crossref.org/journals/{issn}/works?' + urllib.parse.urlencode(q, safe=':,')
     for attempt in range(4):
@@ -65,6 +65,10 @@ def estimate(j: dict, year: int):
     for issn in issns:
         total, items = query(issn, year, big)
         if total:
+            py = lambda x: ((x.get('published-print') or {}).get('date-parts') or [[None]])[0][0]
+            printed = [x for x in items if py(x)]
+            if len(printed) >= 0.5 * len(items):   # count issues by print year: online-first papers of next year's issues are excluded
+                items = [x for x in printed if py(x) == year] or items
             with_issue = [(x.get('volume'), x.get('issue')) for x in items if x.get('issue')]
             res = {'fen': total, 'fem': 'sample' if big else 'all'}
             if len(with_issue) < 0.5 * len(items):
@@ -75,7 +79,7 @@ def estimate(j: dict, year: int):
                 if n <= 2 and (j.get('wy') or total) > 400:
                     res.update(fc=True, fe=None)
                 else:
-                    res.update(fc=False, fe=n)
+                    res.update(fc=False, fe=n, fvol=len({v for v, _ in with_issue if v}))
             return res
     return {'fen': 0}
 
@@ -109,7 +113,7 @@ def main():
                 r = f.result()
             except Exception as e:
                 print('err', j['id'], e, file=sys.stderr); continue
-            for k in ('fe', 'fem', 'fc', 'fen'):
+            for k in ('fe', 'fem', 'fc', 'fen', 'fvol'):
                 j.pop(k, None)
             j.update({k: v for k, v in r.items() if v is not None})
             j['fed'] = a.date
