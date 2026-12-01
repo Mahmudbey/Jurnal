@@ -21,6 +21,8 @@ jobs:
       - uses: actions/setup-python@v6
         with: { python-version: '3.12' }
       - run: pip install -r requirements.txt pytest
+      - name: Snapshot previous catalog (for alerts)
+        run: cp data/jurnal_data.json /tmp/old.json
       - name: Restore API caches (OpenAlex responses, DOAJ CSV)
         uses: actions/cache@v4
         with:
@@ -68,6 +70,12 @@ jobs:
         timeout-minutes: 45
       - name: Merge side data
         run: python scripts/merge_side.py
+      - name: Apply moderator corrections (Supabase overrides)
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL || 'https://hxzuhsbdwnodqmaajxph.supabase.co' }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python scripts/apply_overrides.py
       - name: Verify
         run: python -m pytest -q tests
       - name: Summary
@@ -88,3 +96,11 @@ jobs:
           SUPABASE_URL: ${{ vars.SUPABASE_URL || 'https://hxzuhsbdwnodqmaajxph.supabase.co' }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python scripts/push_supabase.py
+      - name: Alerts (journal events + Telegram notifications)
+        if: always() && steps.sync.outcome == 'success'
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL || 'https://hxzuhsbdwnodqmaajxph.supabase.co' }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: python scripts/alerts.py --old /tmp/old.json ${{ github.event_name == 'schedule' && '--scheduled' || '' }}

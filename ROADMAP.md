@@ -22,10 +22,10 @@
 2. [x] Foydalanish shartlari, Maxfiylik siyosati, disklaymer, Haqida / Metodologiya sahifalari
 3. [ ] Tekshiruv hisoboti: chop etishga tayyor PDF (rasmiy ko‘rinish, manbalar, sana)
 4. [ ] Dizayn sayqali, mobil versiya, ikonka
-5. [ ] Supabase sxemasi + RLS (Actions orqali migratsiya, `SUPABASE_ACCESS_TOKEN`)
-6. [ ] Kirish: e-mail havola, Telegram Login (Edge Function)
-7. [ ] Kuzatuv ro‘yxati, foydalanuvchi ogohlantirish sozlamalari, tekshiruv tarixi
-8. [ ] Ogohlantirish dvigateli: sinxronlashdan keyingi farqlar → Telegram (darhol / dayjest)
-9. [ ] Admin panel: xato hisobotlari, tahrir + audit, moderatorlar, statistika
-10. [ ] Telegram bot: `/start`, `/jurnal <ISSN|nom>`, kuzatuv, sozlamalar
+5. [x] Supabase sxemasi + RLS (Actions orqali migratsiya, `SUPABASE_ACCESS_TOKEN`)
+6. [x] Kirish: e-mail havola, Telegram Login (Edge Function)
+7. [x] Kuzatuv ro‘yxati, foydalanuvchi ogohlantirish sozlamalari, tekshiruv tarixi
+8. [x] Ogohlantirish dvigateli: sinxronlashdan keyingi farqlar → Telegram (darhol / dayjest)
+9. [x] Admin panel: xato hisobotlari, tahrir + audit, moderatorlar, statistika
+10. [x] Telegram bot: `/start`, `/jurnal <ISSN|nom>`, kuzatuv, sozlamalar
 11. Keyingi: Google kirish, AI tanlov, foydalanuvchi tajribasi (muddatlar), ochiq API, pullik rejalar, domen, VPS/n8n

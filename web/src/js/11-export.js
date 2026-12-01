@@ -13,7 +13,7 @@ function rowsForExport(){
 }
 function toCSV(rows){if(!rows.length)return "";const h=Object.keys(rows[0]);const q=v=>{v=String(v??"");return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};return "﻿"+[h.join(","),...rows.map(r=>h.map(k=>q(r[k])).join(","))].join("\r\n")}
 let DL=null;
-async function doExport(kind){
+async function doExport(kind){if(window.CLOUD)CLOUD.log("export",kind);
   $("#expPop").hidden=true;
   if(kind==="link"){await copyText(shareURL());return}
   if(kind==="tsv"){const r=rowsForExport();if(!r.length)return;const h=Object.keys(r[0]);const c=v=>String(v??"").replace(/[\t\r\n]+/g," ");await copyText([h.join("\t"),...r.map(x=>h.map(k=>c(x[k])).join("\t"))].join("\n"));return}

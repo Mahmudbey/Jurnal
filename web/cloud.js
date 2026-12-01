@@ -20,7 +20,24 @@
 
   const CLOUD = { enabled: false, downloads, user: null, ready: Promise.resolve(false), _subs: [] };
   window.CLOUD = CLOUD;
+  CLOUD.log = function () {};
   if (!C.supabaseUrl || !C.supabaseAnonKey) return;
+  // anonymous, cookie-less usage events: kind + short ref only (no user id, no IP stored by us)
+  const LOGQ = [];
+  let logT = 0;
+  CLOUD.log = function (kind, ref) {
+    try {
+      if (!/^[a-z_]{2,24}$/.test(kind) || /^(localhost|127\.)/.test(location.hostname)) return;
+      LOGQ.push({ kind, ref: ref == null ? null : String(ref).slice(0, 120) });
+      clearTimeout(logT);
+      logT = setTimeout(() => {
+        const rows = LOGQ.splice(0, 50);
+        fetch(C.supabaseUrl + "/rest/v1/events", { method: "POST", keepalive: true,
+          headers: { apikey: C.supabaseAnonKey, "Content-Type": "application/json", Prefer: "return=minimal" },
+          body: JSON.stringify(rows) }).catch(() => {});
+      }, 1500);
+    } catch (e) {}
+  };
 
   function load(src) {
     return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.async = true; s.onload = res; s.onerror = () => rej(new Error("load " + src)); document.head.appendChild(s); });
@@ -64,13 +81,41 @@
 
   CLOUD.onAuth = f => CLOUD._subs.push(f);
   CLOUD.signInEmail = async email => chk(await need().auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } }));
-  CLOUD.signInGitHub = async () => chk(await need().auth.signInWithOAuth({ provider: "github", options: { redirectTo: location.origin + location.pathname } }));
+  // Telegram: the bot sends a one-time link (#tglogin=CODE); the edge function swaps it for a magic-link token
+  CLOUD.telegramBot = C.telegramBot || "jurnal1bot";
+  CLOUD.signInTelegramCode = async code => {
+    const r = await fetch(C.supabaseUrl + "/functions/v1/tg-auth", { method: "POST",
+      headers: { "Content-Type": "application/json", apikey: C.supabaseAnonKey }, body: JSON.stringify({ login_code: code }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.token_hash) throw new Error(j.error || ("HTTP " + r.status));
+    chk(await need().auth.verifyOtp({ token_hash: j.token_hash, type: "magiclink" }));
+  };
+  CLOUD.tgLinkUrl = async () => {
+    const a = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789", b = crypto.getRandomValues(new Uint8Array(20));
+    const code = [...b].map(x => a[x % a.length]).join("");
+    chk(await need().from("tg_link_codes").insert({ code, user_id: uid() }));
+    return `https://t.me/${CLOUD.telegramBot}?start=${code}`;
+  };
   CLOUD.signOut = async () => { await need().auth.signOut(); };
 
   CLOUD.profile = {
     async get() { return chk(await need().from("profiles").select("*").eq("id", uid()).maybeSingle()); },
-    async save(p) { return chk(await need().from("profiles").upsert({ id: uid(), display_name: p.display_name || null, organization: p.organization || null, orcid: p.orcid || null }).select().single()); }
+    async save(p) { return chk(await need().from("profiles").upsert({ id: uid(), display_name: p.display_name || null, organization: p.organization || null, orcid: p.orcid || null }).select().single()); },
+    async saveNotify(p) { return chk(await need().from("profiles").update({ notify_mode: p.mode, notify_events: p.events, lang: p.lang }).eq("id", uid()).select().single()); }
   };
+  CLOUD.watches = {
+    async list() { return chk(await need().from("watches").select("id,kind,ref,created_at").eq("user_id", uid()).order("created_at", { ascending: false })); },
+    async set(kind, ref, on) {
+      const sb = need(), u = uid();
+      if (on) chk(await sb.from("watches").upsert({ user_id: u, kind, ref }, { onConflict: "user_id,kind,ref", ignoreDuplicates: true }));
+      else chk(await sb.from("watches").delete().eq("user_id", u).eq("kind", kind).eq("ref", ref));
+    }
+  };
+  CLOUD.notifications = {
+    async recent() { return chk(await need().from("notifications").select("id,status,sent_at,created_at,journal_events(journal_id,kind,code,sync_date)").eq("user_id", uid()).order("created_at", { ascending: false }).limit(30)); }
+  };
+  CLOUD.exportMe = async () => chk(await need().rpc("export_me"));
+  CLOUD.deleteMe = async () => { chk(await need().rpc("delete_me")); await need().auth.signOut(); };
   CLOUD.favorites = {
     async list() { return chk(await need().from("favorites").select("journal_id,created_at").eq("user_id", uid())).map(r => r.journal_id); },
     async set(jid, on) {
@@ -98,7 +143,11 @@
     async remove(row) { const sb = need(); chk(await sb.storage.from("user-files").remove([row.path])); chk(await sb.from("user_files").delete().eq("id", row.id)); }
   };
   CLOUD.reports = {
-    async submit(jid, message, field) { return chk(await need().from("reports").insert({ user_id: uid(), journal_id: jid, field: field || null, message }).select("id").single()); }
+    async submit(jid, message, field, extra = {}) {
+      return chk(await need().from("reports").insert({ user_id: uid(), journal_id: jid, field: field || null, message,
+        current_value: extra.current || null, proposed_value: extra.proposed || null, source_url: extra.source || null }).select("id").single());
+    },
+    async mine() { return chk(await need().from("reports").select("id,journal_id,field,status,editor_note,created_at").eq("user_id", uid()).order("created_at", { ascending: false }).limit(30)); }
   };
   CLOUD.subscribe = function (cb) {
     const sb = need();

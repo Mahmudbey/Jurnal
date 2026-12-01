@@ -38,6 +38,15 @@ async function handle(m: any) {
   const arg = rest.join(" ").trim();
   const me = async () => (await sb.from("profiles").select("id,notify_mode").eq("tg_chat_id", chat).maybeSingle()).data;
 
+  if (cmd === "/start" && arg === "login") {
+    const code = randomCode(32);
+    await sb.from("tg_login_codes").delete().lt("expires_at", new Date().toISOString());
+    await sb.from("tg_login_codes").insert({ code, telegram_id: m.from?.id ?? chat, username: m.from?.username ?? null,
+      name: [m.from?.first_name, m.from?.last_name].filter(Boolean).join(" ") || null });
+    return send(chat, "Saytga kirish uchun tugmani bosing (10 daqiqa amal qiladi, bir marta ishlatiladi).", {
+      reply_markup: { inline_keyboard: [[{ text: "🔐 Jurnallar atlasiga kirish", url: `${SITE}#tglogin=${code}` }]] },
+    });
+  }
   if (cmd === "/start") {
     if (/^[A-Za-z0-9]{10,32}$/.test(arg)) {
       const { data: c } = await sb.from("tg_link_codes").select("user_id,expires_at").eq("code", arg).maybeSingle();
@@ -85,6 +94,12 @@ async function handle(m: any) {
     return send(chat, "<b>Kuzatuvingiz</b> (rejim: " + p.notify_mode + ")\n" + w.map((x) => x.kind === "journal" ? `• ${esc(nm[x.ref] ?? x.ref)}` : `• Fan shifri ${esc(x.ref)}`).join("\n"));
   }
   return send(chat, HELP);
+}
+
+function randomCode(n: number): string {
+  const a = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+  const b = crypto.getRandomValues(new Uint8Array(n));
+  return [...b].map((x) => a[x % a.length]).join("");
 }
 
 function card(j: any): string {

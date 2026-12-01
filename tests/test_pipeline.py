@@ -141,3 +141,16 @@ def test_ids_norm_strict():
     assert I.norm('«Вычислительные технологии»') == I.norm('Вычислительные Технологии')
     assert I.norm('Ёлка (Russia)') == 'елка'
     assert I.norm('Journal A') != I.norm('Journal B')
+
+
+def test_alerts_diff():
+    import alerts as A
+    old = {'j': [{'id': 'x', 'n': 'X', 'cd': [['01', 'Aktiv', '2019', '', '']], 'q': 'Q2', 'usd': 1000},
+                 {'id': 'y', 'n': 'Y', 'cd': [['05', 'Aktiv', '2019', '', '']]}]}
+    new = {'j': [{'id': 'x', 'n': 'X', 'cd': [['01', 'Aktiv', '2019', '', ''], ['05', 'Qo‘shildi', '2026', '', '']], 'q': 'Q1', 'usd': 1200,
+                  'ow': [{'k': 'pred', 't': 'list'}]},
+                 {'id': 'y', 'n': 'Y', 'cd': [['05', 'Chiqarildi', '2019', '2026', '']]}]}
+    ev = {(e['journal_id'], e['kind'], e['code']) for e in A.diff(old, new, '2026-12-07')}
+    assert ('x', 'oak_added', '05') in ev and ('y', 'oak_removed', '05') in ev
+    assert ('x', 'quartile_changed', None) in ev and ('x', 'apc_changed', None) in ev and ('x', 'oak_warned', None) in ev
+    assert A.diff(new, new, '2026-12-07') == []

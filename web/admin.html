@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moderatsiya — Jurnallar atlasi</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="legal/_style.css"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+main{max-width:1100px}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 18px}.tabs button{border:1px solid var(--line);background:none;color:var(--fg);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}.card h3{margin:0 0 6px;font-size:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.mute{color:var(--mute);font-size:13px}
+input,select,textarea{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:transparent;color:var(--fg)}textarea{width:100%}
+button.b{border:1px solid var(--line);background:none;color:var(--fg);border-radius:9px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}button.b.pri{background:var(--accent);border-color:var(--accent);color:#fff}button.b.red{color:#c4271c}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.kpi div{border:1px solid var(--line);border-radius:12px;padding:12px}.kpi b{display:block;font-size:24px}
+.tag{display:inline-block;font-size:12px;border-radius:999px;padding:1px 8px;border:1px solid var(--line)}#msg{min-height:20px}
+</style></head>
+<body><main>
+<nav class="top"><a class="home" href="./">← Jurnallar atlasi</a><a href="legal/about.html">Metodologiya</a></nav>
+<h1>Moderatsiya</h1>
+<div class="meta" id="who">Yuklanmoqda…</div>
+<div id="gate" hidden class="note">Bu sahifa moderator va adminlar uchun. Avval <a href="./">asosiy saytda</a> kiring (Telegram yoki e-mail), so‘ng shu sahifani yangilang.</div>
+<div id="app" hidden>
+  <div class="tabs" role="tablist"><button data-t="reports" aria-selected="true">Xato hisobotlari</button><button data-t="edit">Tuzatish kiritish</button><button data-t="ovr">Faol tuzatishlar</button><button data-t="audit">Audit jurnali</button><button data-t="stats">Statistika</button><button data-t="users">Foydalanuvchilar</button></div>
+  <p id="msg" class="mute"></p>
+  <section id="v"></section>
+</div>
+</main>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script>
+"use strict";
+const C = window.ATLAS_CONFIG || {};
+const sb = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey, { auth: { persistSession: true } });
+const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const FIELDS = { ip: "ISSN (bosma)", ie: "ISSN (elektron)", site: "Sayt", em: "E-mail", pub: "Nashriyot", apc: "APC turi", usd: "APC (USD)", q: "Kvartil", f: "Chastota (son/yil)", rv: "Taqriz turi", guide: "Yo‘riqnoma URL", n: "Nomi", ne: "Nomi (EN)" };
+let ROLE = null, USER = null, TAB = "reports", NAMES = {};
+const msg = (t, err) => { $("#msg").textContent = t || ""; $("#msg").style.color = err ? "#c4271c" : ""; };
+const ok = r => { if (r.error) throw r.error; return r.data; };
+const jlink = id => `<a href="./#j-${encodeURIComponent(id)}" target="_blank" rel="noopener">${esc(NAMES[id] || id)}</a>`;
+
+async function names(ids) {
+  const need = [...new Set(ids)].filter(i => i && !NAMES[i]);
+  for (let k = 0; k < need.length; k += 100) {
+    const rows = ok(await sb.from("journals").select("id,n").in("id", need.slice(k, k + 100)));
+    rows.forEach(r => NAMES[r.id] = r.n);
+  }
+}
+
+async function boot() {
+  const { data } = await sb.auth.getSession();
+  USER = data.session?.user || null;
+  if (!USER) { $("#who").textContent = "Kirilmagan"; $("#gate").hidden = false; return; }
+  ROLE = ok(await sb.rpc("my_role"));
+  $("#who").textContent = `${USER.email || ""} · rol: ${ROLE || "?"}`;
+  if (!["editor", "admin"].includes(ROLE)) { $("#gate").hidden = false; $("#gate").textContent = "Sizda moderator huquqi yo‘q. Admin rolingizni “Foydalanuvchilar” bo‘limida berishi mumkin."; return; }
+  $("#app").hidden = false;
+  if (ROLE !== "admin") document.querySelector('[data-t="users"]').hidden = true;
+  show("reports");
+}
+
+async function show(t) {
+  TAB = t; msg("");
+  document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.t === t)));
+  try { await VIEWS[t](); } catch (e) { msg(e.message || String(e), true); }
+}
+
+const VIEWS = {
+  async reports() {
+    const st = (new URLSearchParams(location.hash.slice(1))).get("st") || "open";
+    const rows = ok(await sb.from("reports").select("*").eq("status", st).order("created_at", { ascending: true }).limit(200));
+    await names(rows.map(r => r.journal_id));
+    $("#v").innerHTML = `<div class="row"><span class="mute">Holat:</span>${["open", "accepted", "done", "rejected"].map(s => `<button class="b ${s === st ? "pri" : ""}" data-st="${s}">${s}</button>`).join("")}</div>` +
+      (rows.map(r => `<div class="card" data-rid="${r.id}"><h3>${jlink(r.journal_id)} <span class="tag">${esc(r.field || "—")}</span></h3>
+        <div class="mute">${esc((r.created_at || "").slice(0, 16).replace("T", " "))} · manba: ${r.source_url ? `<a href="${esc(r.source_url)}" target="_blank" rel="noopener">${esc(r.source_url)}</a>` : "—"}</div>
+        <p>${esc(r.message)}</p>${r.proposed_value ? `<p><b>Taklif:</b> ${esc(r.proposed_value)}</p>` : ""}${r.editor_note ? `<p class="mute">Izoh: ${esc(r.editor_note)}</p>` : ""}
+        ${st === "open" || st === "accepted" ? `<div class="row"><select data-f>${Object.entries(FIELDS).map(([k, v]) => `<option value="${k}" ${k === r.field ? "selected" : ""}>${v} (${k})</option>`).join("")}</select>
+        <input data-val placeholder="yangi qiymat" value="${esc(r.proposed_value || "")}"><input data-src placeholder="manba https://" value="${esc(r.source_url || "")}" size="34">
+        <button class="b pri" data-apply>Tuzatishni qo‘llash</button><input data-note placeholder="izoh"><button class="b" data-dec="accepted">Qabul</button><button class="b red" data-dec="rejected">Rad etish</button></div>` : ""}</div>`).join("") || `<p class="mute">Bu holatda hisobot yo‘q.</p>`);
+  },
+  async edit() {
+    $("#v").innerHTML = `<div class="card"><h3>Qo‘lda tuzatish (manba majburiy)</h3>
+      <div class="row"><input id="eJ" placeholder="jurnal ID (masalan oak97) yoki ISSN" size="28"><button class="b" id="eFind">Topish</button><span id="eName" class="mute"></span></div>
+      <div class="row" style="margin-top:8px"><select id="eF">${Object.entries(FIELDS).map(([k, v]) => `<option value="${k}">${v} (${k})</option>`).join("")}</select>
+      <input id="eV" placeholder="yangi qiymat (bo‘sh = maydonni tozalash)" size="30"><input id="eS" placeholder="manba https://" size="34"></div>
+      <textarea id="eN" rows="2" placeholder="izoh" style="margin-top:8px"></textarea><div class="row"><button class="b pri" id="eGo">Saqlash va audit jurnaliga yozish</button></div>
+      <p class="mute">Tuzatish keyingi sinxronlashda (har dushanba yoki qo‘lda ishga tushirilganda) saytga chiqadi. OAK holati tarixi (cd/iv) qo‘lda o‘zgartirilmaydi.</p></div>`;
+  },
+  async ovr() {
+    const rows = ok(await sb.from("overrides").select("*").eq("active", true).order("created_at", { ascending: false }).limit(300));
+    await names(rows.map(r => r.journal_id));
+    $("#v").innerHTML = rows.map(r => `<div class="card"><h3>${jlink(r.journal_id)} · <span class="tag">${esc(r.field)}</span> = <code>${esc(JSON.stringify(r.value))}</code></h3>
+      <div class="mute">${esc((r.created_at || "").slice(0, 10))} · <a href="${esc(r.source_url)}" target="_blank" rel="noopener">manba</a> ${r.note ? "· " + esc(r.note) : ""}</div>
+      <div class="row"><button class="b red" data-revert="${r.id}">Bekor qilish</button></div></div>`).join("") || `<p class="mute">Faol tuzatish yo‘q.</p>`;
+  },
+  async audit() {
+    const rows = ok(await sb.from("audit_log").select("*").order("created_at", { ascending: false }).limit(200));
+    await names(rows.map(r => r.journal_id).filter(Boolean));
+    $("#v").innerHTML = `<table><tr><th>Vaqt</th><th>Amal</th><th>Jurnal</th><th>Maydon</th><th>Eski → yangi</th><th>Manba</th></tr>` +
+      rows.map(r => `<tr><td>${esc((r.created_at || "").slice(0, 16).replace("T", " "))}</td><td>${esc(r.action)}</td><td>${r.journal_id ? jlink(r.journal_id) : ""}</td><td>${esc(r.field || "")}</td><td><code>${esc(JSON.stringify(r.old_value))}</code> → <code>${esc(JSON.stringify(r.new_value))}</code></td><td>${r.source_url ? `<a href="${esc(r.source_url)}" target="_blank" rel="noopener">↗</a>` : ""}</td></tr>`).join("") + `</table>`;
+  },
+  async stats() {
+    const s = ok(await sb.rpc("admin_stats", { days: 30 })) || {};
+    await names((s.top_journals || []).map(x => x.ref));
+    const ev = s.events_by_kind || {};
+    $("#v").innerHTML = `<div class="kpi"><div><span class="mute">Foydalanuvchilar</span><b>${s.users ?? 0}</b></div><div><span class="mute">Telegram ulangan</span><b>${s.telegram_linked ?? 0}</b></div><div><span class="mute">Kuzatuvlar</span><b>${s.watches ?? 0}</b></div><div><span class="mute">Ochiq hisobotlar</span><b>${s.reports_open ?? 0}</b></div>${Object.entries(ev).map(([k, v]) => `<div><span class="mute">${esc(k)} (30 kun)</span><b>${v}</b></div>`).join("")}</div>
+      <div class="card"><h3>Eng ko‘p ochilgan jurnallar (30 kun)</h3>${(s.top_journals || []).map(x => `<div>${jlink(x.ref)} — ${x.c}</div>`).join("") || "—"}</div>
+      <div class="card"><h3>Eng ko‘p qidirilgan so‘zlar (30 kun)</h3>${(s.top_queries || []).map(x => `<div>${esc(x.ref)} — ${x.c}</div>`).join("") || "—"}</div>
+      <div class="card"><h3>Kunlik faollik</h3>${(s.daily || []).map(x => `<div class="row"><span class="mute" style="width:90px">${esc(x.d)}</span><span style="display:inline-block;height:10px;background:var(--accent);border-radius:4px;width:${Math.min(600, x.c)}px"></span><span class="mute">${x.c}</span></div>`).join("") || "—"}</div>
+      <p class="mute">Anonim hodisalar: foydalanuvchi ID va IP saqlanmaydi.</p>`;
+  },
+  async users() {
+    const rows = ok(await sb.from("profiles").select("id,display_name,organization,role,telegram_username,created_at").order("created_at", { ascending: false }).limit(500));
+    $("#v").innerHTML = `<table><tr><th>Ism</th><th>Tashkilot</th><th>Telegram</th><th>Ro‘yxatdan o‘tgan</th><th>Rol</th></tr>` + rows.map(r => `<tr><td>${esc(r.display_name || "")}</td><td>${esc(r.organization || "")}</td><td>${r.telegram_username ? "@" + esc(r.telegram_username) : ""}</td><td>${esc((r.created_at || "").slice(0, 10))}</td>
+      <td><select data-role="${r.id}" ${r.id === USER.id ? "disabled" : ""}>${["user", "editor", "admin"].map(x => `<option ${x === r.role ? "selected" : ""}>${x}</option>`).join("")}</select></td></tr>`).join("") + `</table><p class="mute">editor: hisobotlar va tuzatishlar; admin: + rollarni boshqarish.</p>`;
+  },
+};
+
+function parseVal(v) { v = v.trim(); if (v === "") return null; if (/^-?\d+(\.\d+)?$/.test(v)) return Number(v); try { if (/^[\[{"]/.test(v)) return JSON.parse(v); } catch (e) {} return v; }
+async function currentValue(jid, f) { const r = ok(await sb.from("journals").select("data").eq("id", jid).maybeSingle()); return r ? (r.data || {})[f] ?? null : null; }
+async function resolveJournal(q) {
+  q = q.trim(); const iss = q.toUpperCase().replace(/[^0-9X]/g, "");
+  let r = iss.length === 8 ? ok(await sb.from("journals").select("id,n").or(`ip.eq.${iss.slice(0, 4)}-${iss.slice(4)},ie.eq.${iss.slice(0, 4)}-${iss.slice(4)}`).limit(1))
+                           : ok(await sb.from("journals").select("id,n").eq("id", q).limit(1));
+  return r[0] || null;
+}
+
+document.addEventListener("click", async e => {
+  const t = e.target;
+  try {
+    if (t.closest(".tabs button")) return show(t.dataset.t);
+    if (t.dataset.st) { location.hash = "st=" + t.dataset.st; return show("reports"); }
+    const card = t.closest("[data-rid]");
+    if (t.hasAttribute("data-apply") && card) {
+      const f = card.querySelector("[data-f]").value, v = parseVal(card.querySelector("[data-val]").value), src = card.querySelector("[data-src]").value.trim();
+      const jid = card.querySelector("h3 a").getAttribute("href").split("#j-")[1];
+      ok(await sb.rpc("apply_correction", { p_journal: decodeURIComponent(jid), p_field: f, p_value: v, p_source: src, p_old: await currentValue(decodeURIComponent(jid), f), p_note: card.querySelector("[data-note]").value || null, p_report: card.dataset.rid }));
+      msg("Tuzatish saqlandi va hisobot yopildi."); return show("reports");
+    }
+    if (t.dataset.dec && card) { ok(await sb.rpc("decide_report", { p_report: card.dataset.rid, p_status: t.dataset.dec, p_note: card.querySelector("[data-note]").value || null })); msg("Holat yangilandi."); return show("reports"); }
+    if (t.id === "eFind") { const j = await resolveJournal($("#eJ").value); $("#eName").textContent = j ? j.n + " (" + j.id + ")" : "topilmadi"; if (j) $("#eJ").value = j.id; return; }
+    if (t.id === "eGo") {
+      const j = await resolveJournal($("#eJ").value); if (!j) return msg("Jurnal topilmadi", true);
+      const f = $("#eF").value;
+      ok(await sb.rpc("apply_correction", { p_journal: j.id, p_field: f, p_value: parseVal($("#eV").value), p_source: $("#eS").value.trim(), p_old: await currentValue(j.id, f), p_note: $("#eN").value || null }));
+      msg(`Saqlandi: ${j.n} · ${f}`); return;
+    }
+    if (t.dataset.revert) { if (!confirm("Tuzatish bekor qilinsinmi? Keyingi sinxronlashda asl qiymat qaytadi.")) return; ok(await sb.rpc("revert_override", { p_id: Number(t.dataset.revert) })); msg("Bekor qilindi."); return show("ovr"); }
+  } catch (err) { msg(err.message || String(err), true); }
+});
+document.addEventListener("change", async e => {
+  const s = e.target; if (!s.dataset.role) return;
+  try { ok(await sb.rpc("set_role", { p_user: s.dataset.role, p_role: s.value })); msg("Rol yangilandi."); } catch (err) { msg(err.message, true); }
+});
+boot().catch(e => msg(e.message, true));
+</script>
+</body></html>

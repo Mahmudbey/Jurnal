@@ -32,7 +32,7 @@ $("#fsets").addEventListener("input",e=>{const x=e.target;
   if(x.id==="ptR"){S.maxPt=+x.value;$("#ptV").textContent=S.maxPt>=25?"∞":S.maxPt+" "+tr(["oy","мес","mo"]);clearTimeout(x._t);x._t=setTimeout(()=>{compute();activeChips();renderStats();renderList();saveHash()},120)}
   if(x.id==="freq"){S.minFreq=+x.value;$("#frV").textContent=S.minFreq||"—";clearTimeout(x._t);x._t=setTimeout(()=>{compute();activeChips();renderStats();renderList()},120)}});
 $("#fsets").addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.id){openSets[d.dataset.id]=d.open?1:0;try{localStorage.setItem("oakOpen",JSON.stringify(openSets))}catch(x){}}},true);
-let qt;$("#q").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.target.value.trim();if(S.q&&S.sort==="rel"){}update()},160)});
+let qt,qlog;$("#q").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.target.value.trim();update()},160);clearTimeout(qlog);qlog=setTimeout(()=>{const v=e.target.value.trim().toLowerCase();if(v.length>=3&&window.CLOUD)CLOUD.log("search",v.slice(0,60))},1800)});
 $("#sort").addEventListener("change",e=>{S.sort=e.target.value;S.dir=e.target.value==="name"||e.target.value==="apc"||e.target.value==="pt"?1:-1;renderSort();update(true)});
 $("#sortDir").addEventListener("click",()=>{S.dir*=-1;renderSort();update(true)});
 $("#moreBtn").addEventListener("click",()=>{S.shown+=60;renderList()});
