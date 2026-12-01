@@ -52,9 +52,11 @@ def main():
     path = DATA / 'jurnal_data.json'
     D = json.loads(path.read_text(encoding='utf-8'))
     doaj, tl, md = load(SIDE / 'doaj.json', {}), load(SIDE / 'timeline.json', {}), load(SIDE / 'mdpi.json', {})
+    mjl = load(SIDE / 'mjl.json', {})
+    mjl_meta = mjl.pop('_meta', None)
     pubs = load(DATA / 'publishers.json', {'p': []})
     pre = [(p['k'], re.compile(p['re'], re.I)) for p in pubs['p']]
-    cnt = dict(doaj=0, tl=0, md=0, pk=0, pt=0)
+    cnt = dict(doaj=0, tl=0, md=0, pk=0, pt=0, wos=0)
     for j in D['j']:
         for k in DOAJ_KEYS + ('tl', 'md', 'pk', 'pt', 'ps'):
             if k in j and k not in ('rv',):
@@ -65,6 +67,18 @@ def main():
             n = rv_norm(r.get('rvD'))
             if n and (not j.get('rv') or j.get('rv') == '?' or j.get('rvs') == 'doaj'):
                 j['rv'], j['rvs'] = n, 'doaj'
+        if mjl_meta:  # official MJL lists present: they replace earlier auto WoS tags; hand-sourced tags stay
+            ix = [x for x in j.get('ix', []) if not (x.startswith('WoS') and j.get('wsrc') == 'mjl')]
+            j.pop('wsrc', None)
+            j.pop('wcat', None)
+            if (w := mjl.get(j['id'])):
+                ix = [x for x in ix if not x.startswith('WoS')] + ['WoS ' + e for e in w['e']]
+                j['wsrc'], j['wcat'] = 'mjl', w['c']
+                cnt['wos'] += 1
+            if ix:
+                j['ix'] = ix
+            else:
+                j.pop('ix', None)
         if (t := tl.get(j['id'])) and any(k in t for k in ('ra', 'ao', 'ro', 'op', 'rr')):
             j['tl'] = t
             cnt['tl'] += 1
@@ -93,7 +107,10 @@ def main():
     D['meta']['pubs'] = pubs
     D['meta']['side'] = {'date': dt.date.today().isoformat(), **cnt,
                          'sources': {'doaj': 'https://doaj.org/csv (CC0)', 'timeline': 'Crossref REST API article assertions',
-                                     'mdpi': 'MDPI journal home pages', 'scopus': 'Elsevier Scopus Serial Title API'}}
+                                     'mdpi': 'MDPI journal home pages', 'scopus': 'Elsevier Scopus Serial Title API',
+                                     'wos': 'Clarivate Master Journal List collection downloads'}}
+    if mjl_meta:
+        D['meta']['side']['mjl'] = mjl_meta
     path.write_text(json.dumps(D, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     print(json.dumps(cnt))
 

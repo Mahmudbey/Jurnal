@@ -74,7 +74,7 @@ jobs:
         run: python scripts/enrich_timeline.py --max 2500 --stale-days 120 --workers 2
         timeout-minutes: 45
       - name: Merge side data
-        run: python scripts/merge_side.py
+        run: python scripts/enrich_mjl.py && python scripts/merge_side.py
       - name: Apply moderator corrections (Supabase overrides)
         continue-on-error: true
         env:

@@ -25,7 +25,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-STATE = ['data/jurnal_data.json', 'data/decisions.json', 'data/last_sync.json', 'data/side', 'data/seed', 'data/changes']  # raw/openalex.json stays in the Actions cache (50 MB object limit)
+STATE = ['data/jurnal_data.json', 'data/decisions.json', 'data/last_sync.json', 'data/side', 'data/seed', 'data/changes', 'data/mjl']  # raw/openalex.json stays in the Actions cache (50 MB object limit)
 DROP = {'sct', 'sjrS', 'oafee_p', 'fen', 'fed', 'dep', 'pid', 'board', 'rvs'}  # never shipped to browsers
 
 
