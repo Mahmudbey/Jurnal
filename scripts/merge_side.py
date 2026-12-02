@@ -141,6 +141,9 @@ def main():
         D['meta']['side']['rw'] = rtw_meta
     if uzr_meta:
         D['meta']['side']['uzres'] = uzr_meta
+    cap = load(SIDE / 'capacity.json', None)
+    if cap:
+        D['meta']['side']['capacity'] = cap
     if exa_meta:
         D['meta']['side']['exaly'] = exa_meta
         D['meta']['side']['sources']['exaly'] = 'exaly.com (CC BY-SA 4.0)'

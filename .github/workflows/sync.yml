@@ -91,6 +91,10 @@ jobs:
           CROSSREF_MAILTO: ${{ vars.CROSSREF_MAILTO }}
         run: python scripts/enrich_retractions.py
         timeout-minutes: 15
+      - name: Scientific capacity (OAK open data registries, Academy of Sciences) — aggregates only
+        continue-on-error: true
+        run: python scripts/enrich_capacity.py
+        timeout-minutes: 20
       - name: Merge side data
         run: python scripts/enrich_mjl.py && (python scripts/enrich_uzres.py || true) && python scripts/merge_side.py
       - name: Apply moderator corrections (Supabase overrides)
