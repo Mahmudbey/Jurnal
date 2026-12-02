@@ -60,7 +60,7 @@ function openPage(id){
   $("#pageBody").innerHTML=`<div class="pagebar"><button class="btn" data-pageback>← ${tr(["Jurnallar ro‘yxati","К списку журналов","Back to journals"])}</button><span class="grow"></span><button class="btn" data-copy="${esc(location.origin+location.pathname+"#p-"+encodeURIComponent(id))}">🔗 ${tr(["Sahifa havolasi","Ссылка на страницу","Page link"])}</button><button class="btn" data-pagedrawer="${esc(id)}">${tr(["Oynada ochish","Открыть в окне","Open as panel"])}</button></div><div class="pagehead">${t}</div><div class="pagegrid">${b}</div>`;
   ["j","k","q","a","l","b","n","pl","dp"].forEach(x=>{const s=$("#tab-"+x);if(s)s.hidden=true});$("#tab-p").hidden=false;document.querySelectorAll("#tabSeg button").forEach(x=>x.setAttribute("aria-pressed","false"));
   try{history.replaceState(null,"",location.pathname+location.search+"#p-"+encodeURIComponent(id))}catch(e){}
-  document.title=(j.n||"")+" — Jurnallar atlasi";window.scrollTo(0,0);setTimeout(()=>{loadExp(j);loadCharts(j)},0);
+  document.title=(j.n||"")+" — Jurnallar atlasi";setTimeout(()=>{if(!$("#tab-p").hidden&&!location.hash.startsWith("#p-"))try{history.replaceState(null,"",location.pathname+location.search+"#p-"+encodeURIComponent(id))}catch(e){}},1500);window.scrollTo(0,0);setTimeout(()=>{loadExp(j);loadCharts(j)},0);
 }
 const _setTab6=setTab;setTab=function(k){const p=$("#tab-p");if(p)p.hidden=true;["pl","dp"].forEach(x=>{const s=$("#tab-"+x);if(s)s.hidden=x!==k});_setTab6(k);if(k==="pl")renderPlanner();if(k==="dp")renderDept();if(location.hash.startsWith("#p-"))try{history.replaceState(null,"",location.pathname+location.search)}catch(e){};document.title="Jurnallar atlasi"};
 
