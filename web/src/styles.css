@@ -299,3 +299,5 @@ table.plan td:last-child{text-align:left}table.plan tr.late td{color:#c62828}.kp
 @media (max-width:620px){.jpage .pagegrid{grid-template-columns:1fr}}
 .chipbtn{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--sep);background:var(--surface);color:inherit;border-radius:999px;padding:5px 12px;margin:3px;cursor:pointer;font:inherit;font-size:13px}
 .pagelink{display:flex;justify-content:center}
+.saved{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0 0}.saved .chip{display:inline-flex;gap:6px;align-items:center;background:var(--surface);border:1px solid var(--sep);border-radius:999px;padding:3px 6px 3px 12px;font-size:13px}.saved .chip a{color:inherit;text-decoration:none}.saved .chip button{border:0;background:transparent;cursor:pointer;color:inherit;opacity:.6}
+#btnTheme{min-width:38px;justify-content:center}
