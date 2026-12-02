@@ -152,7 +152,8 @@ function scopusHTML(){
 }
 
 /* ── wiring ── */
-function extraCards(j){setTimeout(()=>loadExp(j),0);return riskCard(j)+uzresCard(j)+expCard(j)}
+function fdCard(j){if(!j.fd)return "";return `<div class="card"><h3>${tr(["Nashriyot ma’lumoti: tahririyat tezligi","Данные издателя: скорость редакции","Publisher data: editorial speed"])}</h3>${kv(tr(["Topshirishdan birinchi qarorgacha (median)","От подачи до первого решения (медиана)","Submission to first decision (median)"]),"<b>"+esc(dur(j.fd.d))+"</b>")}${j.fd.a!=null?kv(tr(["Topshirishdan qabulgacha (median)","От подачи до принятия (медиана)","Submission to acceptance (median)"]),esc(dur(j.fd.a))):""}<p class="note"><a href="${esc(safeUrl(j.fd.u))}" target="_blank" rel="noopener">Springer Nature ↗</a> · ${tr(["nashriyot e’lon qilgan raqam","цифра, заявленная издателем","publisher-stated figure"])}</p></div>`}
+function extraCards(j){setTimeout(()=>loadExp(j),0);return fdCard(j)+riskCard(j)+uzresCard(j)+expCard(j)}
 const _rd5=renderDocs;renderDocs=function(){_rd5();
   const a=$("#docA");if(a&&!a.querySelector("#recCard")){const d=document.createElement("div");d.innerHTML=recCardHTML();a.prepend(d.firstElementChild)}
   if(a){const old=a.querySelector("#faq");if(old)old.remove();const d=document.createElement("div");d.innerHTML=faqHTML();a.appendChild(d.firstElementChild)}

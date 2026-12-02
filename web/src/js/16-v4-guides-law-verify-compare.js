@@ -37,6 +37,7 @@ function openCmp(){
    ["APC",j=>apcHTML(j)],
    [tr(["Taqriz","Рецензирование","Peer review"]),j=>esc(j.rv&&j.rv!=="?"?j.rv:no)],
    [tr(["Chastota","Периодичность","Frequency"]),j=>esc(freqText(j)||no)],
+   [tr(["1-qarorgacha (nashriyot)","До 1-го решения (издатель)","To 1st decision (publisher)"]),j=>j.fd?esc(dur(j.fd.d)):no],
    [tr(["Topshirish → nashr","Подача → публикация","Submission → publication"]),j=>j.pt?esc(dur(j.pt[1])+(j.pt[0]!==j.pt[2]?" ("+rng(j.pt)+")":"")):no],
    [tr(["Formatlar","Форматы","Formats"]),j=>{const p=P(j);return p?["word","tex","pdf","rtf"].filter(f=>p.fmt[f]).map(f=>f+(p.fmt[f]==="j"?"*":"")).join(", "):no}],
    [tr(["Nashriyot","Издатель","Publisher"]),j=>esc(j.pub||no)],[tr(["Mamlakat","Страна","Country"]),j=>esc(j.co||no)],
