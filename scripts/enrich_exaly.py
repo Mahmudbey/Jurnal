@@ -139,6 +139,8 @@ def main():
         r = old.get(j['id'])
         if not r:
             return 0
+        if r.get('x') not in (None, NOMATCH) and 'hist' not in r:
+            return 1  # backfill the yearly series
         age = (today - dt.date.fromisoformat(r.get('d', '2000-01-01'))).days
         return age if age >= a.stale_days * (3 if r.get('x') == NOMATCH else 1) else None
 
@@ -166,6 +168,7 @@ def main():
                     g = json.loads(get(f'{BASE}/journal/{jid}/2-year-impact/graph-data.json') or '[]')
                     if g:
                         rec['i2y'] = g[-1].get('Year')
+                        rec['hist'] = [[x.get('Year'), x.get('2-Year Impact'), x.get('Percentile')] for x in g[-12:]]
                 except ValueError:
                     pass
                 time.sleep(a.delay)

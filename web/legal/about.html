@@ -106,6 +106,20 @@
 <li>Kvartil chegaralari — <a href="https://real.mtak.hu/247531/1/02CELISR45500L.pdf" rel="noopener">Disciplinary Differences in SCImago Source Classification (CeLISR, 2025)</a></li>
 </ul>
 
+<h2 id="arch">Arxitektura</h2>
+<p>Atlas to‘liq bepul infratuzilmada ishlaydi va kodi ochiq (Apache 2.0).</p>
+<pre style="font-size:12px;line-height:1.35;overflow:auto;background:rgba(0,0,0,.04);padding:12px;border-radius:10px">Manbalar: oak.uz · Scopus API · SCImago · Crossref · DOAJ · OpenAlex · exaly · Springer · Retraction Watch · MJL · uzjournals
+        │   GitHub Actions (haftalik + qo‘lda; navbatma-navbat, odobli yig‘ish)
+        ▼
+  yig‘ish → birlashtirish → moderator tuzatishlari → yopiq Storage (katalog)
+        │                                   ├─► Postgres (RLS) ─► admin, mualliflar tajribasi
+        │                                   └─► Telegram ogohlantirishlari
+        ▼
+  catalog edge function (Origin, gzip) ─► statik sayt + brauzer keshi (IndexedDB)
+                                        └─► OpenAlex API (grafiklar, OTM paneli)</pre>
+<ul><li><b>Sayt:</b> statik sahifa (GitHub Pages); ma’lumot brauzerda keshlanadi.</li><li><b>Katalog:</b> ommaviy fayl yo‘q — yopiq Storage va himoyalangan funksiya orqali.</li><li><b>Baza:</b> Supabase Postgres, har jadvalda qator darajasidagi xavfsizlik (RLS).</li><li><b>Moderatsiya:</b> har tuzatish manba bilan, audit jurnaliga yoziladi.</li><li><b>Masshtab:</b> 100 mingdan ortiq foydalanuvchi uchun CDN, statik jurnal sahifalari va server qidiruvga o‘tish rejasi bor.</li></ul>
+<p class="note">Batafsil: repozitoriydagi <code>docs/ARCHITECTURE.md</code>.</p>
+
 <h2>Cheklovlar</h2>
 <ul>
 <li>Bu rasmiy manba emas; yakuniy qaror OAK va ilmiy kengashda.</li>

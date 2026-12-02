@@ -54,6 +54,8 @@ def main():
     doaj, tl, md = load(SIDE / 'doaj.json', {}), load(SIDE / 'timeline.json', {}), load(SIDE / 'mdpi.json', {})
     mjl = load(SIDE / 'mjl.json', {})
     mjl_meta = mjl.pop('_meta', None)
+    rtw = load(SIDE / 'retractions.json', {})
+    rtw_meta = rtw.pop('_meta', None)
     spr = load(SIDE / 'springer.json', {})
     spr.pop('_meta', None)
     uzr = load(SIDE / 'uzres.json', {})
@@ -62,7 +64,7 @@ def main():
     exa_meta = exa.pop('_meta', None)
     pubs = load(DATA / 'publishers.json', {'p': []})
     pre = [(p['k'], re.compile(p['re'], re.I)) for p in pubs['p']]
-    cnt = dict(doaj=0, tl=0, md=0, pk=0, pt=0, wos=0, ex=0, uzr=0, fd=0)
+    cnt = dict(doaj=0, tl=0, md=0, pk=0, pt=0, wos=0, ex=0, uzr=0, fd=0, rw=0)
     for j in D['j']:
         for k in DOAJ_KEYS + ('tl', 'md', 'pk', 'pt', 'ps'):
             if k in j and k not in ('rv',):
@@ -85,6 +87,9 @@ def main():
                 j['ix'] = ix
             else:
                 j.pop('ix', None)
+        j.pop('rw', None)
+        if (rw := rtw.get(j['id'])):
+            j['rw'] = rw; cnt['rw'] += 1
         j.pop('fd', None)
         if (sp := spr.get(j['id'])) and 'fd' in sp:
             j['fd'] = {'d': sp['fd'], **({'a': sp['ta']} if 'ta' in sp else {}), 's': 'springer', 'u': sp['u']}
@@ -132,6 +137,8 @@ def main():
                                      'wos': 'Clarivate Master Journal List collection downloads'}}
     if mjl_meta:
         D['meta']['side']['mjl'] = mjl_meta
+    if rtw_meta:
+        D['meta']['side']['rw'] = rtw_meta
     if uzr_meta:
         D['meta']['side']['uzres'] = uzr_meta
     if exa_meta:

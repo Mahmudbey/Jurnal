@@ -85,6 +85,12 @@ jobs:
           CROSSREF_MAILTO: ${{ vars.CROSSREF_MAILTO }}
         run: python scripts/enrich_springer.py --max 800
         timeout-minutes: 30
+      - name: Retraction Watch (Crossref, daily CSV)
+        continue-on-error: true
+        env:
+          CROSSREF_MAILTO: ${{ vars.CROSSREF_MAILTO }}
+        run: python scripts/enrich_retractions.py
+        timeout-minutes: 15
       - name: Merge side data
         run: python scripts/enrich_mjl.py && (python scripts/enrich_uzres.py || true) && python scripts/merge_side.py
       - name: Apply moderator corrections (Supabase overrides)
