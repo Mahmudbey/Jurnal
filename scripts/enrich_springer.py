@@ -57,6 +57,7 @@ def main():
     ap.add_argument('--max', type=int, default=800)
     ap.add_argument('--stale-days', type=int, default=90)
     ap.add_argument('--delay', type=float, default=1.5)
+    ap.add_argument('--budget', type=int, default=1500, help='seconds; stop and save before the CI timeout')
     a = ap.parse_args()
     D = json.loads((DATA / 'jurnal_data.json').read_text(encoding='utf-8'))
     old = json.loads(OUT.read_text(encoding='utf-8')) if OUT.exists() else {}
@@ -73,17 +74,25 @@ def main():
         todo.append((0 if not r else 1, j['id'], f'https://link.springer.com/journal/{m.group(1)}'))
     todo.sort()
     hit = 0
-    for _, jid, url in todo[:a.max]:
+    def save():
+        out = dict(old)
+        out['_meta'] = {'date': today.isoformat(), 'with_fd': sum(1 for v in old.values() if 'fd' in v), 'checked': len(old),
+                        'src': 'link.springer.com journal pages (publisher-stated medians)'}
+        OUT.parent.mkdir(exist_ok=True)
+        OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+        return out
+    t0 = time.time()
+    for i, (_, jid, url) in enumerate(todo[:a.max]):
+        if time.time() - t0 > a.budget:
+            break
+        if i % 50 == 0:
+            save()
         page = get(url)
         time.sleep(a.delay)
         rec = {'u': url, 'd': today.isoformat(), **(parse(page) if page else {})}
         old[jid] = rec
         hit += 'fd' in rec
-    out = dict(old)
-    out['_meta'] = {'date': today.isoformat(), 'with_fd': sum(1 for v in old.values() if 'fd' in v), 'checked': len(old),
-                    'src': 'link.springer.com journal pages (publisher-stated medians)'}
-    OUT.parent.mkdir(exist_ok=True)
-    OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    out = save()
     print(f'springer: checked {min(len(todo), a.max)}, with first-decision {hit}; total {out["_meta"]["with_fd"]}')
 
 

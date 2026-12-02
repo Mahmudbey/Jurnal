@@ -83,8 +83,8 @@ jobs:
         continue-on-error: true
         env:
           CROSSREF_MAILTO: ${{ vars.CROSSREF_MAILTO }}
-        run: python scripts/enrich_springer.py --max 800
-        timeout-minutes: 30
+        run: python scripts/enrich_springer.py --max 800 --budget 1500
+        timeout-minutes: 35
       - name: Retraction Watch (Crossref, daily CSV)
         continue-on-error: true
         env:
