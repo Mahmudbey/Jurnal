@@ -51,7 +51,7 @@ jobs:
         continue-on-error: true
         env:
           CROSSREF_MAILTO: ${{ vars.CROSSREF_MAILTO }}
-        run: python scripts/enrich_crossref.py --max 3000 --stale-days 120
+        run: python scripts/enrich_crossref.py --max 3000 --stale-days 120 --budget 2100
         timeout-minutes: 40
       - name: Scopus Serial Title API (CiteScore, SNIP, coverage) - needs secret SCOPUS_API_KEY
         continue-on-error: true

@@ -90,6 +90,7 @@ def main():
     ap.add_argument('--max', type=int, default=6000, help='max journals per run (rotating, oldest first)')
     ap.add_argument('--stale-days', type=int, default=120)
     ap.add_argument('--workers', type=int, default=3)
+    ap.add_argument('--budget', type=int, default=0, help='stop after N seconds and save (0 = no limit)')
     ap.add_argument('--date', default=dt.date.today().isoformat())
     a = ap.parse_args()
     year = int(a.date[:4]) - 1
@@ -108,6 +109,10 @@ def main():
     with cf.ThreadPoolExecutor(a.workers) as ex:
         futs = {ex.submit(estimate, j, year): j for j in todo}
         for f in cf.as_completed(futs):
+            if a.budget and time.time() - t0 > a.budget:
+                print(f'budget reached after {done}', flush=True)
+                for g in futs: g.cancel()
+                break
             j = futs[f]
             try:
                 r = f.result()
