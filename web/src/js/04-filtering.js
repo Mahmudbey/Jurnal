@@ -23,6 +23,7 @@ function match(j,skip){
   if(S.hideWarn&&j.ow&&j.ow.length)return false;
   if(S.onlyFav&&!FAV.has(j.id))return false;
   if(S.onlyVf&&!(j.vf&&j.vf.d))return false;
+  if(S.hideRisk&&riskOf(j).lvl==="h")return false;
   if(S.onlyEn&&!j.en)return false;
   if(S.onlyNew&&!isNew(j))return false;
   return true;

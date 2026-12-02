@@ -36,7 +36,7 @@ let qt,qlog;$("#q").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(
 $("#sort").addEventListener("change",e=>{S.sort=e.target.value;S.dir=e.target.value==="name"||e.target.value==="apc"||e.target.value==="pt"?1:-1;renderSort();update(true)});
 $("#sortDir").addEventListener("click",()=>{S.dir*=-1;renderSort();update(true)});
 $("#moreBtn").addEventListener("click",()=>{S.shown+=60;renderList()});
-$("#resetAll").addEventListener("click",()=>{Object.assign(S,{onlyVf:false,q:"",fields:new Set(),types:new Set(),status:"a",regions:new Set(),country:"",ix:new Set(),qs:new Set(),apc:new Set(),maxUsd:5000,incUnk:true,minFreq:0,rv:new Set(),oa:false,site:false,mail:false,hideDisc:true,onlyEn:false,onlyNew:false,hideWarn:false,onlyFav:false,freqUnk:true,freqCont:true,minWy:0,wyUnk:true});$("#q").value="";update()});
+$("#resetAll").addEventListener("click",()=>{Object.assign(S,{hideRisk:false,onlyVf:false,q:"",fields:new Set(),types:new Set(),status:"a",regions:new Set(),country:"",ix:new Set(),qs:new Set(),apc:new Set(),maxUsd:5000,incUnk:true,minFreq:0,rv:new Set(),oa:false,site:false,mail:false,hideDisc:true,onlyEn:false,onlyNew:false,hideWarn:false,onlyFav:false,freqUnk:true,freqCont:true,minWy:0,wyUnk:true});$("#q").value="";update()});
 $("#btnNew").addEventListener("click",()=>{S.onlyNew=!S.onlyNew;if(S.onlyNew){S.status="all";setTab("j")}update()});
 $("#btnRefresh").addEventListener("click",()=>refresh(true));
 $("#openFilters").addEventListener("click",()=>{$("#filters").classList.add("open");$("#scrim").hidden=false});

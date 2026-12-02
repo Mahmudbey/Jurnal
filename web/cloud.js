@@ -149,6 +149,15 @@
     },
     async mine() { return chk(await need().from("reports").select("id,journal_id,field,status,editor_note,created_at").eq("user_id", uid()).order("created_at", { ascending: false }).limit(30)); }
   };
+  CLOUD.exp = {
+    async submit(row) { return chk(await need().from("experiences").insert({ ...row, user_id: uid() }).select("id").single()); },
+    async mine() { return chk(await need().from("experiences").select("id,journal_id,submitted,outcome,status,editor_note,created_at").eq("user_id", uid()).order("created_at", { ascending: false }).limit(50)); },
+    async remove(id) { return chk(await need().from("experiences").delete().eq("id", id).eq("user_id", uid())); },
+    async stats(jid) { const sb = CLOUD.sb; if (!sb) return null; const r = await sb.rpc("experience_stats", { p_journal: jid }); return r.error ? null : r.data; }
+  };
+  CLOUD.requests = {
+    async submit(row) { return chk(await need().from("journal_requests").insert({ ...row, user_id: uid() }).select("id").single()); }
+  };
   CLOUD.subscribe = function (cb) {
     const sb = need();
     return sb.channel("atlas-updates")

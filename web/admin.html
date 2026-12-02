@@ -18,7 +18,7 @@ button.b{border:1px solid var(--line);background:none;color:var(--fg);border-rad
 <div class="meta" id="who">Yuklanmoqda…</div>
 <div id="gate" hidden class="note">Bu sahifa moderator va adminlar uchun. Avval <a href="./">asosiy saytda</a> kiring (Telegram yoki e-mail), so‘ng shu sahifani yangilang.</div>
 <div id="app" hidden>
-  <div class="tabs" role="tablist"><button data-t="reports" aria-selected="true">Xato hisobotlari</button><button data-t="edit">Tuzatish kiritish</button><button data-t="verify">Tekshirilgan belgisi</button><button data-t="ovr">Faol tuzatishlar</button><button data-t="audit">Audit jurnali</button><button data-t="stats">Statistika</button><button data-t="users">Foydalanuvchilar</button></div>
+  <div class="tabs" role="tablist"><button data-t="reports" aria-selected="true">Xato hisobotlari</button><button data-t="edit">Tuzatish kiritish</button><button data-t="verify">Tekshirilgan belgisi</button><button data-t="exp">Mualliflar tajribasi</button><button data-t="req">Jurnal so‘rovlari</button><button data-t="ovr">Faol tuzatishlar</button><button data-t="audit">Audit jurnali</button><button data-t="stats">Statistika</button><button data-t="users">Foydalanuvchilar</button></div>
   <p id="msg" class="mute"></p>
   <section id="v"></section>
 </div>
@@ -93,6 +93,19 @@ const VIEWS = {
       <div class="row"><button class="b pri" id="vGo">Belgini qo‘yish</button><button class="b red" id="vDel">Belgini olib tashlash</button></div>
       <p class="mute">Belgi faqat barcha 5 band belgilanganda qo‘yiladi. Keyingi sinxronlashda saytga chiqadi; audit jurnaliga yoziladi.</p></div>`;
   },
+  async exp() {
+    const st = (new URLSearchParams(location.hash.slice(1))).get("est") || "pending";
+    const rows = ok(await sb.from("experiences").select("*").eq("status", st).order("created_at", { ascending: true }).limit(200));
+    await names(rows.map(r => r.journal_id));
+    $("#v").innerHTML = `<div class="row"><span class="mute">Holat:</span>${["pending", "approved", "rejected"].map(s => `<a class="b ${s === st ? "pri" : ""}" href="#est=${s}" data-estgo="${s}">${s}</a>`).join("")}</div>` + (rows.map(r => `<div class="card"><h3>${jlink(r.journal_id)} <span class="tag">${esc(r.outcome)}</span></h3>
+      <div class="mute">yuborildi ${esc(r.submitted)} · 1-javob ${esc(r.first_response || "—")} · qaror ${esc(r.final_decision || "—")} · nashr ${esc(r.published || "—")} · raund ${r.rounds ?? "—"} · taqriz ${r.reports ?? "—"} · sifat ${r.report_quality ?? "—"} · umumiy ${r.overall ?? "—"} ${r.apc_paid != null ? "· APC " + esc(r.apc_paid) + " " + esc(r.apc_currency || "") : ""}</div>
+      ${r.comment ? `<p>${esc(r.comment)}</p>` : ""}<div class="row"><input data-enote="${r.id}" placeholder="izoh"><button class="b pri" data-edec="approved" data-eid="${r.id}">Tasdiqlash</button><button class="b red" data-edec="rejected" data-eid="${r.id}">Rad etish</button></div></div>`).join("") || `<p class="mute">Yozuv yo‘q.</p>`);
+  },
+  async req() {
+    const rows = ok(await sb.from("journal_requests").select("*").order("created_at", { ascending: false }).limit(200));
+    $("#v").innerHTML = rows.map(r => `<div class="card"><h3>${esc(r.title)} <span class="tag">${esc(r.status)}</span></h3><div class="mute">${esc((r.created_at || "").slice(0, 10))} · ISSN ${esc(r.issn || "—")} · ${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">sayt</a>` : "—"}</div>${r.note ? `<p>${esc(r.note)}</p>` : ""}
+      <div class="row"><button class="b pri" data-rq="added" data-rid2="${r.id}">Qo‘shildi</button><button class="b red" data-rq="rejected" data-rid2="${r.id}">Rad</button></div></div>`).join("") || `<p class="mute">So‘rov yo‘q.</p>`;
+  },
   async ovr() {
     const rows = ok(await sb.from("overrides").select("*").eq("active", true).order("created_at", { ascending: false }).limit(300));
     await names(rows.map(r => r.journal_id));
@@ -152,6 +165,9 @@ document.addEventListener("click", async e => {
       ok(await sb.rpc("apply_correction", { p_journal: j.id, p_field: f, p_value: parseVal($("#eV").value), p_source: $("#eS").value.trim(), p_old: await currentValue(j.id, f), p_note: $("#eN").value || null }));
       msg(`Saqlandi: ${j.n} · ${f}`); return;
     }
+    if (t.dataset.estgo) { e.preventDefault(); location.hash = "est=" + t.dataset.estgo; return show("exp"); }
+    if (t.dataset.edec) { ok(await sb.rpc("decide_experience", { p_id: Number(t.dataset.eid), p_status: t.dataset.edec, p_note: (document.querySelector(`[data-enote="${t.dataset.eid}"]`) || {}).value || null })); msg("Saqlandi."); return show("exp"); }
+    if (t.dataset.rq) { ok(await sb.from("journal_requests").update({ status: t.dataset.rq }).eq("id", Number(t.dataset.rid2))); msg("Saqlandi."); return show("req"); }
     if (t.id === "vFind") { const j = await resolveJournal($("#vJ").value); $("#vName").textContent = j ? j.n + " (" + j.id + ")" : "topilmadi"; if (j) $("#vJ").value = j.id; return; }
     if (t.id === "vGo" || t.id === "vDel") {
       const j = await resolveJournal($("#vJ").value); if (!j) return msg("Jurnal topilmadi", true);

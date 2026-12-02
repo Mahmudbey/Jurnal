@@ -80,7 +80,7 @@ jobs:
         run: python scripts/enrich_exaly.py --max 1500 --stale-days 120
         timeout-minutes: 75
       - name: Merge side data
-        run: python scripts/enrich_mjl.py && python scripts/merge_side.py
+        run: python scripts/enrich_mjl.py && (python scripts/enrich_uzres.py || true) && python scripts/merge_side.py
       - name: Apply moderator corrections (Supabase overrides)
         continue-on-error: true
         env:

@@ -85,7 +85,7 @@ function openDetail(id){if(window.CLOUD)CLOUD.log("open_journal",id);
   b+=`<div class="card"><h3>${t("forAuthor")}</h3><ul class="checklist">${ch.map(([s,x])=>`<li><span class="dot ${s}">${s==="ok"?"✓":s==="no"?"✕":"!"}</span><span>${esc(x)}</span></li>`).join("")}</ul>
       ${j.g?kv(t("guideL"),esc(j.g)):""}
       <h3>${t("steps")}</h3><ol style="margin:4px 0 12px;padding-left:20px;font-size:13px;display:flex;flex-direction:column;gap:4px">${[1,2,3,4,5].map(i=>`<li>${t("step"+i)}</li>`).join("")}</ol></div>`;
-  b+=vfCard(j);
+  b+=vfCard(j)+extraCards(j);
   b+=subCard(j);
   b+=`<div class="card"><h3>${t("contact")}</h3>${!j.en?`<p class="note" style="margin:6px 0">${t("notVerified")}</p>`:""}
       ${kv(t("site"),link(j.site))}${kv(t("submit"),link(j.sub))}${kv(t("email"),j.em?`<span class="mono">${esc(j.em)}</span>${copyBtn(j.em)}`:"")}${kv(t("phone"),j.ph?esc(j.ph)+copyBtn(j.ph):"")}</div>`;
@@ -108,7 +108,7 @@ function openDetail(id){if(window.CLOUD)CLOUD.log("open_journal",id);
   try{history.replaceState(null,"",location.pathname+location.search+"#j-"+id)}catch(e){}$("#dBody").scrollTop=0;
   $("#drawer").classList.add("open");$("#drawer").setAttribute("aria-hidden","false");$("#scrim").hidden=false;
 }
-const SKEYS={sets:["fields","types","regions","ix","qs","apc","rv","fmt","ps"],nums:{maxUsd:5000,minFreq:0,minWy:0,maxPt:25},bools:{onlyVf:false,incUnk:true,oa:false,site:false,mail:false,hideDisc:true,onlyEn:false,onlyNew:false,hideWarn:false,onlyFav:false,freqUnk:true,freqCont:true,wyUnk:true,fmtJ:true,fmtUnk:false,ptUnk:true},strs:{q:"",status:"a",country:"",ixMode:"any",sort:"rel"}};
+const SKEYS={sets:["fields","types","regions","ix","qs","apc","rv","fmt","ps"],nums:{maxUsd:5000,minFreq:0,minWy:0,maxPt:25},bools:{hideRisk:false,onlyVf:false,incUnk:true,oa:false,site:false,mail:false,hideDisc:true,onlyEn:false,onlyNew:false,hideWarn:false,onlyFav:false,freqUnk:true,freqCont:true,wyUnk:true,fmtJ:true,fmtUnk:false,ptUnk:true},strs:{q:"",status:"a",country:"",ixMode:"any",sort:"rel"}};
 function stateQS(){const u=new URLSearchParams();for(const k of SKEYS.sets)if(S[k].size)u.set(k,[...S[k]].join(","));for(const[k,d]of Object.entries(SKEYS.nums))if(S[k]!==d)u.set(k,S[k]);for(const[k,d]of Object.entries(SKEYS.bools))if(S[k]!==d)u.set(k,S[k]?1:0);for(const[k,d]of Object.entries(SKEYS.strs))if(S[k]!==d)u.set(k,S[k]);if(S.dir!==-1)u.set("dir",S.dir);return u.toString()}
 function saveHash(){try{const q=stateQS();const h=location.hash.startsWith("#j-")?location.hash:"";const nu=location.pathname+(q?"?"+q:"")+h;if(nu!==location.pathname+location.search+location.hash)history.replaceState(null,"",nu)}catch(e){}}
 function loadState(){try{const u=new URLSearchParams(location.search);for(const k of SKEYS.sets)if(u.has(k))S[k]=new Set(u.get(k).split(",").filter(Boolean));for(const k in SKEYS.nums)if(u.has(k)&&!isNaN(+u.get(k)))S[k]=+u.get(k);for(const k in SKEYS.bools)if(u.has(k))S[k]=u.get(k)==="1";for(const k in SKEYS.strs)if(u.has(k))S[k]=u.get(k);if(u.has("dir"))S.dir=+u.get("dir")===1?1:-1;if(S.q)$("#q").value=S.q}catch(e){}}

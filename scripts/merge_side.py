@@ -54,11 +54,13 @@ def main():
     doaj, tl, md = load(SIDE / 'doaj.json', {}), load(SIDE / 'timeline.json', {}), load(SIDE / 'mdpi.json', {})
     mjl = load(SIDE / 'mjl.json', {})
     mjl_meta = mjl.pop('_meta', None)
+    uzr = load(SIDE / 'uzres.json', {})
+    uzr_meta = uzr.pop('_meta', None)
     exa = load(SIDE / 'exaly.json', {})
     exa_meta = exa.pop('_meta', None)
     pubs = load(DATA / 'publishers.json', {'p': []})
     pre = [(p['k'], re.compile(p['re'], re.I)) for p in pubs['p']]
-    cnt = dict(doaj=0, tl=0, md=0, pk=0, pt=0, wos=0, ex=0)
+    cnt = dict(doaj=0, tl=0, md=0, pk=0, pt=0, wos=0, ex=0, uzr=0)
     for j in D['j']:
         for k in DOAJ_KEYS + ('tl', 'md', 'pk', 'pt', 'ps'):
             if k in j and k not in ('rv',):
@@ -81,6 +83,13 @@ def main():
                 j['ix'] = ix
             else:
                 j.pop('ix', None)
+        j.pop('uzr', None)
+        if uzr_meta is not None:
+            ix = [x for x in j.get('ix', []) if x != 'UzRes']
+            if (u := uzr.get(j['id'])):
+                ix.append('UzRes'); j['uzr'] = u['u']; cnt['uzr'] += 1
+            if ix: j['ix'] = ix
+            else: j.pop('ix', None)
         j.pop('ex', None)
         if (x := exa.get(j['id'])) and x.get('x') != 'none':
             j['ex'] = {k: v for k, v in x.items() if k not in ('x', 'dv')}
@@ -117,6 +126,8 @@ def main():
                                      'wos': 'Clarivate Master Journal List collection downloads'}}
     if mjl_meta:
         D['meta']['side']['mjl'] = mjl_meta
+    if uzr_meta:
+        D['meta']['side']['uzres'] = uzr_meta
     if exa_meta:
         D['meta']['side']['exaly'] = exa_meta
         D['meta']['side']['sources']['exaly'] = 'exaly.com (CC BY-SA 4.0)'
