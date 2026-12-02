@@ -156,9 +156,10 @@ document.addEventListener("click",e=>{
 });
 let _dpT=null;document.addEventListener("input",e=>{if(e.target.id==="dpQ"){clearTimeout(_dpT);const q=e.target.value.trim();DEPT.inst=null;_dpT=setTimeout(()=>dpSuggest(q),300)}});
 document.addEventListener("submit",e=>{if(e.target.id!=="planF")return;e.preventDefault();const fd=Object.fromEntries(new FormData(e.target).entries());for(const k of["nat","intl","conf","other","bufm"])fd[k]=Math.max(0,+fd[k]||0);PLAN=fd;try{localStorage.setItem("oakPlan",JSON.stringify(fd))}catch(x){}buildPlan(fd)});
-function routePage(){const m=location.hash.match(/^#p-(.+)$/);if(m&&DATA&&DATA.length){openPage(decodeURIComponent(m[1]))}}
+const P_HASH=location.hash;
+function routePage(h){const m=(typeof h==="string"?h:location.hash).match(/^#p-(.+)$/);if(m&&DATA&&DATA.length){openPage(decodeURIComponent(m[1]))}}
 window.addEventListener("hashchange",routePage);
-(function waitData(){if(typeof DATA!=="undefined"&&DATA&&DATA.length){routePage()}else setTimeout(waitData,300)})();
+(function waitData(n){if(typeof DATA!=="undefined"&&DATA&&DATA.length&&document.querySelector("#list .row")){setTimeout(()=>routePage(P_HASH),400)}else if((n||0)<200)setTimeout(()=>waitData((n||0)+1),300)})();
 GUIDES.push({id:"planner",c:"law",d:"2026-12-02",t:["Nashr rejasi va OTM paneli: qanday foydalanish","План публикаций и панель вуза: как пользоваться","Publication plan and university panel: how to use"],s:["Himoya sanasidan orqaga hisob; tashkilot nashrlari tahlili.","Расчёт от даты защиты; анализ публикаций организации.","Back-planning from the defence date; institution analysis."],
  b:`<p><b>Nashr rejasi</b> («Nashr rejasi» bo‘limi): daraja, qoidalar (amaldagi nizom yoki 2027 loyihasi), himoya sanasi va chop etilgan ishlar sonini kiriting. Atlas qolgan ishlar sonini va har biri uchun eng kechi yuborish sanasini hisoblaydi: himoya − hujjatlar zaxirasi − (jurnal mediani + 30 kun indekslanish). Fan tarmog‘ingizdagi tez va xavfi past jurnallar tavsiya qilinadi.</p>
 <p><b>OTM paneli</b>: tashkilotni (OpenAlex/ROR) tanlang yoki xodimlar ORCID ro‘yxatini kiriting. Tanlangan yillardagi maqolalar qaysi jurnallarda chiqqani atlas bilan solishtiriladi: Q1–Q2 ulushi, OAK’da aktiv jurnallar, yuqori xavfli va Scopus’dan chiqarilgan jurnallar, retraksiyalar. Jadvalni CSV qilib yuklab olish mumkin.</p>
