@@ -55,9 +55,13 @@ def main():
     per = collections.defaultdict(lambda: {'n': 0, 'eoc': 0, 'y': collections.Counter(), 'r': collections.Counter(), 'last': ''})
     countries, uz_inst, reasons, by_year = collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter()
     total = 0
+    doimap = {}
     for r in rows:
         nature = (r.get('RetractionNature') or '').strip()
         is_ret = nature == 'Retraction'
+        od = (r.get('OriginalPaperDOI') or '').strip().lower()
+        if od.startswith('10.') and nature in ('Retraction', 'Expression of concern'):
+            doimap[od] = ('R' if is_ret else 'E') + (date(r.get('RetractionDate')) or '')[:4]
         d = date(r.get('RetractionDate'))
         if is_ret:
             total += 1
@@ -100,6 +104,8 @@ def main():
                     'src': URL, 'note': 'Retraction Watch database, made openly available by Crossref'}
     (DATA / 'side').mkdir(exist_ok=True)
     (DATA / 'side' / 'retractions.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    (DATA / 'side' / 'rw_dois.json').write_text(json.dumps(doimap, separators=(',', ':')), encoding='utf-8')
+    print(f'retractions: DOIs {len(doimap)}; ', end='')
     print(f'retractions: {total} retractions, matched {len(out) - 1} atlas journals; Uzbekistan {countries.get("Uzbekistan", 0)}')
 
 

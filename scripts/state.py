@@ -93,6 +93,9 @@ def publish():
     dec = ROOT / 'data' / 'decisions.json'
     if dec.exists():
         put('catalog', 'decisions.json.gz', gzip.compress(dec.read_bytes(), 9), 'application/gzip')
+    rwd = ROOT / 'data' / 'side' / 'rw_dois.json'
+    if rwd.exists():
+        put('catalog', 'rwdoi.json.gz', gzip.compress(rwd.read_bytes(), 9), 'application/gzip')
     meta = {'version': D['meta'].get('version'), 'built': D['meta'].get('built'), 'size': len(gz), 'sha': hashlib.sha256(raw).hexdigest()[:16]}
     put('catalog', 'meta.json', json.dumps(meta).encode(), 'application/json')
     print(json.dumps(meta))

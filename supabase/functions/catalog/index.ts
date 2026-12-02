@@ -1,4 +1,4 @@
-// GET /functions/v1/catalog?f=meta|data|decisions
+// GET /functions/v1/catalog?f=meta|data|decisions|rwdoi
 // Serves the private catalog bucket to the website only (Origin allow-list). Browsers cache by version
 // (IndexedDB), so the full file is downloaded about once a week per visitor.
 import { admin } from "../_shared/tg.ts";
@@ -9,6 +9,7 @@ const FILES: Record<string, [string, string]> = {
   meta: ["meta.json", "application/json"],
   data: ["data.json.gz", "application/json"],
   decisions: ["decisions.json.gz", "application/json"],
+  rwdoi: ["rwdoi.json.gz", "application/json"],
 };
 
 Deno.serve(async (req) => {
