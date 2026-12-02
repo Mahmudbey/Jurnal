@@ -18,7 +18,7 @@ button.b{border:1px solid var(--line);background:none;color:var(--fg);border-rad
 <div class="meta" id="who">Yuklanmoqda…</div>
 <div id="gate" hidden class="note">Bu sahifa moderator va adminlar uchun. Avval <a href="./">asosiy saytda</a> kiring (Telegram yoki e-mail), so‘ng shu sahifani yangilang.</div>
 <div id="app" hidden>
-  <div class="tabs" role="tablist"><button data-t="reports" aria-selected="true">Xato hisobotlari</button><button data-t="edit">Tuzatish kiritish</button><button data-t="ovr">Faol tuzatishlar</button><button data-t="audit">Audit jurnali</button><button data-t="stats">Statistika</button><button data-t="users">Foydalanuvchilar</button></div>
+  <div class="tabs" role="tablist"><button data-t="reports" aria-selected="true">Xato hisobotlari</button><button data-t="edit">Tuzatish kiritish</button><button data-t="verify">Tekshirilgan belgisi</button><button data-t="ovr">Faol tuzatishlar</button><button data-t="audit">Audit jurnali</button><button data-t="stats">Statistika</button><button data-t="users">Foydalanuvchilar</button></div>
   <p id="msg" class="mute"></p>
   <section id="v"></section>
 </div>
@@ -83,6 +83,16 @@ const VIEWS = {
       <textarea id="eN" rows="2" placeholder="izoh" style="margin-top:8px"></textarea><div class="row"><button class="b pri" id="eGo">Saqlash va audit jurnaliga yozish</button></div>
       <p class="mute">Tuzatish keyingi sinxronlashda (har dushanba yoki qo‘lda ishga tushirilganda) saytga chiqadi. OAK holati tarixi (cd/iv) qo‘lda o‘zgartirilmaydi.</p></div>`;
   },
+  async verify() {
+    const C = { issn: "ISSN Portal’da ISSN tasdiqlandi", site: "Rasmiy sayt va tahririyat tekshirildi", oak: "OAK holati va shifrlar solishtirildi", ix: "Indeks rasmiy bazada tasdiqlandi (Scopus/SJR/MJL)", apc: "APC va topshirish shartlari jurnal saytidan olindi" };
+    $("#v").innerHTML = `<div class="card"><h3>“Tekshirilgan” belgisini qo‘yish</h3>
+      <div class="row"><input id="vJ" placeholder="jurnal ID yoki ISSN" size="28"><button class="b" id="vFind">Topish</button><span id="vName" class="mute"></span></div>
+      <div style="margin:10px 0">${Object.entries(C).map(([k, l]) => `<label style="display:block;margin:4px 0"><input type="checkbox" data-vc="${k}"> ${l}</label>`).join("")}</div>
+      <div class="row"><input id="vS" placeholder="asosiy manba https:// (jurnal sayti yoki baza sahifasi)" size="50"></div>
+      <textarea id="vN" rows="2" placeholder="izoh" style="margin-top:8px"></textarea>
+      <div class="row"><button class="b pri" id="vGo">Belgini qo‘yish</button><button class="b red" id="vDel">Belgini olib tashlash</button></div>
+      <p class="mute">Belgi faqat barcha 5 band belgilanganda qo‘yiladi. Keyingi sinxronlashda saytga chiqadi; audit jurnaliga yoziladi.</p></div>`;
+  },
   async ovr() {
     const rows = ok(await sb.from("overrides").select("*").eq("active", true).order("created_at", { ascending: false }).limit(300));
     await names(rows.map(r => r.journal_id));
@@ -141,6 +151,15 @@ document.addEventListener("click", async e => {
       const f = $("#eF").value;
       ok(await sb.rpc("apply_correction", { p_journal: j.id, p_field: f, p_value: parseVal($("#eV").value), p_source: $("#eS").value.trim(), p_old: await currentValue(j.id, f), p_note: $("#eN").value || null }));
       msg(`Saqlandi: ${j.n} · ${f}`); return;
+    }
+    if (t.id === "vFind") { const j = await resolveJournal($("#vJ").value); $("#vName").textContent = j ? j.n + " (" + j.id + ")" : "topilmadi"; if (j) $("#vJ").value = j.id; return; }
+    if (t.id === "vGo" || t.id === "vDel") {
+      const j = await resolveJournal($("#vJ").value); if (!j) return msg("Jurnal topilmadi", true);
+      const src = $("#vS").value.trim(); if (!/^https?:\/\//.test(src)) return msg("Manba havolasi kerak (https://…)", true);
+      let val = null;
+      if (t.id === "vGo") { const c = [...document.querySelectorAll("[data-vc]")].filter(x => x.checked).map(x => x.dataset.vc); if (c.length < 5) return msg("Barcha 5 bandni tekshiring", true); val = { d: new Date().toISOString().slice(0, 10), c }; }
+      ok(await sb.rpc("apply_correction", { p_journal: j.id, p_field: "vf", p_value: val, p_source: src, p_old: await currentValue(j.id, "vf"), p_note: $("#vN").value || null }));
+      msg((val ? "Belgi qo‘yildi: " : "Belgi olib tashlandi: ") + j.n); return;
     }
     if (t.dataset.revert) { if (!confirm("Tuzatish bekor qilinsinmi? Keyingi sinxronlashda asl qiymat qaytadi.")) return; ok(await sb.rpc("revert_override", { p_id: Number(t.dataset.revert) })); msg("Bekor qilindi."); return show("ovr"); }
   } catch (err) { msg(err.message || String(err), true); }

@@ -7,7 +7,7 @@
 
 <header class="bar">
   <div class="wrap">
-    <div class="brand"><div class="mark">OAK</div><div style="min-width:0"><h1 id="appTitle">Jurnallar atlasi</h1><small id="appSub"></small></div></div>
+    <a class="brand" id="homeLink" href="./" aria-label="Jurnallar atlasi — bosh sahifa"><div class="mark">OAK</div><div style="min-width:0"><h1 id="appTitle">Jurnallar atlasi</h1><small id="appSub"></small></div></a>
     <div class="actions">
       <div class="seg" role="group" aria-label="Language" id="langSeg">
         <button data-l="uz">UZ</button><button data-l="ru">RU</button><button data-l="en">EN</button>
@@ -31,7 +31,7 @@
 
 <div class="wrap">
   <nav class="tabs"><div class="seg" role="tablist" id="tabSeg">
-    <button data-tab="j" data-t="tabJ"></button><button data-tab="k" data-t="tabK"></button><button data-tab="q" data-t="tabQ"></button><button data-tab="a" data-t="tabA"></button><button data-tab="b" data-t="tabB"></button><button data-tab="n" data-t="tabN"></button>
+    <button data-tab="j" data-t="tabJ"></button><button data-tab="k" data-t="tabK"></button><button data-tab="q" data-t="tabQ"></button><button data-tab="a" data-t="tabA"></button><button data-tab="l" data-t="tabL"></button><button data-tab="b" data-t="tabB"></button><button data-tab="n" data-t="tabN"></button>
   </div></nav>
   <div class="sync" id="syncLine" style="text-align:center"></div>
 </div>
@@ -51,6 +51,7 @@
         <label class="meta-s" for="sort" data-t="sort"></label>
         <select class="sel" id="sort" style="width:auto"></select>
         <button class="btn" id="sortDir" aria-label="direction">↓</button>
+        <div class="seg viewseg" role="group" aria-label="View"><button data-view="list" title="List">☰</button><button data-view="grid" title="Cards">▦</button></div>
       </div>
       <div class="active-chips" id="activeChips"></div>
       <div class="stats" id="stats"></div>
@@ -67,10 +68,12 @@
 
 <section id="tab-a" class="wrap" hidden><div class="doc" id="docA"></div></section>
 <!-- DATABASES -->
+<section id="tab-l" class="wrap" hidden><div class="doc" id="docL"></div></section>
 <section id="tab-b" class="wrap" hidden><div class="doc" id="docB"></div></section>
 <!-- NEWS -->
 <section id="tab-n" class="wrap" hidden><div class="doc" id="docN"></div></section>
 
+<div class="cmptray" id="cmpTray" hidden></div><dialog id="cmpDlg" class="cmpdlg"><div class="cmphead"><b id="cmpTitle"></b><button class="btn" id="cmpClose">✕</button></div><div id="cmpBody"></div></dialog>
 <footer class="sitefoot wrap"><p class="disc" data-t="disc"></p><nav><a href="https://mahmudbey.github.io/Jurnal/legal/about.html" target="_blank" rel="noopener" data-t="fAbout"></a><a href="https://mahmudbey.github.io/Jurnal/legal/terms.html" target="_blank" rel="noopener" data-t="fTerms"></a><a href="https://mahmudbey.github.io/Jurnal/legal/privacy.html" target="_blank" rel="noopener" data-t="fPriv"></a><a href="https://t.me/jurnal1bot" target="_blank" rel="noopener">Telegram</a><a href="mailto:bmahmudbey@gmail.com">bmahmudbey@gmail.com</a></nav><p class="copy">© 2026 M. M. Bobokandov</p></footer>
 
 <div class="scrim" id="scrim" hidden></div>

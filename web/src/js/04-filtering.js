@@ -22,11 +22,12 @@ function match(j,skip){
   if(S.hideDisc&&j.disc)return false;
   if(S.hideWarn&&j.ow&&j.ow.length)return false;
   if(S.onlyFav&&!FAV.has(j.id))return false;
+  if(S.onlyVf&&!(j.vf&&j.vf.d))return false;
   if(S.onlyEn&&!j.en)return false;
   if(S.onlyNew&&!isNew(j))return false;
   return true;
 }
-function relScore(j){let s=0;if(j.q)s+=(5-qn(j.q))*10;if(j.en)s+=8;if(j.site)s+=3;if(j.ix)s+=j.ix.length;if(j.t==="M")s+=2;if(j.st==="r")s-=30;if(S.q&&j.n.toLowerCase().includes(S.q.toLowerCase()))s+=40;return s}
+function relScore(j){let s=0;if(j.q)s+=(5-qn(j.q))*10;if(j.en)s+=8;if(j.site)s+=3;if(j.ix)s+=j.ix.length;if(j.vf)s+=6;if(j.t==="M")s+=2;if(j.st==="r")s-=30;if(S.q&&j.n.toLowerCase().includes(S.q.toLowerCase()))s+=40;return s}
 function sorted(arr){
   const k=S.sort,d=S.dir;
   const v=j=>k==="name"?j.n.toLowerCase():k==="q"?qn(j.q):k==="sjr"?(j.sjr??-1):k==="h"?(j.h??-1):k==="apc"?(j.usd??(d>0?1e9:-1)):k==="freq"?(fval(j)??-1):k==="wy"?(j.wy??-1):k==="date"?(j.ld||""):k==="pt"?(j.pt?j.pt[1]:(d>0?1e9:-1)):k==="cs"?(j.cs??-1):relScore(j);

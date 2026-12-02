@@ -22,7 +22,7 @@ if LOCAL:
 cfg = {'supabaseUrl': os.environ.get('SUPABASE_URL') or 'https://hxzuhsbdwnodqmaajxph.supabase.co',
        'supabaseAnonKey': os.environ.get('SUPABASE_ANON_KEY') or 'sb_publishable_3WH85fzLdrWsrzDXFaDCAQ_YBM5eNqk',
        'telegramBot': 'jurnal1bot', 'catalogLocal': LOCAL,
-       'maxUploadMB': int(os.environ.get('MAX_UPLOAD_MB', '20') or 20), 'siteName': 'Jurnallar atlasi'}
+       'maxUploadMB': int(os.environ.get('MAX_UPLOAD_MB', '20') or 20), 'siteName': 'Jurnallar atlasi', 'siteUrl': os.environ.get('SITE_URL', 'https://mahmudbey.github.io/Jurnal/')}
 (OUT / 'config.js').write_text('window.ATLAS_CONFIG = ' + json.dumps(cfg, ensure_ascii=False, indent=1) + ';\n', encoding='utf-8')
 meta = {'version': os.environ.get('GITHUB_SHA', '')[:8] or dt.datetime.now().strftime('%Y%m%d%H%M')}
 # ---- SEO / social meta, PWA manifest, service worker, RSS of OAK decisions

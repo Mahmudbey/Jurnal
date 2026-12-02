@@ -81,7 +81,7 @@ function provCard(j){
    ${kv(tr(["Tekshirish darajasi","Уровень проверки","Verification level"]),`<span class="lvl ${lvl}">${lvl}</span> <span class="note">${esc((LV[lvl]||LV.C)[li])}</span>`)}
    ${j.t!=="I"?kv(tr(["OAK ro‘yxati bilan solishtirilgan","Сверено с перечнем ВАК","Checked against OAK list"]),pv.oak?esc(pv.oak.split("-").reverse().join(".")):"—"):""}
    ${decs.length?kv(tr(["Qarorlar","Решения","Decisions"]),decs.map(k=>`<button class="decl" data-dec="${esc(k)}">${esc(DECMAP[k].label||"№ "+(DECMAP[k].v[0]||k))}</button>`).join(" · ")):""}
-   ${j.ovr&&j.ovr.length?kv(tr(["Moderator tuzatishlari","Исправления модератора","Moderator corrections"]),j.ovr.map(o=>`<span class="mono">${esc(o.f)}</span> · <a href="${esc(safeUrl(o.src))}" target="_blank" rel="noopener">${tr(["manba","источник","source"])}</a> · ${esc(o.d)}`).join("<br>")):""}
+   ${j.ovr&&j.ovr.filter(o=>o.f!=="vf").length?kv(tr(["Moderator tuzatishlari","Исправления модератора","Moderator corrections"]),j.ovr.filter(o=>o.f!=="vf").map(o=>`<span class="mono">${esc(o.f)}</span> · <a href="${esc(safeUrl(o.src))}" target="_blank" rel="noopener">${tr(["manba","источник","source"])}</a> · ${esc(o.d)}`).join("<br>")):""}
    ${kv(tr(["Ma’lumotlar versiyasi","Версия данных","Data version"]),esc(META.version||META.built||""))}
    ${kv(tr(["Iqtibos","Цитирование","Cite"]),`<span class="note">${esc(cite)}</span> <button class="copy" id="citeBtn" data-cite="${esc(cite)}">${t("copy")}</button>`)}
    ${window.CLOUD&&CLOUD.enabled?`<div class="btnrow"><button class="btn" data-report="${esc(j.id)}">${tr(["Xato haqida xabar berish","Сообщить об ошибке","Report an error"])}</button></div><div id="repBox"></div>`:""}

@@ -37,7 +37,7 @@ function renderFilters(){
   h+=fs("freq",t("f_freq"),S.minFreq||"",`<div class="rangev"><span>${t("minFreq")}</span><b id="frV">${S.minFreq||"—"}</b></div><input type="range" id="freq" min="0" max="24" step="1" value="${S.minFreq}" aria-label="${t("f_freq")}"><label class="chk"><input type="checkbox" id="freqCont" ${S.freqCont?"checked":""}>${tr(["Uzluksiz nashr (son raqamisiz) jurnallarni ham ko‘rsat","Показывать журналы с непрерывной публикацией","Include continuous-publication journals"])}</label><label class="chk"><input type="checkbox" id="freqUnk" ${S.freqUnk?"checked":""}>${tr(["Ma’lumoti yo‘qlarni ham ko‘rsat","Показывать без данных","Include journals without data"])}</label><p class="note" style="margin:4px 0 8px">${tr(["Jurnal sayti bo‘yicha","По сайту журнала","From journal site"])}: ${fmt(cfk)} · ${tr(["Crossref bahosi","Оценка Crossref","Crossref estimate"])}: ${fmt(cfe)} · ${tr(["Uzluksiz","Непрерывные","Continuous"])}: ${fmt(cfc)} · ${tr(["Ma’lumot yo‘q","Нет данных","No data"])}: ${fmt(DATA.length-cfk-cfe-cfc)}</p>`);
   h+=fs("wy",tr(["Yillik maqolalar (OpenAlex)","Статей в год (OpenAlex)","Articles per year (OpenAlex)"]),S.minWy||"",`<select class="sel" id="minWy">${[0,10,25,50,100,200,500,1000].map(v=>`<option value="${v}" ${S.minWy===v?"selected":""}>${v?"≥ "+fmt(v):tr(["Istalgan","Любое","Any"])}</option>`).join("")}</select><label class="chk"><input type="checkbox" id="wyUnk" ${S.wyUnk?"checked":""}>${tr(["Ma’lumoti yo‘qlarni ham ko‘rsat","Показывать без данных","Include journals without data"])}</label><p class="note" style="margin:4px 0 8px">${tr(["Ma’lumot bor","Есть данные","Data available"])}: ${fmt(cwk)} / ${fmt(DATA.length)} · ${esc(String((META.openalex||{}).date||""))}</p>`);
   h+=fs("rv",t("f_review"),S.rv.size||"",chipsHTML("rv",[["double-blind","Double-blind",cv["double-blind"]||0],["single-blind","Single-blind",cv["single-blind"]||0],["blind","Blind",cv.blind||0],["open","Open",cv.open||0],["editorial","Editorial",cv.editorial||0],["?",t("unk"),cv["?"]||0]],S.rv));
-  h+=fs("more",t("f_more"),"",[["oa","oa"],["site","hasSite"],["mail","hasMail"],["hideDisc","hideDisc"],["hideWarn","hideWarn"],["onlyFav","onlyFav"],["onlyEn","onlyEn"],["onlyNew","newOn"]].map(([k,l])=>`<label class="chk"><input type="checkbox" data-b="${k}" ${S[k]?"checked":""}>${t(l)}</label>`).join(""));
+  h+=fs("more",t("f_more"),"",[["oa","oa"],["site","hasSite"],["mail","hasMail"],["hideDisc","hideDisc"],["hideWarn","hideWarn"],["onlyFav","onlyFav"],["onlyVf","onlyVf"],["onlyEn","onlyEn"],["onlyNew","newOn"]].map(([k,l])=>`<label class="chk"><input type="checkbox" data-b="${k}" ${S[k]?"checked":""}>${t(l)}</label>`).join(""));
   $("#fsets").innerHTML=h;
 }
 function activeChips(){
@@ -52,7 +52,7 @@ function activeChips(){
   if(S.maxUsd<5000)a.push(["maxUsd","","APC ≤ $"+fmt(S.maxUsd)]);
   if(S.minFreq)a.push(["minFreq","","≥ "+S.minFreq+" "+t("perYear")]);
   if(S.minWy)a.push(["minWy","","≥ "+fmt(S.minWy)+" "+tr(["maq./yil","ст./год","art./yr"])]);
-  for(const k of["hideWarn","onlyFav"])if(S[k])a.push([k,"",t(k)]);
+  for(const k of["hideWarn","onlyFav","onlyVf"])if(S[k])a.push([k,"",t(k)]);
   for(const c of S.rv)a.push(["rv",c,c]);
   for(const c of S.fmt)a.push(["fmt",c,FMTL[c][li]]);
   for(const c of S.ps)a.push(["ps",c,PSL[c][li]]);
