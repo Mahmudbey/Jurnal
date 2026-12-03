@@ -1,5 +1,11 @@
 # Jurnallar atlasi
 
+[![CI](https://github.com/Mahmudbey/Jurnal/actions/workflows/ci.yml/badge.svg)](https://github.com/Mahmudbey/Jurnal/actions/workflows/ci.yml)
+[![Deploy site](https://github.com/Mahmudbey/Jurnal/actions/workflows/pages.yml/badge.svg)](https://github.com/Mahmudbey/Jurnal/actions/workflows/pages.yml)
+[![Sync OAK data](https://github.com/Mahmudbey/Jurnal/actions/workflows/sync.yml/badge.svg)](https://github.com/Mahmudbey/Jurnal/actions/workflows/sync.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Site](https://img.shields.io/badge/sayt-mahmudbey.github.io%2FJurnal-0071e3.svg)](https://mahmudbey.github.io/Jurnal/)
+
 OAK (Oliy attestatsiya komissiyasi) ro‘yxatidagi jurnallar, Scopus va Web of Science jurnallari, OAK qarorlari reestri va nashrlarni tekshirish vositasi — bitta ochiq saytda.
 
 **Sayt:** https://mahmudbey.github.io/Jurnal/ · **Ma’lumot:** [`data/jurnal_data.json`](data/jurnal_data.json) · **Qarorlar:** [`data/decisions.json`](data/decisions.json)
