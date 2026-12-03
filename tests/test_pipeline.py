@@ -172,3 +172,12 @@ def test_ann_conflicts_and_blank_fill():
              'removed': '10.06.2026', 'decision': '№386', 'kind': 'Хорижий'}]
     patches, _ = sync.diff_oak(J, rows, '2026-12-03', {})
     assert patches['oak2']['fields']['cd'][0][4] == '№386'
+
+
+def test_server_rate_and_cap():
+    import nethttp
+    assert nethttp.server_rate({'X-Rate-Limit-Limit': '3', 'X-Rate-Limit-Interval': '1s'}) == 3.0
+    assert nethttp.server_rate({'X-Rate-Limit-Limit': '50', 'X-Rate-Limit-Interval': '10s'}) == 5.0
+    assert nethttp.server_rate({}) is None and nethttp.server_rate({'X-Rate-Limit-Limit': 'x'}) is None
+    nethttp._learn('h.test', {'X-Rate-Limit-Limit': '1', 'X-Rate-Limit-Interval': '1s'})
+    assert abs(nethttp._cap['h.test'] - 0.8) < 1e-9
