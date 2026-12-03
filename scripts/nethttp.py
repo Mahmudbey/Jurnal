@@ -19,6 +19,16 @@ _locks: dict[str, threading.Lock] = {}
 _last: dict[str, float] = {}
 _glock = threading.Lock()
 
+# Crossref REST API limits (polite pool, since 21 Jul 2026): single DOI 10 req/s,
+# lists/filters/queries 3 req/s, 3 concurrent. We stay below with a margin.
+CROSSREF_LIST_RATE = 2.5
+CROSSREF_DOI_RATE = 8.0
+CROSSREF_WORKERS = 3
+
+
+def crossref_headers(mail: str) -> dict:
+    return {'User-Agent': f'{UA} (mailto:{mail})'}
+
 
 class Budget:
     """Stops a run cleanly after too many consecutive failures (e.g. quota exhausted)."""

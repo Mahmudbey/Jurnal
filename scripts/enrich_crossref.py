@@ -8,7 +8,7 @@ Method, per journal (matched by ISSN):
   * if most works carry no issue number -> continuous publication ('fc': true)
 Results are stored as fe (estimate), fem ('all'|'sample'), fc, fed (date). Hand-entered `f` is never overwritten.
 
-Crossref polite pool allows 10 req/s with 3 concurrent requests; this script stays under that.
+Crossref polite pool: list queries 3 req/s, 3 concurrent (since 21 Jul 2026); we use nethttp.CROSSREF_LIST_RATE.
 Usage: python scripts/enrich_crossref.py [--codes 01,05] [--max 5000] [--stale-days 120]
 """
 from __future__ import annotations
@@ -19,44 +19,29 @@ import datetime as dt
 import json
 import os
 import sys
-import threading
 import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import nethttp  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data'
 MAIL = os.environ.get('CROSSREF_MAILTO', 'jurnallar-atlasi@users.noreply.github.com')
-_lock = threading.Lock()
-_last = [0.0]
-
-
-def _throttle(rate=7.0):
-    with _lock:
-        wait = _last[0] + 1.0 / rate - time.monotonic()
-        if wait > 0:
-            time.sleep(wait)
-        _last[0] = time.monotonic()
 
 
 def query(issn: str, year: int, sample: bool):
     q = {'filter': f'from-pub-date:{year}-01-01,until-pub-date:{year}-12-31', 'select': 'issue,volume,published-print', 'mailto': MAIL}
     q['sample' if sample else 'rows'] = '100' if sample else '1000'
     url = f'https://api.crossref.org/journals/{issn}/works?' + urllib.parse.urlencode(q, safe=':,')
-    for attempt in range(4):
-        _throttle()
-        try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': f'jurnallar-atlasi/1.0 (mailto:{MAIL})'}), timeout=60) as r:
-                m = json.loads(r.read())['message']
-            return m.get('total-results', 0), m.get('items', [])
-        except urllib.error.HTTPError as e:
-            if e.code == 404:
-                return None, []
-            time.sleep(2 ** attempt)
-        except Exception:
-            time.sleep(2 ** attempt)
-    return None, []
+    r = nethttp.get(url, headers=nethttp.crossref_headers(MAIL), rate=nethttp.CROSSREF_LIST_RATE,
+                    retries=4, timeout=60, max_wait=60)
+    if not r or 'message' not in r:
+        return None, []
+    m = r['message']
+    return m.get('total-results', 0), m.get('items', [])
 
 
 def estimate(j: dict, year: int):
@@ -89,7 +74,7 @@ def main():
     ap.add_argument('--codes', default='', help='only journals with these field codes, e.g. 01,05')
     ap.add_argument('--max', type=int, default=6000, help='max journals per run (rotating, oldest first)')
     ap.add_argument('--stale-days', type=int, default=120)
-    ap.add_argument('--workers', type=int, default=3)
+    ap.add_argument('--workers', type=int, default=nethttp.CROSSREF_WORKERS)
     ap.add_argument('--budget', type=int, default=0, help='stop after N seconds and save (0 = no limit)')
     ap.add_argument('--date', default=dt.date.today().isoformat())
     a = ap.parse_args()

@@ -76,7 +76,7 @@ def journal(issn: str, since: str, budget):
     url = f'https://api.crossref.org/journals/{issn}/works?' + urllib.parse.urlencode(q, safe=':,')
     import time as _t
     t0 = _t.monotonic()
-    r = nethttp.get(url, headers={'User-Agent': f'{nethttp.UA} mailto:{MAIL}'}, rate=6, budget=budget, timeout=20, retries=3, max_wait=20)
+    r = nethttp.get(url, headers=nethttp.crossref_headers(MAIL), rate=nethttp.CROSSREF_LIST_RATE, budget=budget, timeout=20, retries=3, max_wait=20)
     if os.environ.get('TL_DEBUG') and _t.monotonic() - t0 > 8:
         print(f'  slow {issn} {_t.monotonic() - t0:.0f}s ok={r is not None}', flush=True)
     if r is None:
@@ -112,7 +112,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--max', type=int, default=4000)
     ap.add_argument('--stale-days', type=int, default=90)
-    ap.add_argument('--workers', type=int, default=3)
+    ap.add_argument('--workers', type=int, default=nethttp.CROSSREF_WORKERS)
     ap.add_argument('--only-oak', action='store_true')
     ap.add_argument('--codes', default='')
     ap.add_argument('--date', default=dt.date.today().isoformat())
