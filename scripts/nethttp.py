@@ -17,6 +17,7 @@ import urllib.request
 UA = 'jurnallar-atlasi/1.1 (+https://mahmudbey.github.io/Jurnal/)'
 _locks: dict[str, threading.Lock] = {}
 _last: dict[str, float] = {}
+_cap: dict[str, float] = {}  # per-host ceiling learned from X-Rate-Limit-* response headers
 _glock = threading.Lock()
 
 # Crossref REST API limits (polite pool, since 21 Jul 2026): single DOI 10 req/s,
@@ -47,7 +48,27 @@ class Budget:
             self.exhausted = True
 
 
+def server_rate(headers) -> float | None:
+    """Requests/second advertised by X-Rate-Limit-Limit / X-Rate-Limit-Interval (e.g. '50', '1s'); None if absent."""
+    if not headers:
+        return None
+    lim, iv = headers.get('X-Rate-Limit-Limit'), headers.get('X-Rate-Limit-Interval')
+    try:
+        n = float(lim)
+        sec = float(str(iv or '1s').strip().rstrip('s') or 1)
+        return n / sec if n > 0 and sec > 0 else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _learn(host: str, headers):
+    r = server_rate(headers)
+    if r:
+        _cap[host] = r * 0.8  # keep a 20% margin under the advertised limit
+
+
 def _throttle(host: str, rate: float):
+    rate = min(rate, _cap.get(host, rate))
     with _glock:
         lk = _locks.setdefault(host, threading.Lock())
     with lk:
@@ -69,6 +90,7 @@ def get(url: str, headers: dict | None = None, rate: float = 5.0, retries: int =
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=timeout) as r:
                 body = r.read()
+                _learn(host, r.headers)
             if budget:
                 budget.ok()
             return body if raw else json.loads(body)
@@ -77,6 +99,7 @@ def get(url: str, headers: dict | None = None, rate: float = 5.0, retries: int =
                 if budget and e.code in (401, 403):
                     budget.bad()
                 return None
+            _learn(host, e.headers)
             ra = e.headers.get('Retry-After') if e.headers else None
             try:
                 wait = float(ra) if ra else 2.0 ** (attempt + 1)
