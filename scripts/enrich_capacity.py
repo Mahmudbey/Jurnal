@@ -8,7 +8,7 @@
 2. Academy of Sciences (academy.uz): full members (akademiklar) — counts by election year and speciality.
 
 Output data/side/capacity.json:
- {"oak": {"degree": {"4": {"total", "by_type", "by_field", "by_field_type", "by_month"}, "1": {...}, ...},
+ {"oak": {"degree": {"4": {"total", "by_type", "by_field", "by_field_type", "by_month", "by_month_type"}, "1": {...}, ...},
           "rank": {...}}, "academy": {"total", "by_year", "by_spec"}, "date", "src"}
 """
 from __future__ import annotations
@@ -44,6 +44,7 @@ def oak_registry(kind, n):
         return None
     last = int(first.get('lastPage') or 1)
     by_type, by_field, by_ft, by_month = collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter()
+    by_mt = collections.Counter()  # 'YYYY-MM|type' for stacked monthly charts
     seen = 0
     for p in range(1, last + 1):
         d = first if p == 1 else get(f'https://oak.uz/api/ochiq-malumotlar/{kind}/{n}?sahifa={p}')
@@ -59,10 +60,12 @@ def oak_registry(kind, n):
             m = re.match(r'(\d{2})\.(\d{2})\.(\d{4})', date)
             if m:
                 by_month[f'{m.group(3)}-{m.group(2)}'] += 1
+                by_mt[f'{m.group(3)}-{m.group(2)}|{typ}'] += 1
             seen += 1
         time.sleep(0.4)
     return {'total': int(first.get('total') or seen), 'counted': seen, 'by_type': dict(by_type.most_common()),
             'by_field': dict(by_field.most_common()), 'by_field_type': dict(by_ft), 'by_month': dict(sorted(by_month.items())),
+            'by_month_type': dict(sorted(by_mt.items())),
             'columns': first.get('columns')}
 
 
