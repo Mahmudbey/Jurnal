@@ -72,7 +72,7 @@ function openDetail(id){if(window.CLOUD)CLOUD.log("open_journal",id);
   const sel=[...S.fields];const inOak=j.t!=="I";
   const fieldOk=inOak&&j.st!=="r"&&(!sel.length||sel.some(c=>j._activeCodes.includes(c)));
   const ch=[];
-  for(const w of (j.ow||[]))ch.push(["no",warnText(w)]);
+  for(const w of (j.ow||[]))ch.push(["no",warnText(w)+(w.u?" · "+w.u.replace("https://",""):"")]);
   if(inOak)ch.push(j.st==="r"?["no",t("ch_oak_rm")]:fieldOk?["ok",t("ch_oak")+(sel.length?` (${sel.join(", ")})`:"")]:["mid",t("ch_oak")]);
   else ch.push(["mid",t("ch_oak_no")]);
   ch.push((j.ix||[]).includes("Scopus")?["ok",t("ch_scopus")+(j.q?" · "+j.q:"")]:["mid",t("ch_scopus_no")]);

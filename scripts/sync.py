@@ -141,6 +141,11 @@ def diff_oak(J: list, rows: list, today: str, overrides: dict):
                 cd.append(new); idx[c2] = len(cd) - 1; ch.append(f'{c2}: {st} (+)')
             elif st in ('Chiqarildi', 'Oldin chiqarilgan') and cd[idx[c2]][1] in ('Aktiv', 'Qo‘shildi'):
                 ch.append(f'{c2}: {cd[idx[c2]][1]}→{st}'); cd[idx[c2]] = new
+            elif st == cd[idx[c2]][1] and len(cd[idx[c2]]) >= 5 and any(
+                    not cd[idx[c2]][k] and new[k] for k in (3, 4)):
+                old_row = cd[idx[c2]]  # same status: only fill blanks (removal date, decision) from the official list
+                cd[idx[c2]] = [old_row[0], old_row[1], old_row[2] or new[2], old_row[3] or new[3], old_row[4] or new[4]]
+                ch.append(f'{c2}: rekvizit to‘ldirildi')
             else:
                 continue
             dates.append(L.pdate(r['removed']) or L.pdate(r['added']))
@@ -202,6 +207,22 @@ def merge_duplicates(J: list, overrides: dict):
             merged.append((p['id'], sid))
     J[:] = [j for j in J if j['id'] not in gone]
     return merged
+
+
+def ann_conflicts(J: list, overrides: dict) -> int:
+    """OAK announced a removal but its own official list still shows the field code as active.
+    Status is never changed here; the journal gets an 'oc' warning that disappears once the list catches up."""
+    byid = {j['id']: j for j in J}
+    n = 0
+    for jid, c in (overrides.get('ann_conflicts') or {}).items():
+        j = byid.get(jid)
+        if not j:
+            continue
+        row = next((r for r in j.get('cd', []) if r[0] == c['code']), None)
+        if row and row[1] in ('Aktiv', 'Qo‘shildi'):
+            j.setdefault('ow', []).append({'k': 'oc', 't': c['date'], 'c': c['code'], 'u': c['url']})
+            n += 1
+    return n
 
 
 # ---------------------------------------------------------------- enrichment
@@ -355,6 +376,9 @@ def main():
     patches, variants = diff_oak(J, rows, a.date, overrides)
     apply(J, patches)
     nw = warnings(J, raw, ann, xlsx)
+    nw += ann_conflicts(J, overrides)
+    for jid, names in (overrides.get('aliases') or {}).items():  # official renames announced by OAK
+        variants[jid] = set(variants.get(jid, set())) | set(names)
     enrich(J, rows, variants, a.date)
     dec = decisions(J, rows, ann, raw, overrides)
     latest = max((L.pdate(x['date']) for x in ann), default='')

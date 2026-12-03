@@ -15,6 +15,40 @@
   [
    "oak832",
    "oak1009"
+  ],
+  [
+   "oak646",
+   "oak645"
   ]
- ]
+ ],
+ "ann_conflicts": {
+  "oak561": {
+   "code": "05",
+   "date": "13.06.2026",
+   "url": "https://oak.uz/pages/30601"
+  },
+  "oak677": {
+   "code": "06",
+   "date": "13.06.2026",
+   "url": "https://oak.uz/pages/30601"
+  }
+ },
+ "aliases": {
+  "oak646": [
+   "Вестник российской сельскохозяйственной науки",
+   "Vestnik rossiyskoy selskoxozyaystvennoy nauki"
+  ],
+  "oak473": [
+   "Мелиорация и гидротехника",
+   "Melioratsiya i gidrotexnika"
+  ],
+  "oak674": [
+   "Растениевъдни науки",
+   "Bulgarian Journal of Crop Science"
+  ],
+  "oak682": [
+   "Journal of Insect Biotechnology and Sericology"
+  ]
+ },
+ "_note_aliases": "aliases: OAK 13.06.2026 e'lonida (oak.uz/pages/30601) qayd etilgan yangi nomlar; ann_conflicts: e'londa chiqarilgan, lekin rasmiy ro'yxatda hali Aktiv (holat o'zgartirilmaydi, faqat ogohlantirish)."
 }

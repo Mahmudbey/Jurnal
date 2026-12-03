@@ -2,9 +2,10 @@
 const WK={
   pred:["OAK “g‘irrom/shubhali” ro‘yxatida shu nom bor (18.05.2021) — soxta yoki o‘g‘irlangan sayt bo‘lishi mumkin; rasmiy sayt va ISSN’ni tekshiring","Название есть в списке «недобросовестных» ВАК (18.05.2021) — возможен клон/угнанный сайт; проверьте официальный сайт и ISSN","Title appears on OAK’s predatory/questionable list (18 May 2021) — may be a cloned or hijacked site; verify the official site and ISSN"],
   agr:["OAK e’lonidagi “eng agressiv yirtqich jurnallar” ro‘yxatida (18.05.2021)","В списке «самых агрессивных хищных журналов» из объявления ВАК (18.05.2021)","On the “most aggressive predatory journals” list in OAK’s notice (18 May 2021)"],
-  disc:["Scopus’dan chiqarilganlar ro‘yxatida (OAK, 2026-yil yanvar holati)","В списке исключённых из Scopus (ВАК, январь 2026)","On the Scopus discontinued list published by OAK (January 2026)"]
+  disc:["Scopus’dan chiqarilganlar ro‘yxatida (OAK, 2026-yil yanvar holati)","В списке исключённых из Scopus (ВАК, январь 2026)","On the Scopus discontinued list published by OAK (January 2026)"],
+  oc:["OAK e’lonida ro‘yxatdan chiqarilgan, lekin rasmiy ro‘yxatda hali “Aktiv” — maqola yuborishdan oldin OAK’dan aniqlang","В объявлении ВАК исключён, но в официальном перечне ещё «Актив» — уточните в ВАК до подачи","Removed in an OAK announcement but still “Active” in the official list — confirm with OAK before submitting"]
 };
-function warnText(w){return (WK[w.k]?WK[w.k][LI()]:w.k)+(w.t&&w.k==="disc"?" · "+w.t:"")}
+function warnText(w){return (WK[w.k]?WK[w.k][LI()]:w.k)+(w.t&&(w.k==="disc"||w.k==="oc")?" · "+w.t:"")+(w.k==="oc"&&w.c?" · "+w.c+".00.00":"")}
 const LV={A:["A — OAK rasmiy ro‘yxati bilan solishtirilgan","A — сверено с официальным перечнем ВАК","A — matched against the official OAK list"],
   B:["B — manba havolalari bor, rasmiy ro‘yxat bilan avtomatik moslanmagan","B — есть ссылки на источники, не сопоставлено автоматически","B — source links present, not auto-matched to the official list"],
   C:["C — tekshirilmagan","C — не проверено","C — not verified"]};

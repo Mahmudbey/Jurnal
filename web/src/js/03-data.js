@@ -24,7 +24,7 @@ function prep(j){
   if(j.cd.length&&typeof j.cd[0]==="string")j.cd=j.cd.map(c=>[c,"","","",""]);
   if(!j.st)j.st="i";if(j.sc&&!j.ix)j.ix=["Scopus"];if(j.hy&&!j.apn)j.apn="Subscription/hybrid: free; optional paid OA";
   if(j.sid&&!j.src)j.src=["https://www.scimagojr.com/journalsearch.php?q="+j.sid+"&tip=sid&clean=0"];if(j.city==null)j.city="";if(j.pub==null)j.pub="";
-  j._s=[j.n,j.ne,j.pub,j.co,j.city,j.ip,j.ie,(j.tp||[]).join(" "),j.cat,j.site].filter(Boolean).join(" ").toLowerCase();
+  j._s=[j.n,j.ne,(j.nv||[]).join(" "),j.pub,j.co,j.city,j.ip,j.ie,(j.tp||[]).join(" "),j.cat,j.site].filter(Boolean).join(" ").toLowerCase();
   j._codes=j.cd.map(c=>c[0]);
   if(j.t!=="I"&&!j.iv)j.iv=ivFromCd(j);
   j._activeCodes=j.cd.filter(c=>!/chiqar/i.test(c[1])).map(c=>c[0]);

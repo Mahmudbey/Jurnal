@@ -158,3 +158,17 @@ def test_alerts_diff():
     assert ('x', 'oak_added', '05') in ev and ('y', 'oak_removed', '05') in ev
     assert ('x', 'quartile_changed', None) in ev and ('x', 'apc_changed', None) in ev and ('x', 'oak_warned', None) in ev
     assert A.diff(new, new, '2026-12-07') == []
+
+
+def test_ann_conflicts_and_blank_fill():
+    import sync
+    J = [{'id': 'oak1', 'n': 'A J', 't': 'X', 'cd': [['05', 'Aktiv', '2019 йил', '', '']]},
+         {'id': 'oak2', 'n': 'B J', 't': 'X', 'cd': [['06', 'Chiqarildi', '2019 йил', '10.06.2026', '']]}]
+    ov = {'ann_conflicts': {'oak1': {'code': '05', 'date': '13.06.2026', 'url': 'https://oak.uz/pages/30601'},
+                            'oak2': {'code': '06', 'date': '13.06.2026', 'url': 'https://oak.uz/pages/30601'}}}
+    assert sync.ann_conflicts(J, ov) == 1
+    assert J[0]['ow'][0]['k'] == 'oc' and 'ow' not in J[1]
+    rows = [{'name': 'B J', 'code': '06.00.00', 'status': 'Чиқарилди', 'added': '2019 йил',
+             'removed': '10.06.2026', 'decision': '№386', 'kind': 'Хорижий'}]
+    patches, _ = sync.diff_oak(J, rows, '2026-12-03', {})
+    assert patches['oak2']['fields']['cd'][0][4] == '№386'
