@@ -195,3 +195,33 @@ def test_quality_measure_and_gate():
     prev = {'groups': {'all': {'n': 100, 'f': {'issn': [90, 90.0]}}}}
     bad = Q.gate(cur, prev)
     assert any('journals' in b for b in bad) and any('issn' in b for b in bad)
+
+
+def test_index_change_events():
+    import alerts as A
+    old = {'j': [{'id': 'a', 'n': 'A', 'wsrc': 'mjl', 'ix': ['WoS ESCI'], 'scl': {'a': 1}},
+                 {'id': 'b', 'n': 'B', 'ix': []}]}
+    new = {'j': [{'id': 'a', 'n': 'A', 'wsrc': 'mjl', 'ix': ['WoS SCIE'], 'scl': {'a': 1, 'd': 1}},
+                 {'id': 'b', 'n': 'B', 'wsrc': 'mjl', 'ix': ['WoS ESCI'], 'scl': {'a': 1}}]}
+    ev = [e for e in A.diff(old, new, '2026-12-07') if e['kind'] == 'index_changed']
+    assert {(e['journal_id'], e['code']) for e in ev} == {('a', 'WoS'), ('a', 'Scopus')}  # no event for first import of b
+    e = next(x for x in ev if x['code'] == 'Scopus')
+    assert e['payload']['from'] == 'active' and e['payload']['to'] == 'discontinued'
+    assert 'shifr' not in A.line(e, 0) and 'Scopus: active → discontinued' in A.line(e, 0)
+
+
+def test_warehouse_tables(tmp_path, monkeypatch):
+    import gzip as G, csv as C, io as I
+    import warehouse as W
+    monkeypatch.setattr(W, 'OUT', tmp_path)
+    D = {'meta': {'version': 'v1', 'quality': {'hist': [{'d': '2026-12-07', 'n': 2, 'p': {'issn': 50.0}}]}},
+         'j': [{'id': 'oak1', 'n': 'A', 'ip': '1234-5678', 'ix': ['WoS ESCI', 'UzRes'], 'cd': [['05', 'Aktiv', '2019', '']],
+                'scl': {'a': 1, 'd': 1}, 'pt': [30, 60, 90, 'cr'], 'usd': 'n/a'},
+               {'id': 'x', 'n': 'B, "quoted"', 'oa': False}]}
+    man = W.build(D)
+    assert {k: v['rows'] for k, v in man['tables'].items()} == {'journals': 2, 'indexes': 2, 'oak_codes': 1, 'quality': 1}
+    rows = list(C.DictReader(I.StringIO(G.decompress((tmp_path / 'journals.csv.gz').read_bytes()).decode())))
+    a, b = rows
+    assert a['oak'] == 'true' and a['wos_editions'] == 'ESCI' and a['scopus_list'] == 'discontinued'
+    assert a['sub_to_pub_days'] == '60' and a['apc_usd'] == '' and b['name'] == 'B, "quoted"' and b['open_access'] == 'false'
+    assert W.build(D)['tables']['journals']['sha256'] == man['tables']['journals']['sha256']  # deterministic
