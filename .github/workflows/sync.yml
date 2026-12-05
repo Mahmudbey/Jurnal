@@ -103,6 +103,8 @@ jobs:
           SUPABASE_URL: ${{ vars.SUPABASE_URL || 'https://hxzuhsbdwnodqmaajxph.supabase.co' }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python scripts/apply_overrides.py
+      - name: Data-quality gate (stops publish on a large regression)
+        run: python scripts/quality.py
       - name: Verify
         run: python -m pytest -q tests
       - name: Summary
