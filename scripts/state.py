@@ -3,6 +3,9 @@
 
   pull     download state/data.tar.gz and unpack it into the repo (data/... , raw/...)
   push     pack the state files and upload them to state/data.tar.gz
+  inputs D upload operator-provided source lists from local folder D (MJL: SCIE/SSCI/AHCI/ESCI csv,
+           Scopus ext_list csv) to state/inputs/{mjl,scopus}/ ; `pull` restores them to data/mjl, data/scopus.
+           The same files can instead be dropped into the private `state` bucket in the Supabase dashboard.
   publish  upload the website copies to the private `catalog` bucket:
              catalog/data.json.gz   slim catalog (fields the UI needs)
              catalog/decisions.json.gz
@@ -13,14 +16,17 @@ Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
 """
 from __future__ import annotations
 
+import datetime as dt
 import gzip
 import hashlib
 import io
 import json
 import os
+import re
 import sys
 import tarfile
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -68,6 +74,49 @@ def pull():
                 sys.exit(f'unsafe path in state archive: {m.name}')
         t.extractall(ROOT, filter='data')
     print(f'state restored ({len(b) / 1e6:.1f} MB)')
+    pull_inputs()
+
+
+INPUTS = {'mjl': re.compile(r'(SCIE|SSCI|AHCI|ESCI).*\.csv$', re.I), 'scopus': re.compile(r'^ext_list.*\.csv$', re.I)}
+
+
+def listing(prefix: str):
+    url, h = env()
+    req = urllib.request.Request(f'{url}/storage/v1/object/list/state', method='POST',
+                                 data=json.dumps({'prefix': prefix, 'limit': 100}).encode(),
+                                 headers={**h, 'Content-Type': 'application/json'})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return [o['name'] for o in json.load(r) if o.get('id')]
+
+
+def pull_inputs():
+    for kind, rx in INPUTS.items():
+        for name in listing(f'inputs/{kind}/'):
+            if not rx.search(name) or '/' in name or name.startswith('.'):
+                continue
+            b = get('state', f'inputs/{kind}/{urllib.parse.quote(name)}')
+            if b:
+                d = ROOT / 'data' / kind
+                d.mkdir(parents=True, exist_ok=True)
+                (d / name).write_bytes(b)
+                print(f'input restored: {kind}/{name} ({len(b) / 1e6:.1f} MB)')
+
+
+def stamp(f: Path) -> str:
+    """Safe storage name; a list date is kept in the name (local file time if the name has none)."""
+    stem = re.sub(r'[^A-Za-z0-9._-]+', '_', f.stem).strip('_')
+    if not re.search(r'20\d\d', stem):
+        stem += '_' + dt.date.fromtimestamp(f.stat().st_mtime).isoformat()
+    return stem + f.suffix.lower()
+
+
+def inputs(folder: str):
+    n = 0
+    for f in sorted(Path(folder).rglob('*.csv')):
+        for kind, rx in INPUTS.items():
+            if rx.search(f.name):
+                put('state', f'inputs/{kind}/' + stamp(f), f.read_bytes(), 'text/csv'); n += 1
+    print(f'{n} input files uploaded')
 
 
 def push():
@@ -113,4 +162,6 @@ def ensure():
 
 if __name__ == '__main__':
     cmd = sys.argv[1] if len(sys.argv) > 1 else ''
-    {'pull': pull, 'push': push, 'publish': publish, 'ensure': ensure}.get(cmd, lambda: sys.exit('usage: state.py pull|push|publish|ensure'))()
+    if cmd == 'inputs' and len(sys.argv) > 2:
+        inputs(sys.argv[2]); sys.exit()
+    {'pull': pull, 'push': push, 'publish': publish, 'ensure': ensure}.get(cmd, lambda: sys.exit('usage: state.py pull|push|publish|ensure|inputs DIR'))()

@@ -96,7 +96,7 @@ jobs:
         run: python scripts/enrich_capacity.py
         timeout-minutes: 20
       - name: Merge side data
-        run: python scripts/enrich_mjl.py && (python scripts/enrich_uzres.py || true) && python scripts/merge_side.py
+        run: python scripts/enrich_mjl.py && python scripts/enrich_scopus_list.py && (python scripts/enrich_uzres.py || true) && python scripts/merge_side.py
       - name: Apply moderator corrections (Supabase overrides)
         continue-on-error: true
         env:
