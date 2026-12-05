@@ -376,3 +376,6 @@ table.plan td:last-child{text-align:left}table.plan tr.late td{color:#c62828}.kp
 .qbars .qbr{grid-template-columns:96px minmax(0,1fr) 84px;border:0;background:none;padding:2px 0;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:6px}
 .qbars .qbr:hover,.qbars .qbr:focus-visible{background:var(--surface2)}
 .qbars .num{font-size:13px;text-align:right}.qbars small.up{color:var(--ok)}.qbars small.dn{color:var(--bad)}
+.ovlgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:6px 0}
+.stat.ovl{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1px solid var(--sep);background:var(--surface);border-radius:12px;padding:10px 12px;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.stat.ovl:hover,.stat.ovl:focus-visible{background:var(--surface2)}.stat.ovl b{font-size:22px}.stat.ovl span{font-size:12px;color:var(--fg2)}.stat.ovl small{font-size:11px;color:var(--fg2)}

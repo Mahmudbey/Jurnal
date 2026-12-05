@@ -21,7 +21,7 @@ function openEvidence(id){
    <div class="ev-act">${o.code?`<button class="btn pri" data-capcode="${o.code}" data-evclose>${tr(["Shu tarmoq OAK jurnallari","Журналы ВАК этой отрасли","OAK journals of this field"])} →</button>`:""}${(o.src||[]).map(s=>`<a class="btn" href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])} ↗</a>`).join("")}</div>`;
   if(d.showModal)d.showModal();else d.setAttribute("open","");
 }
-document.addEventListener("click",e=>{const b=e.target.closest("[data-ev]");if(b){e.preventDefault();e.stopPropagation();openEvidence(b.dataset.ev);return}if(e.target.closest("[data-evclose]")){const d=$("#evDlg");if(d)d.close()}},true);
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ev]");if(b&&CAPEV[b.dataset.ev]){e.preventDefault();e.stopPropagation();openEvidence(b.dataset.ev);return}if(e.target.closest("[data-evclose]")){const d=$("#evDlg");if(d)d.close()}},true);
 
 function capFieldRows(C){
   const D=C.oak.degree||{},R=C.oak.rank||{},d4=D["4"]||{},r4=R["4"]||{},ft=(o,f,t)=>((o||{}).by_field_type||{})[f+"|"+t]||0;

@@ -38,6 +38,7 @@ L = {
     'oak_warned': ['OAK ogohlantirishi', 'Предупреждение ВАК', 'OAK warning'],
     'scopus_discontinued': ['Scopus qamrovi to‘xtagan bo‘lishi mumkin', 'Индексирование Scopus могло прекратиться', 'Scopus coverage may have ended'],
     'quartile_changed': ['Kvartil o‘zgardi', 'Изменился квартиль', 'Quartile changed'],
+    'index_changed': ['Indekslash holati o‘zgardi', 'Изменился статус индексации', 'Indexing status changed'],
     'apc_changed': ['APC o‘zgardi', 'Изменился APC', 'APC changed'],
     'head': ['🔔 <b>Jurnallar atlasi: kuzatuvingiz bo‘yicha yangiliklar</b>', '🔔 <b>Атлас журналов: изменения по вашим подпискам</b>', '🔔 <b>Journal Atlas: updates on your watch list</b>'],
     'code': ['shifr', 'шифр', 'code'],
@@ -48,6 +49,26 @@ LI = {'uz': 0, 'ru': 1, 'en': 2}
 
 def active_codes(j: dict) -> set:
     return {r[0] for r in j.get('cd') or [] if isinstance(r, list) and r and r[1] not in REMOVED and not (len(r) > 3 and r[3])}
+
+
+def wos_eds(j: dict) -> list:
+    return sorted(x[4:] for x in j.get('ix') or [] if str(x).startswith('WoS '))
+
+
+def scl_state(j: dict):
+    s = j.get('scl')
+    return None if not s else 'discontinued' if s.get('d') else 'active' if s.get('a') else 'inactive'
+
+
+def index_change(o: dict, j: dict) -> dict:
+    """WoS editions / Scopus source-list status that changed between two runs.
+    Only compared once the old record already came from the same official list (no flood on first import)."""
+    ch = {}
+    if o.get('wsrc') == 'mjl' and wos_eds(o) != wos_eds(j):
+        ch['WoS'] = [', '.join(wos_eds(o)) or '—', ', '.join(wos_eds(j)) or '—']
+    if o.get('scl') and scl_state(o) != scl_state(j):
+        ch['Scopus'] = [scl_state(o), scl_state(j) or '—']
+    return ch
 
 
 def diff(old: dict, new: dict, date: str) -> list[dict]:
@@ -68,6 +89,8 @@ def diff(old: dict, new: dict, date: str) -> list[dict]:
             ev.append({'journal_id': j['id'], 'kind': 'scopus_discontinued', 'code': None, 'payload': {'n': j['n'], 'scv': j.get('scv')}})
         if o.get('q') and j.get('q') and o['q'] != j['q']:
             ev.append({'journal_id': j['id'], 'kind': 'quartile_changed', 'code': None, 'payload': {'n': j['n'], 'from': o['q'], 'to': j['q']}})
+        for k, (a2, b2) in index_change(o, j).items():
+            ev.append({'journal_id': j['id'], 'kind': 'index_changed', 'code': k, 'payload': {'n': j['n'], 'from': a2, 'to': b2}})
         uo, un = o.get('usd'), j.get('usd')
         if (isinstance(uo, (int, float)) and isinstance(un, (int, float)) and uo != un) or (o.get('apk') and j.get('apk') and o['apk'] != j['apk'] and 'unk' not in (o['apk'], j['apk'])):
             ev.append({'journal_id': j['id'], 'kind': 'apc_changed', 'code': None, 'payload': {'n': j['n'], 'from': uo, 'to': un, 'kfrom': o.get('apk'), 'kto': j.get('apk')}})
@@ -131,10 +154,12 @@ def esc(s) -> str:
 def line(e: dict, li: int) -> str:
     p = e.get('payload') or {}
     t = f"• <b>{esc(p.get('n', e['journal_id']))}</b> — {L[e['kind']][li]}"
-    if e.get('code'):
+    if e.get('code') and e['kind'] != 'index_changed':
         t += f" ({L['code'][li]} {esc(e['code'])})"
     if e['kind'] == 'quartile_changed':
         t += f": {esc(p.get('from'))} → {esc(p.get('to'))}"
+    if e['kind'] == 'index_changed':
+        t += f" ({esc(e.get('code'))}: {esc(p.get('from'))} → {esc(p.get('to'))})"
     if e['kind'] == 'apc_changed' and (p.get('from') is not None or p.get('to') is not None):
         t += f": ${esc(p.get('from'))} → ${esc(p.get('to'))}"
     if e['kind'] == 'oak_warned' and p.get('t'):

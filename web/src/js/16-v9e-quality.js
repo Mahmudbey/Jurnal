@@ -25,3 +25,20 @@ function qualityHTML(){
   return `<div class="card" id="quality"><h3>${tr(["Ma’lumot to‘liqligi","Полнота данных","Data completeness"])}</h3><p class="note" style="margin:0 0 6px">${tr(["Har bir sonni bosing — formula, son va manba ochiladi.","Нажмите на число — откроются формула, счёт и источник.","Tap a number for its formula, counts and source."])} ${esc(Q.date)}</p>${grp("oak")}${grp("all")}</div>`;
 }
 const _rd11=renderDocs;renderDocs=function(){_rd11();const b=$("#docB");if(!b)return;const o=b.querySelector("#quality");if(o)o.remove();const h=qualityHTML();if(!h)return;const d=document.createElement("div");d.innerHTML=h;const at=b.querySelector("#rwstats")||b.querySelector("#scopus");if(at)at.after(d.firstElementChild);else b.prepend(d.firstElementChild)};
+/* OAK × Scopus × WoS overlap — counted live from the loaded catalog; each number opens its basis */
+function overlapHTML(){
+  const oak=DATA.filter(j=>String(j.id).startsWith("oak")&&j.st==="a");if(!oak.length)return "";
+  const isS=j=>!!j.sc||(j.ix||[]).includes("Scopus"),isW=j=>(j.ix||[]).some(x=>String(x).startsWith("WoS ")),n=oak.length;
+  const sets=[["both",j=>isS(j)&&isW(j),["Scopus va WoS","Scopus и WoS","Scopus and WoS"]],["s",j=>isS(j)&&!isW(j),["Faqat Scopus","Только Scopus","Scopus only"]],["w",j=>!isS(j)&&isW(j),["Faqat WoS","Только WoS","WoS only"]],["none",j=>!isS(j)&&!isW(j),["Xalqaro bazasiz","Без межд. баз","Neither"]]];
+  const issn=oak.filter(j=>j.ip||j.ie).length,lb=issn<n/2;
+  const cell=(lab,c,cav)=>{const p=Math.round(1000*c/n)/10,id=ev({title:tr(lab)+" — "+tr(["OAK aktiv jurnallari","активные журналы ВАК","active OAK journals"]),value:c.toLocaleString()+" / "+n.toLocaleString()+" ("+p+"%)",
+    formula:tr(["Scopus: Source ID (Scopus API yoki Elsevier ro‘yxati) yoki «Scopus» belgisi. WoS: MJL ro‘yxatlaridagi SCIE/SSCI/AHCI/ESCI. Moslik faqat ISSN bo‘yicha.","Scopus: Source ID (API Scopus или список Elsevier) или метка «Scopus». WoS: SCIE/SSCI/AHCI/ESCI из списков MJL. Сопоставление только по ISSN.","Scopus: source ID (Scopus API or Elsevier list) or “Scopus” tag. WoS: SCIE/SSCI/AHCI/ESCI from MJL lists. Matched by ISSN only."]),
+    parts:[[tr(["Jurnallar","Журналы","Journals"]),c],[tr(["OAK aktiv jami","Всего активных ВАК","Active OAK total"]),n],[tr(["ISSN bor","С ISSN","With ISSN"]),issn]],
+    period:(META.version?"v"+META.version:"")+((META.side||{}).scl?" · Elsevier "+(META.side.scl.list||""):"")+((META.side||{}).mjl?" · MJL "+((META.side.mjl.lists||{}).SCIE||""):""),
+    caveats:[cav||"",tr(["ISSN’siz jurnallar xalqaro bazalarga moslanmaydi — xalqaro bazadagilar soni quyi chegara.","Журналы без ISSN не сопоставляются — число в межд. базах — нижняя граница.","Journals without an ISSN cannot be matched — counts in international databases are lower bounds."])].filter(Boolean),
+    src:[["Scopus source list","https://www.elsevier.com/products/scopus/content/content-policy-and-selection"],["Master Journal List","https://mjl.clarivate.com/collection-list-downloads"]]});
+    return `<button class="stat ovl" data-ev="${id}"><b>${lb&&lab!==sets[3][2]?"≥":""}${c.toLocaleString()}</b><span>${esc(tr(lab))}</span><small>${p}%</small></button>`};
+  const eds=["SCIE","SSCI","AHCI","ESCI"].map(e=>[e,oak.filter(j=>(j.ix||[]).includes("WoS "+e)).length]);
+  return `<div class="card" id="overlap"><h3>${tr(["OAK jurnallari xalqaro bazalarda","Журналы ВАК в международных базах","OAK journals in international databases"])}</h3><div class="ovlgrid">${sets.map(s=>cell(s[2],oak.filter(s[1]).length)).join("")}</div><div class="ovlgrid">${eds.map(([e,c])=>cell(["WoS "+e,"WoS "+e,"WoS "+e],c)).join("")}</div><p class="note">${tr(["Sonni bosing — asosi ochiladi.","Нажмите на число — откроется основание.","Tap a number for its basis."])}</p></div>`;
+}
+const _rd11b=renderDocs;renderDocs=function(){_rd11b();const b=$("#docB");if(!b||!DATA.length)return;const o=b.querySelector("#overlap");if(o)o.remove();const h=overlapHTML();if(!h)return;const d=document.createElement("div");d.innerHTML=h;const q=b.querySelector("#quality");if(q)q.before(d.firstElementChild);else b.prepend(d.firstElementChild)};

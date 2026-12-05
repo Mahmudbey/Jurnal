@@ -118,6 +118,7 @@ jobs:
         run: |
           python scripts/state.py push
           python scripts/state.py publish
+          python scripts/warehouse.py build && python scripts/warehouse.py upload || echo "::warning::warehouse snapshot failed (catalog already published)"
       - name: Push to Supabase
         if: steps.sync.outputs.changed == 'true' || inputs.push_db
         env:
