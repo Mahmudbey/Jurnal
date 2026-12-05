@@ -181,3 +181,17 @@ def test_server_rate_and_cap():
     assert nethttp.server_rate({}) is None and nethttp.server_rate({'X-Rate-Limit-Limit': 'x'}) is None
     nethttp._learn('h.test', {'X-Rate-Limit-Limit': '1', 'X-Rate-Limit-Interval': '1s'})
     assert abs(nethttp._cap['h.test'] - 0.8) < 1e-9
+
+
+def test_quality_measure_and_gate():
+    import quality as Q
+    js = [{'id': 'oak1', 'ip': '1234-5678', 'em': 'a@b', 'apc': '?', 'ix': ['WoS ESCI']},
+          {'id': 'x2', 'site': 'http://s', 'apc': 'free', 'sc': 1}]
+    m = Q.measure(js)
+    assert m['n'] == 2 and m['f']['issn'] == [1, 50.0] and m['f']['apc'] == [1, 50.0]
+    assert m['f']['scopus'][0] == 1 and m['f']['wos'][0] == 1
+    cur = {'groups': {'all': m}}
+    assert Q.gate(cur, None) == []
+    prev = {'groups': {'all': {'n': 100, 'f': {'issn': [90, 90.0]}}}}
+    bad = Q.gate(cur, prev)
+    assert any('journals' in b for b in bad) and any('issn' in b for b in bad)
