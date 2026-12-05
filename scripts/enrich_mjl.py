@@ -47,7 +47,7 @@ def main():
             print('skip (edition not in file name):', f.name)
             continue
         m = re.search(r'(20\d\d)[-_ ]?([A-Za-z]+|\d\d)?', f.name)
-        dates[ed] = m.group(0) if m else ''
+        dates[ed] = m.group(0) if m else dt.date.fromtimestamp(f.stat().st_mtime).isoformat()  # no date in name: file time
         n = 0
         with f.open(encoding='utf-8-sig', newline='') as fh:
             for row in csv.DictReader(fh):

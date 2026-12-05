@@ -60,11 +60,13 @@ def main():
     spr.pop('_meta', None)
     uzr = load(SIDE / 'uzres.json', {})
     uzr_meta = uzr.pop('_meta', None)
+    scl = load(SIDE / 'scopuslist.json', {})
+    scl_meta = scl.pop('_meta', None)
     exa = load(SIDE / 'exaly.json', {})
     exa_meta = exa.pop('_meta', None)
     pubs = load(DATA / 'publishers.json', {'p': []})
     pre = [(p['k'], re.compile(p['re'], re.I)) for p in pubs['p']]
-    cnt = dict(doaj=0, tl=0, md=0, pk=0, pt=0, wos=0, ex=0, uzr=0, fd=0, rw=0)
+    cnt = dict(scl=0, doaj=0, tl=0, md=0, pk=0, pt=0, wos=0, ex=0, uzr=0, fd=0, rw=0)
     for j in D['j']:
         for k in DOAJ_KEYS + ('tl', 'md', 'pk', 'pt', 'ps'):
             if k in j and k not in ('rv',):
@@ -101,6 +103,14 @@ def main():
                 ix.append('UzRes'); j['uzr'] = u['u']; cnt['uzr'] += 1
             if ix: j['ix'] = ix
             else: j.pop('ix', None)
+        j.pop('scl', None)
+        if scl_meta and (r := scl.get(j['id'])):  # official Scopus source list: status, and the id if the API had none
+            j['scl'] = {k: r[k] for k in ('a', 'd', 'y') if k in r}
+            if not j.get('sc'):
+                j['sc'] = r['s']
+            if r['a'] and not r.get('d') and 'Scopus' not in j.get('ix', []):
+                j['ix'] = j.get('ix', []) + ['Scopus']
+            cnt['scl'] += 1
         j.pop('ex', None)
         if (x := exa.get(j['id'])) and x.get('x') != 'none':
             j['ex'] = {k: v for k, v in x.items() if k not in ('x', 'dv')}
@@ -137,6 +147,8 @@ def main():
                                      'wos': 'Clarivate Master Journal List collection downloads'}}
     if mjl_meta:
         D['meta']['side']['mjl'] = mjl_meta
+    if scl_meta:
+        D['meta']['side']['scl'] = scl_meta
     if rtw_meta:
         D['meta']['side']['rw'] = rtw_meta
     if uzr_meta:
