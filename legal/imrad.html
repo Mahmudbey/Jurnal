@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IMRaD namunaviy maqola: yoshlar ishsizligi korrelyatlari — Ilmiy faoliyat</title><meta name="description" content="IMRaD tuzilmasi bo‘yicha to‘liq namunaviy maqola: regressiya, klasterlash, klassifikatsiya, grafiklar va har bo‘lim uchun izohlar">
+<link rel="stylesheet" href="_style.css"><link rel="icon" href="../icon.svg" type="image/svg+xml"></head>
+<body><main>
+<nav class="top"><a class="home" href="../">← Ilmiy faoliyat</a><a href="about">Biz haqimizda</a></nav>
+<h1>IMRaD namunaviy maqola: yoshlar ishsizligining iqtisodiy, ta’limiy va gender korrelyatlari</h1>
+<div class="meta">Yangilangan: 2026-yil 13-dekabr · Ma’lumot: World Bank WDI (CC BY 4.0)</div>
+<div class="note"><b>Bu sahifa nima?</b> IMRaD (Introduction, Methods, Results and Discussion) — ilmiy maqolaning standart tuzilmasi. Quyida haqiqiy ochiq ma’lumot (World Bank WDI) bo‘yicha to‘liq namunaviy maqola berilgan: regressiya, klasterlash, klassifikatsiya, grafiklar va dashbord. Har bo‘lim boshida «Izoh» — shu qism nima uchun kerak va qanday yoziladi. Maqola ikki bosqichli mustaqil taqrizdan o‘tkazilib tuzatilgan (konstruktiv va tanqidiy taqrizchi; 1-bosqichda «katta tuzatish», 2-bosqichda «kichik tuzatish» xulosasi, barcha talablar bajarilgan).</div>
+<h2>IMRaD bo‘yicha qisqa yo‘riqnoma</h2>
+<table><tr><th>Bo‘lim</th><th>Savol</th><th>Ko‘p uchraydigan xato</th></tr>
+<tr><td>Annotatsiya</td><td>Nima qildingiz va nima topdingiz?</td><td>Sonlarsiz umumiy gaplar</td></tr>
+<tr><td>Kirish</td><td>Nega bu muhim va nima ma’lum emas?</td><td>Manbasiz da’vo, aniq gipoteza yo‘q</td></tr>
+<tr><td>Usullar</td><td>Qanday qildingiz — takrorlash mumkinmi?</td><td>Tanlanma va chiqib ketganlar yozilmagan</td></tr>
+<tr><td>Natijalar</td><td>Nima chiqdi?</td><td>Natija bilan talqin aralashgan; ishonch oralig‘i yo‘q</td></tr>
+<tr><td>Muhokama</td><td>Bu nimani anglatadi va chegarasi qayerda?</td><td>Korrelyatsiyadan sababiy xulosa, siyosat tavsiyasi</td></tr></table>
+<p>Taqrizdan keyin nima o‘zgardi (namuna uchun foydali): noto‘g‘ri nomlangan o‘zgaruvchi tuzatildi; 12 ta muqobil spetsifikatsiya qo‘shildi; klasterlar daromad guruhini takrorlashi aniqlandi va ochiq aytildi; o‘zgaruvchilar muhimligi faqat test qavatlarida hisoblandi; AUC uchun ishonch oralig‘i va null taqsimot qo‘shildi; adabiyotlar ro‘yxati kengaytirilib, har manba DOI bo‘yicha tekshirildi.</p>
+<h2>Namunaviy maqola</h2>
+<h2>Annotatsiya</h2>
+<div class="izoh"><b>Izoh.</b> Annotatsiya maqolaning qisqa nusxasi: maqsad, usul, asosiy natija sonlar bilan va xulosa. Ko‘pchilik o‘quvchi faqat shu qismni o‘qiydi, shuning uchun har jumla aniq son yoki aniq da’vo bo‘lishi kerak. Zaif natija (bu yerda past R²) ham shu yerda aytiladi.</div>
+
+<p><strong>Maqsad.</strong> Yoshlar (15–24 yosh) ishsizligining mamlakatlararo farqlari qaysi tuzilmaviy omillar bilan bog‘liqligini va O‘zbekistonning bu manzaradagi o‘rnini aniqlash. <strong>Usullar.</strong> World Bank WDI ma’lumotlari bo‘yicha barcha yetti ko‘rsatkichi mavjud 140 iqtisodiyot (asosan 2024-yil) o‘rganildi. Heteroskedastiklikka chidamli (HC3) OLS va 12 ta muqobil spetsifikatsiya, K-means klasterlash (bootstrap barqarorligi bilan), logistik regressiya va tasodifiy o‘rmon (5×10 takroriy kross-validatsiya) qo‘llanildi. <strong>Natijalar.</strong> Ayollarning ishchi kuchidagi ishtiroki 1 SD (14 f.p.) yuqori bo‘lgan iqtisodiyotlarda yoshlar ishsizligi o‘rtacha 2,9 f.p. past (95% CI −4,3…−1,6; p &lt; 0,001). Bu bog‘liqlik 12 ta muqobil spetsifikatsiyaning (asosiy model bilan 13) barchasida manfiy va ahamiyatli qoldi. Modelning tushuntirish kuchi past: R² = 0,16, kross-validatsiyadagi R² ≈ 0,02. Ikki klasterli yechim daromad guruhlarini takrorladi; uch klasterli yechimda eng yuqori ishsizlik (mediana 17,6%) o‘rta daromadli, ayollar ishtiroki past guruhda kuzatildi. O‘zbekiston ham shu guruhda. Tasodifiy o‘rmon medianadan yuqori ishsizlikni AUC = 0,76 bilan ajratdi (takrorlarda o‘rtachalangan bashorat; bootstrap 95% CI 0,67–0,84). Qavatlar bo‘yicha o‘rtacha AUC 0,75, tasodifiy belgilardagi null taqsimotning 95-persentili 0,60. <strong>Xulosa.</strong> Ayollar ishtiroki yoshlar ishsizligining eng barqaror kross-seksion korrelyati bo‘ldi; sababiy xulosa uchun panel ma’lumotlari kerak.</p>
+<p><strong>Kalit so‘zlar:</strong> yoshlar ishsizligi, ayollar ishtiroki, kross-seksion tahlil, mustahkamlik, mashinaviy o‘rganish, Markaziy Osiyo</p>
+<h2>1. Kirish</h2>
+<div class="izoh"><b>Izoh.</b> Kirish «voronka» kabi tuziladi: keng muammo → mavjud tadqiqotlar (har biri manba bilan) → bo‘shliq → shu maqolaning savoli va gipotezalari. Gipoteza kutilgan yo‘nalish va qaror qoidasi (α, AUC chegarasi) bilan yoziladi — shunda uni rad etish mumkin bo‘ladi.</div>
+
+<p>Yoshlar ishsizligi iqtisodiy tanazzulga eng sezgir ko‘rsatkichlardan biri: Bell va Blanchflower (2011) 2008–2009-yillardagi inqirozda yoshlar bandligi boshqa yosh guruhlariga qaraganda kuchliroq yomonlashganini ko‘rsatdi. Ular erta ishsizlik keyingi daromad va bandlikda uzoq muddatli iz qoldirishini ham ta’kidlagan. Choudhry, Marelli va Signorelli (2012) ko‘p mamlakatli panelda moliyaviy inqirozlar yoshlar ishsizligini umumiy ishsizlikka qaraganda ko‘proq oshirishini aniqlagan. O‘Higgins (2012) va Dietrich va Möller (2016) Yevropa misolida yoshlar mehnat bozorining iqtisodiy siklga sezgirligi bilan bir qatorda institutsional omillarning ham ahamiyatini ko‘rsatgan. Caliendo va Schmidl (2016) Yevropadagi faol mehnat bozori siyosatlari samaradorligini tahlil qilgan. Xalqaro mehnat tashkiloti (ILO, 2024) yoshlarning ishga kirishidagi hududiy va gender tafovutlari saqlanib qolayotganini qayd etgan.</p>
+<p>Bu tadqiqotlarda ikki cheklov bor. Birinchidan, ular ko‘pincha Yevropa va OECD mamlakatlariga va vaqt bo‘yicha o‘zgarishga qaratilgan (Choudhry va boshq., 2012 va ILO, 2024 bundan mustasno). Ikkinchidan, ko‘rib chiqilgan manbalarda regressiya, klasterlash va klassifikatsiya bir ma’lumotda birga qo‘llanmagan. Shu sabab bir usul natijasini boshqasi bilan tekshirish imkoni qolmaydi. Ko‘rib chiqilgan manbalarda Markaziy Osiyo mamlakatlari alohida tahlil qilinmagan. Ayollarning mehnat bozoridagi ishtiroki rivojlanish darajasi va institutlar bilan murakkab bog‘langan (Klasen, 2019), ammo ko‘rib chiqilgan manbalarda uning yoshlar ishsizligi bilan bog‘liqligi alohida tahlil qilinmagan.</p>
+<p>Tadqiqot quyidagi gipotezalarni tekshiradi (ahamiyatlilik darajasi α = 0,05):
+- <strong>H1.</strong> Ayollar ishtiroki yuqori bo‘lgan iqtisodiyotlarda nazorat o‘zgaruvchilari hisobga olinganda yoshlar ishsizligi past (koeffitsient &lt; 0).
+- <strong>H2.</strong> Iqtisodiyotlar tuzilmaviy ko‘rsatkichlar bo‘yicha barqaror guruhlarga ajraladi va bu guruhlar yoshlar ishsizligi bo‘yicha farq qiladi.
+- <strong>H3.</strong> Tuzilmaviy ko‘rsatkichlar medianadan yuqori ishsizlikni tasodifiy taxmindan yaxshiroq ajratadi: AUC null taqsimotning 95-persentilidan yuqori bo‘lishi kerak.</p>
+<h2>2. Ma’lumotlar va usullar</h2>
+<div class="izoh"><b>Izoh.</b> Usullar qismi boshqa tadqiqotchi natijani takrorlay olishi uchun yoziladi: manba, sana, tanlanma qanday tuzilgani, kim chiqib ketgani, har bir model va uning sozlamalari, dasturiy ta’minot versiyalari. Har o‘zgaruvchi nega kiritilgani jadvalda ko‘rsatiladi.</div>
+
+<p><strong>2.1. Ma’lumotlar.</strong> World Bank WDI API orqali 217 iqtisodiyot bo‘yicha so‘nggi mavjud qiymatlar (2019–2024) olindi (World Bank, 2026; 13.12.2026 da yuklangan). Yetti ko‘rsatkichning barchasi mavjud 140 iqtisodiyot tahlil qilindi. Ko‘pchilik ko‘rsatkichlar 2024-yilga tegishli: yoshlar ishsizligi, ayollar ishtiroki va sanoat ulushida 3 tadan, internetda 4 ta qiymat 2021–2023-yillardan; oliy ta’limda 58 qiymat 2019–2023-yillardan. Chiqib ketgan 77 iqtisodiyotning 60 tasida oliy ta’lim ko‘rsatkichi, 30 tasida yoshlar ishsizligi yo‘q. Past daromadli 25 iqtisodiyotdan faqat 10 tasi tanlanmada qoldi. Chiqib ketgan va yoshlar ishsizligi ma’lumoti bor 47 iqtisodiyotda o‘rtacha ishsizlik 17,5%, tanlanmada 15,0%. Demak, natijalar past daromadli mamlakatlarni kamroq ifodalaydi; chiqib ketganlar ro‘yxati — dropped_economies.csv.</p>
+<p>Yoshlar ishsizligi (SL.UEM.1524.ZS) va ayollar ishtiroki (SL.TLF.CACT.FE.ZS) ILO modellashtirilgan baholaridir. Ikkalasi bir modeldan kelgani uchun ular orasidagi korrelyatsiyaning bir qismi umumiy model tufayli bo‘lishi mumkin. Oliy ta’limga qamrov (SE.TER.ENRR) yalpi ko‘rsatkich bo‘lib, 100% dan oshishi mumkin: 10 iqtisodiyotda shunday, eng yuqorisi 165%.</p>
+<p><strong>1-jadval. O‘zgaruvchilar (n = 140).</strong></p>
+<div class="tblw" tabindex="0" role="region" aria-label="Jadval"><table>
+<thead>
+<tr>
+<th>O‘zgaruvchi</th>
+<th>WDI kodi</th>
+<th>O‘rtacha</th>
+<th>SD</th>
+<th>Min–max</th>
+<th>Nega kiritilgan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Yoshlar ishsizligi, %</td>
+<td>SL.UEM.1524.ZS</td>
+<td>15,0</td>
+<td>10,0</td>
+<td>0,4–60,2</td>
+<td>bog‘liq o‘zgaruvchi</td>
+</tr>
+<tr>
+<td>ln(YaIM aholi jon boshiga, PPP)</td>
+<td>NY.GDP.PCAP.PP.KD</td>
+<td>9,89</td>
+<td>1,09</td>
+<td>—</td>
+<td>rivojlanish darajasi</td>
+</tr>
+<tr>
+<td>Internet foydalanuvchilari, %</td>
+<td>IT.NET.USER.ZS</td>
+<td>76,7</td>
+<td>22,8</td>
+<td>—</td>
+<td>raqamli ish qidirish imkoni</td>
+</tr>
+<tr>
+<td>Oliy ta’limga yalpi qamrov, %</td>
+<td>SE.TER.ENRR</td>
+<td>52,8</td>
+<td>32,3</td>
+<td>— –165</td>
+<td>malaka va ishga kirishning kechikishi</td>
+</tr>
+<tr>
+<td>Shahar aholisi, %</td>
+<td>SP.URB.TOTL.IN.ZS</td>
+<td>64,2</td>
+<td>21,4</td>
+<td>—</td>
+<td>bozor zichligi</td>
+</tr>
+<tr>
+<td>Ayollarning ishchi kuchidagi ishtiroki, %</td>
+<td>SL.TLF.CACT.FE.ZS</td>
+<td>51,3</td>
+<td>14,1</td>
+<td>—</td>
+<td>mehnat bozorining qamrovi</td>
+</tr>
+<tr>
+<td>Sanoatning YaIMdagi ulushi, %</td>
+<td>NV.IND.TOTL.ZS</td>
+<td>26,0</td>
+<td>11,1</td>
+<td>—</td>
+<td>iqtisodiyot tuzilmasi</td>
+</tr>
+<tr>
+<td>15–64 yoshdagilar ulushi (WAP), %</td>
+<td>SP.POP.1564.TO.ZS</td>
+<td>64,5</td>
+<td>5,7</td>
+<td>—</td>
+<td>demografik tuzilma</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>2.2. Regressiya.</strong> Model: YU = b0 + b1·lnYaIM + b2·INET + b3·TER + b4·URB + b5·FLFP + b6·IND + b7·WAP + e. Baholash OLS bilan, heteroskedastiklikka chidamli HC3 xatolar bilan bajarildi (MacKinnon va White, 1985). Taqqoslash uchun standartlashtirilgan koeffitsientlar (1 SD o‘zgarishga foiz punkt) berildi. Multikollinearlik VIF bilan tekshirildi: eng katta qiymat 6,4; lnYaIM va internet orasida r = 0,88, shu sabab ularning alohida koeffitsientlari beqaror. Tushuntirish kuchining haddan tashqari baholanmasligi uchun 5 qavatli kross-validatsiyadagi R² ham hisoblandi.</p>
+<p>Mustahkamlik uchun 12 ta muqobil spetsifikatsiya baholandi:
+- log(YU) bog‘liq o‘zgaruvchi sifatida (qoldiqlar asimmetriyasi 1,65 bo‘lgani uchun);
+- Janubiy Afrikasiz;
+- |studentlashtirilgan qoldiq| &gt; 2 bo‘lgan 5 kuzatuvsiz;
+- Cook masofasi 4/n dan katta 9 kuzatuvsiz;
+- mintaqa dummylari bilan;
+- MENAAP mintaqasisiz;
+- oliy ta’lim ≤ 100% bo‘lganlar bilan;
+- oliy ta’lim ko‘rsatkichisiz (kengroq tanlanma, n = 170);
+- internet, shahar va oliy ta’limsiz;
+- mintaqa bo‘yicha klasterlangan xatolar bilan (7 klaster, t(6) taqsimoti bilan);
+- median va Huber regressiyalari.</p>
+<p><strong>2.3. Klasterlash.</strong> Yetti omil standartlashtirildi. K-means (Lloyd, 1982; n_init = 50) k = 2–7 uchun yuritildi. Sifat silhouette ko‘rsatkichi bilan baholandi (Rousseeuw, 1987). Natija daromad guruhlarini takrorlamasligini tekshirish uchun klasterlar Jahon banki daromad guruhlari bilan solishtirildi: «past va o‘rtadan past» bitta guruh, «o‘rtadan yuqori va yuqori» ikkinchi guruh, mos kelish ARI bilan o‘lchandi. Barqarorlik 200 bootstrap tanlanmada ARI orqali baholandi. Ishsizlik taqsimoti asimmetrik bo‘lgani uchun guruhlar ANOVA bilan birga Kruskal–Wallis (k = 2 da Mann–Whitney) testi bilan solishtirildi. Vizualizatsiya PCA tekisligida berildi. k = 3 yechim oldindan belgilangan qoida asosida emas, tavsiflovchi tahlil sifatida ko‘rib chiqildi (silhouette k = 4 da 0,31, k = 3 da 0,28).</p>
+<p><strong>2.4. Klassifikatsiya.</strong> Maqsad o‘zgaruvchi: ishsizlik medianadan (13,5%) yuqorimi. Mediana bo‘yicha ikkiga ajratish ma’lumotni kamaytiradi: 24 iqtisodiyot chegaradan ±2 f.p. ichida. Bu bosqich H3 ni tekshirish uchun tanlandi. Ikki model solishtirildi: standartlashtirilgan logistik regressiya va tasodifiy o‘rmon (Breiman, 2001; 300 daraxt, min_samples_leaf = 3). Baholash 5 qavatli stratifikatsiyalangan kross-validatsiyani 10 marta takrorlash bilan bajarildi. AUC uchun hisoblanganlar:
+- qavatlar bo‘yicha o‘rtacha ± SD;
+- takrorlarda o‘rtachalangan test bashoratlari asosidagi bootstrap 95% CI (2000 takror);
+- belgilar 100 marta aralashtirilgandagi null taqsimot.</p>
+<p>RF va LR farqi Nadeau–Bengio tuzatilgan t-testi bilan tekshirildi (Nadeau va Bengio, 2003). Permutatsiya muhimligi faqat test qavatlarida hisoblandi (barcha 50 qavat, har birida 10 aralashtirish), chunki o‘qitish ma’lumotida o‘rmon deyarli mukammal ishlaydi (AUC 0,99) va muhimlikni oshirib ko‘rsatadi. Null taqsimot xuddi shu model (300 daraxt) va xuddi shu statistika (bitta 5 qavatli yurishdagi test AUC o‘rtachasi) bilan hisoblandi.</p>
+<p><strong>2.5. Dasturiy ta’minot.</strong> Python 3.13, statsmodels 0.15 (Seabold va Perktold, 2010), scikit-learn 1.9 (Pedregosa va boshq., 2011), tasodifiy urug‘ 42.</p>
+<h2>3. Natijalar</h2>
+<div class="izoh"><b>Izoh.</b> Natijalar talqinsiz beriladi: son, ishonch oralig‘i, p-qiymat. Mustahkamlik jadvali asosiy natija bitta spetsifikatsiyaga bog‘liq emasligini ko‘rsatadi — taqrizchilar birinchi navbatda shuni so‘raydi.</div>
+
+<p><strong>3.1. Tavsifiy statistika.</strong> Yoshlar ishsizligi o‘ngga qiyshiq taqsimlangan: kvartillar 8,0%, 13,5% va 19,8% (1-rasm). O‘zbekistonda u 10,8% (2024), bu 140 iqtisodiyot ichida 39-persentil. Markaziy Osiyoda ko‘rsatkich Qozog‘istonda 3,8%, Qirg‘izistonda 8,4%, Turkmanistonda 9,3% va Tojikistonda 14,6%. Mintaqalar medianasi Sharqiy Osiyo va Tinch okeani mintaqasida eng past (6,8%), Lotin Amerikasida eng yuqori (18,3%). Ishsizlikning ayollar ishtiroki bilan korrelyatsiyasi r = −0,32 (2-rasm).</p>
+<p><strong>3.2. Regressiya.</strong> Model umuman ahamiyatli (F-test p &lt; 0,001), lekin tushuntirish kuchi past: R² = 0,16 (adj. 0,12), kross-validatsiyadagi R² = 0,02 (4-rasm). Yagona ahamiyatli omil ayollar ishtiroki: b = −0,208 (SE 0,050; p &lt; 0,001), standartlashgan −2,94 f.p. (95% CI −4,34…−1,55). Oliy ta’lim (−2,79; p = 0,056) va internet (+3,58; p = 0,080) chegaraviy. Internet koeffitsienti lnYaIM bilan kollinearligi tufayli talqin qilinmaydi: u spetsifikatsiyaga sezgir — mintaqa dummylari bilan +6,05 (p = 0,035), Cook bo‘yicha ta’sirchan kuzatuvlarsiz +4,08 (p = 0,02). lnYaIM (+0,35; p = 0,86), shahar (+0,79; p = 0,56), sanoat (−1,47; p = 0,13) va WAP (−1,27; p = 0,26) ahamiyatsiz.</p>
+<p><strong>2-jadval. Ayollar ishtiroki koeffitsientining mustahkamligi</strong> (standartlashgan, 1 SD ga foiz punkt; 5-rasm).</p>
+<div class="tblw" tabindex="0" role="region" aria-label="Jadval"><table>
+<thead>
+<tr>
+<th>Spetsifikatsiya</th>
+<th>n</th>
+<th>Koeffitsient (95% CI)</th>
+<th>p</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asosiy model</td>
+<td>140</td>
+<td>−2,94 (−4,34; −1,55)</td>
+<td>&lt; 0,001</td>
+</tr>
+<tr>
+<td>log(YU), log-punkt</td>
+<td>140</td>
+<td>−0,34 (−0,48; −0,20)</td>
+<td>&lt; 0,001</td>
+</tr>
+<tr>
+<td>Janubiy Afrikasiz</td>
+<td>139</td>
+<td>−3,08 (−4,45; −1,71)</td>
+<td>&lt; 0,001</td>
+</tr>
+<tr>
+<td>|stud. qoldiq| &gt; 2 chiqarilgan</td>
+<td>135</td>
+<td>−3,67 (−4,91; −2,44)</td>
+<td>&lt; 0,001</td>
+</tr>
+<tr>
+<td>Cook D &gt; 4/n chiqarilgan</td>
+<td>131</td>
+<td>−3,31 (−4,41; −2,21)</td>
+<td>&lt; 0,001</td>
+</tr>
+<tr>
+<td>Mintaqa dummylari bilan</td>
+<td>140</td>
+<td>−4,05 (−6,14; −1,96)</td>
+<td>&lt; 0,001</td>
+</tr>
+<tr>
+<td>MENAAP mintaqasisiz</td>
+<td>122</td>
+<td>−1,86 (−3,17; −0,54)</td>
+<td>0,006</td>
+</tr>
+<tr>
+<td>Oliy ta’lim ≤ 100%</td>
+<td>130</td>
+<td>−2,96 (−4,42; −1,51)</td>
+<td>&lt; 0,001</td>
+</tr>
+<tr>
+<td>Oliy ta’limsiz</td>
+<td>170</td>
+<td>−3,90 (−5,80; −2,00)</td>
+<td>&lt; 0,001</td>
+</tr>
+<tr>
+<td>Internet, shahar, oliy ta’limsiz</td>
+<td>140</td>
+<td>−3,41 (−4,96; −1,87)</td>
+<td>&lt; 0,001</td>
+</tr>
+<tr>
+<td>Mintaqa bo‘yicha klasterlangan SE (7 klaster, t(6))</td>
+<td>140</td>
+<td>−2,94 (−4,87; −1,02)</td>
+<td>0,010</td>
+</tr>
+<tr>
+<td>Median regressiya</td>
+<td>140</td>
+<td>−3,84 (−5,61; −2,07)</td>
+<td>&lt; 0,001</td>
+</tr>
+<tr>
+<td>Huber regressiya</td>
+<td>140</td>
+<td>−3,45 (−4,81; −2,09)</td>
+<td>&lt; 0,001</td>
+</tr>
+</tbody>
+</table></div>
+<p>Log modelda 1 SD ≈ 29% past ishsizlikka teng (exp(−0,34) − 1). Ta’sirchan kuzatuvlar (Cook D &gt; 4/n): Angola, Botsvana, Kongo Respublikasi, Gretsiya, Gayana, Iordaniya, Qatar, Sent-Vinsent va Grenadinlar, Janubiy Afrika. MENAAP mintaqasi chiqarilganda koeffitsient kichraydi (−1,86) va model ancha zaiflashadi (adj. R² 0,06). Demak, bog‘liqlikning bir qismi shu mintaqaga xos: unda ayollar ishtiroki past, yoshlar ishsizligi yuqori.</p>
+<p><strong>3.3. Klasterlash.</strong> Silhouette k = 2 da eng yuqori (0,37; k = 3 da 0,28, k = 4 da 0,31). Ikki klasterli yechim amalda daromad bo‘yicha bo‘linishdir (3-rasm):
+- yuqori daromadli 57 iqtisodiyotning barchasi 2-klasterda, past daromadli 10 tasining barchasi 1-klasterda;
+- daromad guruhi bilan ARI = 0,67;
+- PCA ning birinchi komponentasi lnYaIM bilan r = 0,94 korrelyatsiyada.</p>
+<p>Bootstrap barqarorligi o‘rtacha ARI 0,87, ammo 5-persentili 0,50. 2-klasterda ishsizlik yuqoriroq (mediana 14,8% va 8,0%; Mann–Whitney p &lt; 0,001). Bu farq daromad darajasi bilan aralashgan, shu sabab mustaqil topilma deb talqin qilinmaydi.</p>
+<p>Uch klasterli yechim (barqarorligi pastroq: ARI o‘rtacha 0,65, 5-persentil 0,34) daromaddan tashqari farqni ochadi. 2-klasterda (n = 44) ishsizlik eng yuqori (mediana 17,6%), uning xususiyatlari:
+- YaIM medianasi 12 600 $ (o‘rta daromad);
+- ayollar ishtiroki eng past (40,2%);
+- Hindiston, Indoneziya, Pokiston, Misr, Eron shu guruhda.</p>
+<p>Kam daromadli 1-klasterda (n = 21; ayollar ishtiroki 62,2%) ishsizlik eng past (6,5%), yuqori daromadli 3-klasterda (n = 75) 13,3%. Guruhlar farqi ahamiyatli (Kruskal–Wallis p &lt; 0,001). O‘zbekiston (ayollar ishtiroki 41,3%) 2-klasterga tushdi.</p>
+<p><strong>3.4. Klassifikatsiya.</strong> (Barcha asosiy natijalar 8-rasmdagi dashbordda jamlangan.) Tasodifiy o‘rmon AUC = 0,753 ± 0,073 (qavatlar bo‘yicha SD) ko‘rsatdi. Takrorlarda o‘rtachalangan bashorat bo‘yicha AUC 0,757, bootstrap 95% CI 0,67–0,84. Aniqlik 0,69 (asos 0,50). Logistik regressiyada AUC = 0,671 ± 0,095, aniqlik 0,63 (6-rasm). Null taqsimotning 95-persentili 0,60, demak H3 tasdiqlandi. RF va LR farqi (0,08) chegaraviy: tuzatilgan t = 1,92, p = 0,06. Test qavatlaridagi permutatsiya muhimligi (7-rasm):</p>
+<div class="tblw" tabindex="0" role="region" aria-label="Jadval"><table>
+<thead>
+<tr>
+<th>Omil</th>
+<th>AUC pasayishi</th>
+<th>2,5–97,5-persentil (50 qavat)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sanoat ulushi</td>
+<td>0,11</td>
+<td>0,01–0,20</td>
+</tr>
+<tr>
+<td>lnYaIM</td>
+<td>0,07</td>
+<td>0,01–0,13</td>
+</tr>
+<tr>
+<td>Ayollar ishtiroki</td>
+<td>0,04</td>
+<td>−0,03–0,09</td>
+</tr>
+<tr>
+<td>Qolganlari</td>
+<td>0 ga yaqin</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sanoat ulushining eng yuqori qiymatlari xomashyo eksportchilariga to‘g‘ri keladi: Gayana 76%, Bruney 62%, Qatar 59%, Quvayt 58%, Ummon 54%. O‘zbekiston uchun «yuqori ishsizlik» ehtimoli 10 takror o‘rtachasida RF bo‘yicha 0,55, LR bo‘yicha 0,57, ya’ni chegaraga yaqin.</p>
+<h2>4. Muhokama</h2>
+<div class="izoh"><b>Izoh.</b> Muhokamada natija adabiyot bilan solishtiriladi, cheklovlar ochiq aytiladi va xulosa ma’lumot ko‘tara oladigan darajada qoladi. Kross-seksion ma’lumotdan sababiy xulosa va siyosat tavsiyasi chiqarilmaydi.</div>
+
+<p>Asosiy natija H1 ni qo‘llab-quvvatlaydi: ayollar ishtiroki yoshlar ishsizligi bilan manfiy bog‘liq va bu bog‘liqlik 12 ta muqobil spetsifikatsiyada saqlanib qoldi. Klasen (2019) ayollar ishtiroki rivojlanish darajasidan tashqari institutsional va ijtimoiy omillarni ham aks ettirishini ko‘rsatgan; bu natijani talqin qilishda hisobga olinadi. Biroq uch narsani hisobga olish kerak:
+1. Bu kross-seksion korrelyatsiya. Ikki ko‘rsatkich umumiy uchinchi omil — mehnat bozori institutlari, ijtimoiy me’yorlar yoki ILO modelining umumiy tuzilmasi — orqali bog‘lanishi mumkin.
+2. Bog‘liqlikning bir qismi MENAAP mintaqasiga xos.
+3. Model ishsizlik farqlarining kichik qismini tushuntiradi (CV R² ≈ 0,02). Demak, ko‘p omillar — institutlar, ta’lim sifati, norasmiy bandlik — modelda yo‘q.</p>
+<p>H2 tasdiqlanmadi: statistik jihatdan eng yaxshi va barqaror ikki klasterli yechim daromad guruhlarini takrorladi va yangi bilim bermadi. Bu ko‘p o‘zgaruvchili klasterlashning tipik xavfi: eng kuchli o‘q (bu yerda rivojlanish darajasi) bo‘linishni belgilaydi. Tavsiflovchi uch klasterli yechimda o‘rta daromadli va ayollar ishtiroki past guruhda ishsizlik eng yuqori. Bu regressiya natijasiga tavsifiy jihatdan mos keladi, lekin mustaqil tasdiq emas: ayollar ishtiroki klasterlash belgilari orasida bor.</p>
+<p>H3 tasdiqlandi: tuzilmaviy ko‘rsatkichlar yuqori ishsizlikni tasodifdan yaxshiroq ajratadi. Ammo o‘rmonning logistik regressiyadan ustunligi statistik isbotlanmadi. Sanoat ulushining muhimligi chiziqli bo‘lmagan umumiy qonuniyatdan ko‘ra xomashyo iqtisodiyotlarining alohida guruhini aks ettirishi mumkin; bu alohida tekshirilmagan.</p>
+<p>O‘zbekistonda yoshlar ishsizligi (10,8%) dunyo medianasidan past, lekin u ayollar ishtiroki past (41,3%) o‘rta daromadli guruhga kiradi va klassifikatorlar uni chegaraga yaqin baholaydi. Bu guruh xususiyatlari bo‘yicha qiyosiy tadqiqot uchun asos bo‘ladi, ammo siyosat tavsiyasi uchun yetarli emas.</p>
+<p><strong>Cheklovlar:</strong>
+- kross-seksion ma’lumot, sababiy xulosa chiqarilmaydi;
+- yoshlar ishsizligi va ayollar ishtiroki ILO modellashtirilgan baholari, umumiy model tufayli korrelyatsiya ehtimoli bor;
+- tanlanma past daromadli mamlakatlarni kam ifodalaydi (25 tadan 10 tasi);
+- oliy ta’lim ko‘rsatkichi turli yillardan;
+- mediana bo‘yicha ikkiga ajratish ma’lumotni kamaytiradi.</p>
+<h2>5. Xulosa</h2>
+<div class="izoh"><b>Izoh.</b> Xulosa yangi ma’lumot qo‘shmaydi: asosiy javob, uning chegarasi va keyingi qadam.</div>
+
+<p>140 iqtisodiyot ma’lumotida ayollarning ishchi kuchidagi ishtiroki yoshlar ishsizligining eng barqaror korrelyati bo‘ldi: 1 SD ga taxminan 3 f.p. past ishsizlik, 12 ta muqobil spetsifikatsiyada manfiy va ahamiyatli. Daromad darajasi bo‘yicha klasterlash yangi bilim bermadi. Uch klasterli yechim o‘rta daromadli, ayollar ishtiroki past guruhni ajratdi va O‘zbekiston shu guruhda. Tuzilmaviy ko‘rsatkichlar yuqori ishsizlikni o‘rtacha aniqlikda (AUC 0,76) bashorat qiladi. Keyingi qadam — panel ma’lumotlari va NEET ko‘rsatkichi bilan mamlakat ichidagi o‘zgarishlarni o‘rganish.</p>
+<h2>Rasmlar</h2><figure id="fig1_hist"><img src="img/imrad/fig1_hist.png" alt="1-rasm. Yoshlar ishsizligi taqsimoti" loading="lazy" width="1400"><figcaption>1-rasm. Yoshlar ishsizligi taqsimoti</figcaption></figure><figure id="fig2_corr"><img src="img/imrad/fig2_corr.png" alt="2-rasm. Korrelyatsiya matritsasi" loading="lazy" width="1400"><figcaption>2-rasm. Korrelyatsiya matritsasi</figcaption></figure><figure id="fig3_clusters"><img src="img/imrad/fig3_clusters.png" alt="3-rasm. K-means klasterlari (k = 2 va k = 3)" loading="lazy" width="1400"><figcaption>3-rasm. K-means klasterlari (k = 2 va k = 3)</figcaption></figure><figure id="fig4_coef"><img src="img/imrad/fig4_coef.png" alt="4-rasm. OLS koeffitsientlari" loading="lazy" width="1400"><figcaption>4-rasm. OLS koeffitsientlari</figcaption></figure><figure id="fig5_robust"><img src="img/imrad/fig5_robust.png" alt="5-rasm. Asosiy natijaning mustahkamligi" loading="lazy" width="1400"><figcaption>5-rasm. Asosiy natijaning mustahkamligi</figcaption></figure><figure id="fig6_roc"><img src="img/imrad/fig6_roc.png" alt="6-rasm. O‘rtacha ROC egri chiziqlari" loading="lazy" width="1400"><figcaption>6-rasm. O‘rtacha ROC egri chiziqlari</figcaption></figure><figure id="fig7_imp"><img src="img/imrad/fig7_imp.png" alt="7-rasm. Permutatsiya muhimligi (test qavatlari)" loading="lazy" width="1400"><figcaption>7-rasm. Permutatsiya muhimligi (test qavatlari)</figcaption></figure><figure id="fig8_dashboard"><img src="img/imrad/fig8_dashboard.png" alt="8-rasm. Dashbord" loading="lazy" width="1400"><figcaption>8-rasm. Dashbord</figcaption></figure><h2>Adabiyotlar</h2>
+<div class="izoh"><b>Izoh.</b> Har bir manba DOI bo‘yicha tekshirilgan (Crossref yoki nashriyot repozitoriysi). Matnda keltirilmagan manba ro‘yxatga kiritilmaydi.</div>
+
+<ol>
+<li>Bell, D. N. F., &amp; Blanchflower, D. G. (2011). Young people and the Great Recession. <em>Oxford Review of Economic Policy</em>, 27(2), 241–267. <a href="https://doi.org/10.1093/oxrep/grr011" rel="noopener">https://doi.org/10.1093/oxrep/grr011</a></li>
+<li>Breiman, L. (2001). Random forests. <em>Machine Learning</em>, 45(1), 5–32. <a href="https://doi.org/10.1023/A:1010933404324" rel="noopener">https://doi.org/10.1023/A:1010933404324</a></li>
+<li>Caliendo, M., &amp; Schmidl, R. (2016). Youth unemployment and active labor market policies in Europe. <em>IZA Journal of Labor Policy</em>, 5, 1. <a href="https://doi.org/10.1186/s40173-016-0057-x" rel="noopener">https://doi.org/10.1186/s40173-016-0057-x</a></li>
+<li>Choudhry, M. T., Marelli, E., &amp; Signorelli, M. (2012). Youth unemployment rate and impact of financial crises. <em>International Journal of Manpower</em>, 33(1), 76–95. <a href="https://doi.org/10.1108/01437721211212538" rel="noopener">https://doi.org/10.1108/01437721211212538</a></li>
+<li>Dietrich, H., &amp; Möller, J. (2016). Youth unemployment in Europe – business cycle and institutional effects. <em>International Economics and Economic Policy</em>, 13(1), 5–25. <a href="https://doi.org/10.1007/s10368-015-0331-1" rel="noopener">https://doi.org/10.1007/s10368-015-0331-1</a></li>
+<li>International Labour Organization. (2024). <em>Global employment trends for youth 2024: Decent work, brighter futures</em>. Geneva: ILO. <a href="https://doi.org/10.54394/ZUUI5430" rel="noopener">https://doi.org/10.54394/ZUUI5430</a></li>
+<li>Klasen, S. (2019). What explains uneven female labor force participation levels and trends in developing countries? <em>The World Bank Research Observer</em>, 34(2), 161–197. <a href="https://doi.org/10.1093/wbro/lkz005" rel="noopener">https://doi.org/10.1093/wbro/lkz005</a></li>
+<li>Lloyd, S. (1982). Least squares quantization in PCM. <em>IEEE Transactions on Information Theory</em>, 28(2), 129–137. <a href="https://doi.org/10.1109/TIT.1982.1056489" rel="noopener">https://doi.org/10.1109/TIT.1982.1056489</a></li>
+<li>MacKinnon, J. G., &amp; White, H. (1985). Some heteroskedasticity-consistent covariance matrix estimators with improved finite sample properties. <em>Journal of Econometrics</em>, 29(3), 305–325. <a href="https://doi.org/10.1016/0304-4076(85)90158-7" rel="noopener">https://doi.org/10.1016/0304-4076(85)90158-7</a></li>
+<li>Nadeau, C., &amp; Bengio, Y. (2003). Inference for the generalization error. <em>Machine Learning</em>, 52(3), 239–281. <a href="https://doi.org/10.1023/A:1024068626366" rel="noopener">https://doi.org/10.1023/A:1024068626366</a></li>
+<li>O’Higgins, N. (2012). This time it’s different? Youth labour markets during ‘the Great Recession’. <em>Comparative Economic Studies</em>, 54(2), 395–412. <a href="https://doi.org/10.1057/ces.2012.15" rel="noopener">https://doi.org/10.1057/ces.2012.15</a></li>
+<li>Pedregosa, F., et al. (2011). Scikit-learn: Machine learning in Python. <em>Journal of Machine Learning Research</em>, 12, 2825–2830.</li>
+<li>Rousseeuw, P. J. (1987). Silhouettes: A graphical aid to the interpretation and validation of cluster analysis. <em>Journal of Computational and Applied Mathematics</em>, 20, 53–65. <a href="https://doi.org/10.1016/0377-0427(87)90125-7" rel="noopener">https://doi.org/10.1016/0377-0427(87)90125-7</a></li>
+<li>Seabold, S., &amp; Perktold, J. (2010). Statsmodels: Econometric and statistical modeling with Python. In <em>Proceedings of the 9th Python in Science Conference</em> (pp. 92–96). <a href="https://doi.org/10.25080/Majora-92bf1922-011" rel="noopener">https://doi.org/10.25080/Majora-92bf1922-011</a></li>
+<li>World Bank. (2026). <em>World Development Indicators</em> [Ma’lumotlar bazasi, API]. 13.12.2026 da yuklangan. <a href="https://datacatalog.worldbank.org/search/dataset/0037712" rel="noopener">https://datacatalog.worldbank.org/search/dataset/0037712</a></li>
+</ol>
+<p class="meta">Ilmiy faoliyat platformasi · Taklif va tuzatishlar: <a href="mailto:info@ilmiy.org">info@ilmiy.org</a></p>
+</main></body></html>

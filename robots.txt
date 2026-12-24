@@ -1,0 +1,9 @@
+# Content signals: search=yes (indexing), ai-input=yes (answers that cite the page), ai-train=no (model training)
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+Disallow: /admin.html
+Disallow: /admin
+Disallow: /functions/
+Disallow: /%3E
+Sitemap: https://ilmiy.org/sitemap.xml
