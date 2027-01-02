@@ -1,0 +1,5 @@
+Contact: mailto:info@ilmiy.org
+Expires: 2028-01-02T00:00:00Z
+Preferred-Languages: uz, ru, en
+Canonical: https://ilmiy.org/.well-known/security.txt
+Policy: https://ilmiy.org/legal/terms

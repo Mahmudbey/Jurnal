@@ -1,0 +1,998 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-H3FBmXwfz2jo7k8NXSt2FlfHWGkX+U6W7qcTHoK68Y4=' 'sha256-HPVVrj9Ds9tu55NbFnNmy8gsJlrxGJ71k9asvLMmfZo=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.scimagojr.com; font-src 'self' data:; connect-src 'self' https://hxzuhsbdwnodqmaajxph.supabase.co wss://hxzuhsbdwnodqmaajxph.supabase.co https://cbu.uz https://api.crossref.org https://api.openalex.org https://query.wikidata.org https://doi.org https://data.crossref.org https://data.crosscite.org https://data.datacite.org https://crosscite.org https://openlibrary.org; frame-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><script>if(top!==self){document.documentElement.hidden=true;try{top.location=self.location.href}catch(e){}}</script><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boshqaruv paneli — Ilmiy faoliyat</title><meta name="robots" content="noindex">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<!-- built from web/src/admin by `npm run build`: edit the sources, not this file -->
+<style>
+/* Control panel. Colours are the site's own tokens (web/src/styles.css), so the panel and the site read as one product; the panel
+   follows the light or dark choice made on the site. One accent: it marks what can be pressed and what is measured. Status colours
+   (ok, warn, bad) are used for state only and always beside a word. */
+:root{color-scheme:light;--bg:#f4f5f8;--surface:#fff;--surface2:#eef0f4;--fg:#1b1d22;--mute:#5a5e68;--line:rgba(40,48,66,.15);--accent:#0b5fcc;--on-accent:#fff;--soft:rgba(11,95,204,.10);--ok:#14753a;--warn:#a84a00;--bad:#c9131f;--warnb:#fff3e4;--badb:#fdecec;--okb:#e9f6ed;--people:#0b5fcc;--dc:#b26a00;--bots:#7b808c;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;--side:252px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1013;--surface:#191a1e;--surface2:#25272c;--fg:#e9eaee;--mute:#a6a9b2;--line:rgba(120,126,140,.34);--accent:#5aa9ff;--on-accent:#000;--soft:rgba(90,169,255,.16);--ok:#4ccf74;--warn:#ffa53a;--bad:#ff7b72;--warnb:#2e2213;--badb:#331b1b;--okb:#15291b;--people:#5aa9ff;--dc:#d28e05;--bots:#80848f}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1013;--surface:#191a1e;--surface2:#25272c;--fg:#e9eaee;--mute:#a6a9b2;--line:rgba(120,126,140,.34);--accent:#5aa9ff;--on-accent:#000;--soft:rgba(90,169,255,.16);--ok:#4ccf74;--warn:#ffa53a;--bad:#ff7b72;--warnb:#2e2213;--badb:#331b1b;--okb:#15291b;--people:#5aa9ff;--dc:#d28e05;--bots:#80848f}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:2px}h1,h2,h3{line-height:1.25;margin:0;overflow-wrap:break-word}h1{font-size:24px;letter-spacing:-.01em}h2{font-size:17px}h3{font-size:15px}
+p{margin:0}code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}h1:focus,#v:focus{outline:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;inset-inline-start:12px;top:-60px;background:var(--surface);padding:10px 14px;border-radius:8px;z-index:60}.skip:focus{top:8px}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;min-height:56px;padding:8px 20px;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;width:calc(var(--side) - 34px);flex:none}
+.mark{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--accent);color:var(--on-accent);font-size:13px;font-weight:700}
+.find{position:relative;display:flex;align-items:center;gap:8px;flex:1 1 220px;max-width:420px;border:1px solid var(--line);border-radius:9px;padding-inline:10px;color:var(--mute)}
+.find:focus-within{border-color:var(--accent)}.find input{border:0;background:none;padding:8px 0;width:100%;min-width:0;outline:none}
+#findList{position:absolute;top:calc(100% + 6px);inset-inline:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(10,16,30,.18);max-height:min(420px,70vh);overflow:auto;padding:4px;z-index:40}
+#findList [role=option]{display:block;padding:8px 10px;border-radius:7px;color:var(--fg);cursor:pointer;overflow-wrap:anywhere}#findList [aria-selected=true]{background:var(--soft)}#findList small{color:var(--mute);display:block}
+.who{margin-inline-start:auto;color:var(--mute);font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav.top a{display:inline-flex;align-items:center;min-height:34px;padding-inline:12px;border:1px solid var(--line);border-radius:9px;text-decoration:none;color:var(--fg);font-size:14px;white-space:nowrap}nav.top a:hover{border-color:var(--accent);color:var(--accent)}
+.ib{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);border-radius:9px;background:none;color:var(--fg);cursor:pointer;flex:none}
+
+.shell{display:flex;align-items:flex-start}
+.side{position:sticky;top:57px;width:var(--side);flex:none;height:calc(100vh - 57px);overflow:auto;padding:16px 12px 32px;border-inline-end:1px solid var(--line)}
+.side h2{font-size:12.5px;font-weight:600;color:var(--mute);margin:18px 10px 4px}.side h2:first-child{margin-top:0}
+.side button{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:6px 10px;border:0;border-radius:8px;background:none;color:var(--fg);font:inherit;font-size:14.5px;text-align:start;cursor:pointer}
+.side button svg{color:var(--mute)}.side button:hover{background:var(--surface2)}.side button[aria-current]{background:var(--soft);color:var(--accent);font-weight:600}.side button[aria-current] svg{color:inherit}
+.side .n{margin-inline-start:auto;min-width:22px;padding:0 6px;border-radius:11px;background:var(--warnb);color:var(--warn);font-size:12.5px;font-weight:650;text-align:center;font-variant-numeric:tabular-nums}
+#main{flex:1;min-width:0;padding:24px 28px 90px}#app,.gate{max-width:1240px;margin-inline:auto}
+.gate{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:18px 20px}
+.vhead{display:flex;gap:12px 24px;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px}.vhead p{color:var(--mute);max-width:74ch;margin-top:4px}
+#msg{margin-bottom:10px}#msg:empty{margin:0}#msg:not(:empty){padding:9px 14px;border-radius:9px;background:var(--okb);color:var(--ok)}#msg.err{background:var(--badb);color:var(--bad)}
+
+.row{display:flex;gap:8px 10px;flex-wrap:wrap;align-items:center}.row.end{justify-content:flex-end}.mute{color:var(--mute);font-size:13.5px}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:6px 14px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--fg);font:inherit;font-size:14px;text-decoration:none;cursor:pointer}
+.b:hover{border-color:var(--accent)}.b.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}.b.red{color:var(--bad)}.b.sm{min-height:30px;padding:3px 10px;font-size:13.5px}.b:disabled{opacity:.5;cursor:default}
+input,select,textarea{font:inherit;font-size:14px;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;max-width:100%;min-height:36px}textarea{width:100%;min-height:72px;resize:vertical}
+input[type=checkbox]:not(.sw){width:18px;height:18px;min-height:0;accent-color:var(--accent);flex:none}input:user-invalid,.bad-in{border-color:var(--bad)}
+.dirty{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+label.f{display:grid;gap:4px;font-size:13.5px;color:var(--mute);min-width:0}label.f>:is(input,select,textarea){color:var(--fg);width:100%}label.f>:is(input,select){height:38px}
+/* a switch is a checkbox: it says on or off to a screen reader and works with the space bar */
+.sw{appearance:none;width:42px;height:24px;min-height:0;padding:0;border:1px solid var(--mute);border-radius:12px;background:var(--surface2);position:relative;cursor:pointer;flex:none;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:16px;height:16px;border-radius:50%;background:var(--mute);transition:inset-inline-start .15s}
+.sw:checked{background:var(--accent);border-color:var(--accent)}.sw:checked::after{inset-inline-start:21px;background:var(--on-accent)}.sw:disabled{opacity:.55;cursor:default}
+
+.card{scroll-margin-top:72px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px;min-width:0}.card>h2+.mute{margin-top:2px}.card>:is(.tw,.rows,.cols,.facts,form,.grid2){margin-top:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px}.grid2>.card{margin:0}.grid2+.card,.card+.grid2,.grid2+.grid2{margin-top:14px}.grid2{margin-bottom:14px}
+.tw{overflow-x:auto;max-width:100%;position:relative}table{border-collapse:collapse;width:100%;font-size:14px}caption{text-align:start;color:var(--mute);font-size:13.5px;padding-bottom:6px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}thead th,tr.h th{color:var(--mute);font-weight:600;font-size:13px;white-space:nowrap}tbody th{font-weight:500}tr:last-child>:is(td,th){border-bottom:0}
+.num{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}td code{white-space:normal}td>b{white-space:nowrap}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;white-space:nowrap}.st::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}.st.ok{color:var(--ok)}.st.warn{color:var(--warn)}.st.bad{color:var(--bad)}.st.off{color:var(--mute)}
+.tag{display:inline-block;font-size:12.5px;border-radius:6px;padding:1px 7px;background:var(--surface2);color:var(--mute);white-space:nowrap}
+.empty{padding:26px 16px;text-align:center;color:var(--mute)}.empty b{display:block;color:var(--fg);margin-bottom:2px}
+
+/* first screen: the state of the site in one sentence, then what waits for a person */
+.lead{display:flex;gap:14px;align-items:center;border-radius:12px;padding:16px 18px;margin-bottom:14px;background:var(--okb);color:var(--ok)}.lead.warn{background:var(--warnb);color:var(--warn)}.lead.bad{background:var(--badb);color:var(--bad)}
+.lead svg{width:28px;height:28px}.lead b{display:block;font-size:18px;line-height:1.3}.lead span{color:var(--fg)}
+.rows{display:grid}.rows>*{display:flex;gap:4px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}.rows>:last-child{border:0;padding-bottom:0}.rows .g{flex:1;min-width:0;overflow-wrap:anywhere}.rows .g small{display:block;color:var(--mute);font-size:13px}
+.rows .v{min-width:58px;text-align:end;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* a list that starts with a state: in a column of its own, above the name on a phone */
+.stw{flex:0 0 150px;white-space:normal}@media (max-width:600px){.stacked>*{flex-wrap:wrap}.stacked .stw{flex:1 0 100%}}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 20px}.facts dt{color:var(--mute);font-size:13px}.facts dd{margin:0;font-size:21px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.3}.facts dd small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
+dl{margin:0}
+
+/* columns: one bar per day; the value is read on hover, on focus and in the table under the chart */
+.cols{display:grid;grid-template-columns:auto 1fr;gap:0 8px}.cols .ax{display:flex;flex-direction:column;justify-content:space-between;color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums;text-align:end;height:150px;line-height:1}
+.cols .pl{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--line);background:linear-gradient(var(--line),var(--line)) 0 0/100% 1px no-repeat}
+.cols .pl>i{flex:1;min-width:2px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;cursor:default}.cols .pl>i>u{display:block;width:100%;max-width:46px;align-self:center;background:var(--accent);border-radius:3px 3px 0 0;min-height:0}.cols .pl>i>u+u{border-radius:0}.cols .pl>i:hover>u,.cols .pl>i:focus>u{filter:brightness(.82)}
+.cols .xl{grid-column:2;display:flex;justify-content:space-between;color:var(--mute);font-size:12px;padding-top:5px}
+.bar{display:block;height:8px;border-radius:4px;background:var(--surface2);min-width:70px;overflow:hidden}.bar i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+.key{display:inline-flex;align-items:center;gap:6px;margin-inline-end:14px;font-size:13.5px}.key::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--k)}
+#tip{position:fixed;z-index:70;pointer-events:none;background:var(--fg);color:var(--bg);border-radius:7px;padding:5px 9px;font-size:13px;max-width:260px}
+details.tv{margin-top:10px}details.tv>summary,summary{cursor:pointer;color:var(--accent);font-size:14px;min-height:26px}
+/* coverage: one hue, darker means more complete; the number is always in the cell */
+.heat td.c{padding:3px}.heat td.c button{width:100%;min-height:36px;border:0;border-radius:7px;font:inherit;font-variant-numeric:tabular-nums;color:var(--fg);background:color-mix(in srgb,var(--accent) var(--p),var(--surface2));cursor:pointer}.heat td.c .mute{color:inherit}.heat td.c button:hover{outline:2px solid var(--accent)}
+
+/* activity: one line per action; the dot repeats the group named in the filter buttons */
+.lk{border:0;background:none;padding:0;font:inherit;color:var(--accent);text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:start;overflow-wrap:anywhere}
+.aday{margin:18px 0 4px;padding-top:12px;border-top:1px solid var(--line)}.avis{margin:10px 0 2px;color:var(--mute);font-size:13.5px;font-variant-numeric:tabular-nums}
+.afeed{list-style:none;margin:0;padding:0}.afeed li{display:grid;grid-template-columns:4.9em 10px minmax(0,1fr);gap:10px;padding:5px 0;align-items:baseline;overflow-wrap:anywhere}.afeed time{color:var(--mute);font-size:13.5px;font-variant-numeric:tabular-nums}
+.aref{color:var(--fg)}.adot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mute)}.a-s{background:var(--people)}.a-o{background:var(--dc)}.a-f{background:light-dark(#7a3fb8,#bb98f5)}[data-ag][aria-pressed=true]{border-color:var(--accent);background:var(--soft);font-weight:600}
+
+.save{position:sticky;bottom:12px;z-index:20;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--accent);border-radius:12px;padding:10px 14px;box-shadow:0 10px 30px rgba(10,16,30,.16);margin-top:14px}.save b{flex:1;min-width:140px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);padding:20px 22px;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 40px);overflow:auto}dialog::backdrop{background:rgba(10,14,24,.45)}dialog h2{margin-bottom:8px}dialog .row.end{margin-top:18px}dialog #dlgB{display:grid;gap:10px;overflow-wrap:anywhere}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;align-items:end}.fgrid .wide{grid-column:1/-1}.f3{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));align-items:start}
+.set{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.set:last-child{border:0}.set small{display:block;color:var(--mute);font-size:13px}.set input:not(.sw){width:130px;text-align:end}.set select{max-width:310px}.set :is(input[type=date]){width:160px}
+.pvw{border-radius:10px;border:1px solid var(--line);overflow:hidden}.pvw .nt{background:var(--soft);padding:9px 14px;font-size:14px;text-align:center}.pvw .nt.w{background:var(--warnb)}.up{color:var(--ok)}.dn{color:var(--bad)}
+.shade{position:fixed;inset:0;background:rgba(10,14,24,.45);z-index:34}
+
+@media (max-width:1000px){
+  .side{position:fixed;inset-block:0;inset-inline-start:0;top:0;height:100%;width:min(300px,86vw);background:var(--surface);z-index:35;transform:translateX(-102%);visibility:hidden;transition:transform .18s,visibility .18s}[dir=rtl] .side{transform:translateX(102%)}
+  .side.open{transform:none;visibility:visible}.brand{width:auto}.topbar{padding-inline:14px;gap:10px}#main{padding:18px 16px 90px}}
+@media (max-width:720px){.who,.bname{display:none}h1{font-size:21px}.find{flex-basis:120px}.facts dd{font-size:19px}th,td{padding:8px}.set{grid-template-columns:minmax(0,1fr)}.set input:not(.sw){width:100%;text-align:start}.set select{max-width:none;width:100%}.set:has(.sw){grid-template-columns:minmax(0,1fr) auto}}
+@media (max-width:420px){nav.top a{padding-inline:9px;font-size:13px}.find input::placeholder{font-size:13px}.card{padding:14px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.topbar,.side,.save{display:none}#main{padding:0}}
+</style></head>
+<body>
+<a class="skip" href="#v">Asosiy mazmunga o‘tish</a>
+<header class="topbar">
+  <button type="button" class="ib" id="menuBtn" aria-controls="side" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="sr">Menyu</span></button>
+  <div class="brand"><span class="mark" aria-hidden="true">IF</span><span class="bname">Boshqaruv paneli</span></div>
+  <label class="find" id="findBox" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg><span class="sr">Panel bo‘yicha qidirish</span><input id="find" type="search" placeholder="Bo‘lim, sozlama, akkaunt yoki jurnal" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="findList" aria-autocomplete="list"><div id="findList" role="listbox" aria-label="Topilganlar" hidden></div></label>
+  <span class="who" id="who">Yuklanmoqda…</span>
+  <nav class="top"><a class="home" href="./">Bosh sahifa</a></nav>
+</header>
+<div class="shell">
+  <nav class="side" id="side" aria-label="Panel bo‘limlari" hidden></nav>
+  <div class="shade" id="shade" hidden></div>
+  <main id="main">
+    <div id="gate" hidden class="gate">Bu sahifa moderator va adminlar uchun. Avval <a href="./">asosiy saytda</a> kiring (Telegram yoki e-mail), so‘ng shu sahifani yangilang.</div>
+    <div id="app" hidden>
+      <div class="vhead"><div><h1 id="vt" tabindex="-1"></h1><p id="vd"></p></div><div id="va" class="row"></div></div>
+      <p id="msg" role="status" aria-live="polite"></p>
+      <section id="v" tabindex="-1"></section>
+    </div>
+  </main>
+</div>
+<dialog id="dlg" aria-labelledby="dlgT"><form method="dialog"><h2 id="dlgT"></h2><div id="dlgB"></div><div class="row end"><button class="b" value="no" id="dlgN">Bekor qilish</button><button class="b pri" value="yes" id="dlgY">Tasdiqlash</button></div></form></dialog>
+<div id="tip" role="tooltip" hidden></div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha512-/zF4EnnY9NQRDrH0giDkoe7tY1Oo0sUVeOJ2Wz+okK1DOIJKzB7dCVBXMiYilxz9J9VJQHj+CBPYZhED2aTdqQ==" crossorigin="anonymous"></script>
+<script>
+"use strict";
+/* Boshqaruv paneli. Every module fills VIEWS[key]; the menu is MENU (10-menu.js). All writes go through functions or row policies of the
+   database, which check the role again: hiding a page here protects nothing by itself. User text is always printed through esc(). */
+const BUILD = {"langs":[{"c":"uz","n":"O‘zbekcha (lotin)","tag":"uz-Latn","b":"","lines":0,"same":0,"guides":0,"seo":true},{"c":"uzc","n":"Ўзбекча (кирилл)","tag":"uz-Cyrl","b":"uz","lines":0,"same":0,"guides":0,"seo":false},{"c":"uzn","n":"Özbekça (yangi alifbo)","tag":"uz-Latn","b":"uz","lines":0,"same":0,"guides":0,"seo":false},{"c":"kaa","n":"Qaraqalpaqsha","tag":"kaa","b":"uz","lines":0,"same":0,"guides":0,"seo":false},{"c":"ru","n":"Русский","tag":"ru","b":"","lines":0,"same":0,"guides":0,"seo":true},{"c":"en","n":"English","tag":"en","b":"","lines":0,"same":0,"guides":0,"seo":true},{"c":"tr","n":"Türkçe","tag":"tr","b":"en","lines":3506,"same":13,"guides":33,"seo":true},{"c":"kk","n":"Қазақша","tag":"kk","b":"ru","lines":3506,"same":2,"guides":33,"seo":true},{"c":"ky","n":"Кыргызча","tag":"ky","b":"ru","lines":3506,"same":2,"guides":33,"seo":true},{"c":"tk","n":"Türkmençe","tag":"tk","b":"ru","lines":3506,"same":17,"guides":33,"seo":true},{"c":"tg","n":"Тоҷикӣ","tag":"tg","b":"ru","lines":3506,"same":2,"guides":33,"seo":true},{"c":"zh","n":"中文（简体）","tag":"zh-Hans","b":"en","lines":3506,"same":2,"guides":33,"seo":true},{"c":"ja","n":"日本語","tag":"ja","b":"en","lines":3506,"same":6,"guides":33,"seo":true},{"c":"ko","n":"한국어","tag":"ko","b":"en","lines":3506,"same":4,"guides":33,"seo":true},{"c":"fr","n":"Français","tag":"fr","b":"en","lines":3506,"same":75,"guides":33,"seo":true},{"c":"de","n":"Deutsch","tag":"de","b":"en","lines":3506,"same":49,"guides":33,"seo":true},{"c":"it","n":"Italiano","tag":"it","b":"en","lines":3506,"same":40,"guides":33,"seo":true},{"c":"es","n":"Español","tag":"es","b":"en","lines":3506,"same":15,"guides":33,"seo":true},{"c":"pt","n":"Português","tag":"pt","b":"en","lines":3506,"same":22,"guides":33,"seo":true},{"c":"ar","n":"العربية","tag":"ar","b":"en","lines":3506,"same":4,"guides":33,"seo":true},{"c":"fa","n":"فارسی","tag":"fa","b":"en","lines":3506,"same":6,"guides":33,"seo":true}],"guides":33,"tabs":[["Shaxsiy",[["my","Mening sahifam"]]],["Jurnallar",[["j","Katalog"],["k","Tekshiruv"],["q","Qarorlar"],["pl","Nashr rejasi"],["b","Bazalar va OAK talablari"]]],["Daraja va unvon",[["dr","Ilmiy darajalar"],["un","Ilmiy unvonlar"],["kg","Ilmiy kengashlar"]]],["Imkoniyatlar",[["us","Ustama (1030)"],["gr","Grantlar"],["kf","Konferensiyalar"],["ex","Akademik almashinuv"]]],["Tahlil",[["dp","OTM paneli"],["sc","Ilmiy salohiyat"],["rk","OTM reytingi"]]],["Ma’lumot",[["a","Qo‘llanmalar"],["l","Qonunchilik"],["n","Yangiliklar"]]]],"sal":{"DG":{"dp":["DSc + professor","DSc + профессор","DSc + professor"],"dd":["DSc + dotsent yoki katta ilmiy xodim","DSc + доцент или с. н. с.","DSc + docent or senior researcher"],"d":["DSc","DSc","DSc"],"du":["DSc + ilmiy unvon","DSc + учёное звание","DSc + academic title"],"pp":["PhD yoki professor","PhD или профессор","PhD or professor"],"pd":["PhD + dotsent yoki katta ilmiy xodim","PhD + доцент или с. н. с.","PhD + docent or senior researcher"],"po":["PhD yoki dotsent / katta ilmiy xodim","PhD или доцент / с. н. с.","PhD or docent / senior researcher"],"pu":["PhD + ilmiy unvon","PhD + учёное звание","PhD + academic title"],"p":["PhD yoki ilmiy unvon","PhD или учёное звание","PhD or academic title"],"n2":["Darajasiz, tajriba 2 yildan ortiq","Без степени, стаж более 2 лет","No degree, over 2 years' experience"],"n0":["Darajasiz, tajriba 2 yilgacha","Без степени, стаж до 2 лет","No degree, up to 2 years' experience"],"":["—","—","—"]},"SAL233":[[["Institut direktori","Директор института","Institute director"],[["dp",11.089],["dd",10.6],["pp",10.189]]],[["Direktorning ilmiy ishlar bo‘yicha o‘rinbosari, filial direktori","Зам. директора по науке, директор филиала","Deputy director for research, branch director"],[["dp",10.034],["dd",9.52],["p",8.748]]],[["Ilmiy kotib, laboratoriya (bo‘lim) mudiri","Учёный секретарь, зав. лабораторией (отделом)","Scientific secretary, head of laboratory"],[["d",9.983],["pd",9.365],["po",9.082]]],[["Filial direktorining ilmiy ishlar bo‘yicha o‘rinbosari","Зам. директора филиала по науке","Branch deputy director for research"],[["dp",9.52],["pd",9.082],["po",8.413]]],[["Bosh ilmiy xodim","Главный научный сотрудник","Chief researcher"],[["dp",9.52],["dd",8.954],["d",8.542]]],[["Yetakchi ilmiy xodim","Ведущий научный сотрудник","Leading researcher"],[["du",8.053],["d",7.539],["p",6.87]]],[["Katta ilmiy xodim","Старший научный сотрудник","Senior researcher"],[["pu",7.024],["p",6.612],["n2",6.046]]],[["Kichik ilmiy xodim","Младший научный сотрудник","Junior researcher"],[["p",6.201],["n2",5.789],["n0",5.377]]],[["Stajer-tadqiqotchi","Стажёр-исследователь","Trainee researcher"],[["",4.76]]]],"OTM25":[[["Stajyor-o‘qituvchi","Стажёр-преподаватель","Trainee lecturer"],6745.1],[["Assistent-o‘qituvchi","Ассистент","Assistant lecturer"],7620.1],[["Katta o‘qituvchi","Старший преподаватель","Senior lecturer"],8568.1],[["Katta o‘qituvchi, PhD","Старший преподаватель, PhD","Senior lecturer, PhD"],9370.2],[["Dotsent (v. b.), PhD","Доцент (и. о.), PhD","Acting docent, PhD"],9953.6],[["Dotsent, PhD","Доцент, PhD","Docent, PhD"],10682.8],[["Dotsent, DSc","Доцент, DSc","Docent, DSc"],11412],[["Professor, PhD","Профессор, PhD","Professor, PhD"],12688.1],[["Professor, DSc","Профессор, DSc","Professor, DSc"],13490.2],[["Kafedra mudiri, PhD yoki dotsent","Зав. кафедрой, PhD или доцент","Head of chair, PhD or docent"],13271.4],[["Kafedra mudiri, DSc yoki professor","Зав. кафедрой, DSc или профессор","Head of chair, DSc or professor"],14146.5],[["Dekan o‘rinbosari","Заместитель декана","Deputy dean"],9953.6],[["Dekan o‘rinbosari, PhD yoki dotsent","Зам. декана, PhD или доцент","Deputy dean, PhD or docent"],12104.7],[["Dekan o‘rinbosari, DSc yoki professor","Зам. декана, DSc или профессор","Deputy dean, DSc or professor"],12688.1],[["Dekan","Декан","Dean"],11412],[["Dekan, PhD yoki dotsent","Декан, PhD или доцент","Dean, PhD or docent"],12688.1],[["Dekan, DSc yoki professor","Декан, DSc или профессор","Dean, DSc or professor"],13490.2],[["Prorektor","Проректор","Vice-rector"],12396.4],[["Prorektor, PhD yoki dotsent","Проректор, PhD или доцент","Vice-rector, PhD or docent"],13490.2],[["Prorektor, DSc yoki professor","Проректор, DSc или профессор","Vice-rector, DSc or professor"],14219.4],[["Rektor, PhD yoki dotsent","Ректор, PhD или доцент","Rector, PhD or docent"],14438.2],[["Rektor, DSc yoki professor","Ректор, DSc или профессор","Rector, DSc or professor"],15021.5]]}};   // counted by scripts/build_web.mjs from the sources: languages, sections, salary tables
+const C = window.ATLAS_CONFIG || {};
+const sb = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey, { auth: { persistSession: true } });
+try { const t = localStorage.getItem("oakTheme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+const $ = s => document.querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const FIELDS = { ip: "ISSN (bosma)", ie: "ISSN (elektron)", site: "Sayt", em: "E-mail", pub: "Nashriyot", apc: "APC turi", usd: "APC (USD)", q: "Kvartil", f: "Chastota (son/yil)", rv: "Taqriz turi", guide: "Yo‘riqnoma URL", n: "Nomi", ne: "Nomi (EN)" };
+const PLAN_NAMES = { anon: "Akkauntsiz", free: "Free", plus: "Plus", pro: "Pro", org: "Corporative", ent: "Enterprise" };
+let ROLE = null, USER = null, TAB = "", NAMES = {};
+const VIEWS = {}, CACHE = {};
+const ok = r => { if (r.error) throw r.error; return r.data; };
+const rpc = async (f, a) => ok(await sb.rpc(f, a));
+const msg = (t, err) => { const m = $("#msg"); m.textContent = t || ""; m.className = err ? "err" : ""; if (t && m.getBoundingClientRect().top < 60) window.scrollTo({ top: 0 }); };
+
+/* ---- numbers and dates: one form everywhere */
+const som = n => n == null || n === "" ? "—" : String(Math.round(+n)).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
+const fmtN = n => som(n || 0), fmtB = b => b >= 1e9 ? (b / 1e9).toFixed(1).replace(".", ",") + " GB" : (b / 1e6).toFixed(0) + " MB";
+const dmy = s => String(s || "").replace(/^(\d{4})-(\d{2})-(\d{2}).*$/, "$3.$2.$1");
+const TZ = "Asia/Tashkent", today = () => new Date().toLocaleDateString("sv-SE", { timeZone: TZ });
+const dt = s => { if (!s) return "—"; const d = new Date(s); return isNaN(d) ? "—" : dmy(d.toLocaleDateString("sv-SE", { timeZone: TZ })) + " " + d.toLocaleTimeString("ru-RU", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }); };
+const ago = s => { const m = Math.round((Date.now() - new Date(s)) / 60000); return !s || isNaN(m) ? "—" : m < 2 ? "hozirgina" : m < 60 ? m + " daqiqa oldin" : m < 1440 ? Math.round(m / 60) + " soat oldin" : Math.round(m / 1440) + " kun oldin"; };
+const land = c => { try { return new Intl.DisplayNames(["uz"], { type: "region" }).of(c) || c; } catch (e) { return c; } };
+const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+const numOrNull = v => { v = String(v ?? "").replace(/[\s\u00a0]/g, ""); if (v === "") return null; if (!/^\d{1,9}$/.test(v)) throw new Error("Butun son kiriting: " + v); return Number(v); };
+
+/* ---- journals by id */
+const jlink = id => `<a href="./#j-${encodeURIComponent(id)}" target="_blank" rel="noopener">${esc(NAMES[id] || id)}</a>`;
+async function names(ids) {
+  const need = [...new Set(ids)].filter(i => i && !NAMES[i]);
+  for (let k = 0; k < need.length; k += 100) ok(await sb.from("journals").select("id,n").in("id", need.slice(k, k + 100))).forEach(r => NAMES[r.id] = r.n);
+}
+async function resolveJournal(q) {
+  q = q.trim(); const iss = q.toUpperCase().replace(/[^0-9X]/g, ""), a = iss.slice(0, 4) + "-" + iss.slice(4);
+  const r = iss.length === 8 ? ok(await sb.from("journals").select("id,n").or(`ip.eq.${a},ie.eq.${a}`).limit(1)) : ok(await sb.from("journals").select("id,n").eq("id", q).limit(1));
+  return r[0] || null;
+}
+const currentValue = async (jid, f) => { const r = ok(await sb.from("journals").select("data").eq("id", jid).maybeSingle()); return r ? (r.data || {})[f] ?? null : null; };
+function parseVal(v) { v = v.trim(); if (v === "") return null; if (/^-?\d+(\.\d+)?$/.test(v)) return Number(v); try { if (/^[\[{"]/.test(v)) return JSON.parse(v); } catch (e) {} return v; }
+
+/* ---- parts used by several pages */
+const ICON = { ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16 9.5"/></svg>', warn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 22 20.5H2z"/><path d="M12 10v4.5M12 17.4v.1"/></svg>' };
+const st = (k, t) => `<span class="st ${k}">${esc(t)}</span>`;
+const empty = (h, t) => `<div class="card empty"><b>${esc(h)}</b>${esc(t || "")}</div>`;
+const table = (head, rows, o = {}) => `<div class="tw" tabindex="0" role="region" aria-label="${esc(o.label || "Jadval")}"><table${o.cls ? ` class="${o.cls}"` : ""}>${o.cap ? `<caption>${esc(o.cap)}</caption>` : ""}<thead><tr>${head.map(h => Array.isArray(h) ? `<th scope="col" class="num">${esc(h[0])}</th>` : `<th scope="col">${h ? esc(h) : '<span class="sr">Amal</span>'}</th>`).join("")}</tr></thead><tbody>${rows.join("") || `<tr><td colspan="${head.length}" class="mute">${esc(o.none || "Yozuv yo‘q")}</td></tr>`}</tbody></table></div>`;
+const bar = (n, max, c) => `<span class="bar" aria-hidden="true"><i style="width:${max ? Math.min(100, Math.round(100 * n / max)) : 0}%${c ? `;background:${c}` : ""}"></i></span>`;
+/* columns over time: [{x, label, parts:[number…]}]; colours belong to the parts, a table of the same numbers is always under the chart */
+function columns(D, o) {
+  const sum = d => d.parts.reduce((a, b) => a + b, 0), mx = Math.max(1, ...D.map(sum)), H = o.head;
+  return `<div class="cols" role="img" aria-label="${esc(o.label)}"><div class="ax"><span>${fmtN(mx)}</span><span>0</span></div>
+    <div class="pl">${D.map(d => `<i data-tip="${esc(d.label + ": " + (d.parts.length > 1 ? d.parts.map((p, i) => H[i + 1] + " " + fmtN(p)).join(", ") : fmtN(d.parts[0])))}">${d.parts.map((p, i) => p ? `<u style="height:${(100 * p / mx).toFixed(1)}%${o.colors ? `;background:${o.colors[i]}` : ""}"></u>` : "").reverse().join("")}</i>`).join("")}</div>
+    <div class="xl"><span>${esc(D[0]?.x || "")}</span><span>${esc(D[D.length - 1]?.x || "")}</span></div></div>
+    ${o.bare ? "" : `<details class="tv"><summary>Raqamlar jadvali</summary>${table(H.map((h, i) => i ? [h] : h), D.slice().reverse().map(d => `<tr><th scope="row">${esc(d.label)}</th>${d.parts.map(p => `<td class="num">${fmtN(p)}</td>`).join("")}</tr>`), { label: o.label })}</details>`}`;
+}
+/* a question in the page's own window; resolves true only after the confirm button */
+function ask(title, html, yes, red) {
+  const d = $("#dlg"); $("#dlgT").textContent = title; $("#dlgB").innerHTML = html || ""; const y = $("#dlgY"); y.textContent = yes || "Tasdiqlash"; y.className = "b " + (red ? "red" : "pri");
+  return new Promise(res => { d.returnValue = ""; d.onclose = () => res(d.returnValue === "yes"); d.showModal(); (red ? $("#dlgN") : y).focus(); });
+}
+const csv = (name, head, rows) => { const q = v => { let x = String(v ?? ""); if (/^[=+\-@\t\r]/.test(x)) x = "'" + x; return `"${x.replace(/"/g, '""')}"`; };   // no spreadsheet formulas
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + [head, ...rows].map(r => r.map(q).join(",")).join("\n")], { type: "text/csv" })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+
+/* Several changes, one decision: fields with data-f are compared with their first value; the bar shows how many differ, says what will
+   change and saves them in order. o: {root, what(el) → name, read(el) → value, show(el, value) → text, save(changes) → message, note(changes) → html} */
+function saver(o) {
+  const val = el => el.type === "checkbox" ? el.checked : el.value, F = $$("[data-f]", o.root); F.forEach(el => el._was = val(el));
+  const box = document.createElement("div"); box.className = "save"; box.hidden = true; box.innerHTML = `<b role="status"></b><button type="button" class="b">Bekor qilish</button><button type="button" class="b pri">Saqlash</button>`; o.root.append(box);
+  const [no, yes] = $$("button", box), changed = () => F.filter(el => val(el) !== el._was);
+  const mark = () => { const n = changed(); F.forEach(el => el.classList.toggle("dirty", n.includes(el))); box.hidden = !n.length; $("b", box); box.querySelector("b").textContent = n.length + " ta o‘zgarish saqlanmagan"; DIRTY = n.length > 0; };
+  o.root.addEventListener("input", mark); o.root.addEventListener("change", mark);
+  no.onclick = () => { F.forEach(el => { if (el.type === "checkbox") el.checked = el._was; else el.value = el._was; el.dispatchEvent(new Event("change", { bubbles: true })); }); mark(); };
+  yes.onclick = async () => {
+    const L = changed(); try { L.forEach(el => o.read(el)); } catch (e) { return msg(e.message, true); }
+    const sh = (el, v) => esc(o.show ? o.show(el, v) : v === true ? "yoqilgan" : v === false ? "o‘chirilgan" : v === "" ? "bo‘sh" : v);
+    if (!await ask("O‘zgarishlarni saqlash", `<div class="rows">${L.map(el => `<div><span class="g">${esc(o.what(el))}</span><span><s class="mute">${sh(el, el._was)}</s> → <b>${sh(el, val(el))}</b></span></div>`).join("")}</div>${o.note ? o.note(L) : ""}`, "Saqlash")) return;
+    yes.disabled = true;
+    try { const t = await o.save(L); DIRTY = false; await show(TAB, true); msg(t || "Saqlandi. O‘zgarish audit jurnaliga yozildi."); } catch (e) { msg(e.message || String(e), true); } finally { yes.disabled = false; }
+  };
+  return { mark };
+}
+let DIRTY = false;
+/* ---- menu, addresses (#reports), search across pages and settings ---- */
+const I = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+/* [key, name, what the page is for, icon, admin only] */
+const MENU = [
+  ["", [["home", "Umumiy holat", "Sayt holati, kutilayotgan ishlar va so‘nggi 30 kunlik faollik", I('<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/>')],
+    ["sys", "Tizim holati", "Rejali ishlar, ma’lumotlar yangiligi, bugungi yuklama, tekshiruvlar va Telegram bot", I('<path d="M4 5h16v6H4zM4 13h16v6H4z"/><path d="M7.5 8h.1M7.5 16h.1M11 8h6M11 16h6"/>'), 1]]],
+  ["Moderatsiya", [
+    ["reports", "Xato hisobotlari", "Foydalanuvchilar yuborgan xatolar: manbani tekshirib, tuzatishni qo‘llang yoki rad eting", I('<path d="M5 21V4h11l-2 4 2 4H5"/>')],
+    ["exp", "Mualliflar tajribasi", "Jurnal bilan ishlash tajribasi haqidagi yozuvlar: chop etishdan oldin tasdiqlanadi", I('<path d="M4 5h16v11H9l-5 4z"/>')],
+    ["req", "Jurnal so‘rovlari", "Katalogga qo‘shish so‘ralgan jurnallar", I('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>')],
+    ["eds", "Tahririyatlar", "Jurnal tahririyati nomidan ishlashni so‘raganlar: dalilni ko‘rib, tasdiqlang yoki rad eting", I('<path d="M4 20V6l8-3 8 3v14M9 20v-6h6v6M8 9h2M14 9h2"/>')],
+    ["calls", "Grant va konferensiyalar", "Avtomatik yig‘ilgan e’lonlar: manbalar holati va keraksiz yozuvni saytdan yashirish", I('<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h5"/>')],
+    ["edit", "Tuzatish kiritish", "Bitta jurnalning bitta maydonini manba bilan o‘zgartirish. Keyingi sinxronlashda saytga chiqadi", I('<path d="M4 20h4L19 9l-4-4L4 16z"/>')],
+    ["verify", "Tekshirilgan belgisi", "Besh bandi tekshirilgan jurnalga belgi qo‘yish", I('<path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6z"/><path d="m9 12 2 2 4-4"/>')],
+    ["ovr", "Faol tuzatishlar", "Qo‘lda kiritilgan va hozir amalda bo‘lgan qiymatlar", I('<path d="M5 7h14M5 12h14M5 17h9"/>')]]],
+  ["Ma’lumotlar", [
+    ["data", "Ma’lumot sifati", "OAK ro‘yxatidagi jurnallarda qaysi maydonlar to‘ldirilgan, qaysilari bo‘sh", I('<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>')],
+    ["risk", "Halollik hisoboti", "Yopiq: kengashlar va qaytarib olingan maqolalar bog‘lanishi", I('<path d="M12 3.5 22 20.5H2z"/><path d="M12 10v4.5M12 17.4v.1"/>'), 1]]],
+  ["Sayt boshqaruvi", [
+    ["ref", "Hisob ko‘rsatkichlari", "Eng kam ish haqi (MHTEKM), bazaviy hisoblash miqdori (BHM) va OTM maoshlari indeksi: saytdagi maosh va yig‘imlar shulardan hisoblanadi", I('<path d="M5 4h14v16H5zM8.5 8h7M8.5 12h2M13.5 12h2M8.5 16h2M13.5 16h2"/>'), 1],
+    ["langs", "Tillar", "Interfeys tillarini yoqish va o‘chirish, tarjima qamrovi", I('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'), 1],
+    ["site", "Bo‘limlar va e’lon", "Sayt bo‘limlarini vaqtincha yopish va sahifa tepasidagi e’lon", I('<path d="M4 5h16v14H4zM4 10h16M10 10v9"/>'), 1],
+    ["limits", "Cheklovlar", "Ro‘yxat, qidiruv, API va himoya chegaralari, aksiya muddati", I('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'), 1]]],
+  ["Akkaunt va to‘lov", [
+    ["users", "Foydalanuvchilar", "Akkauntlar, ularning roli va tarifi", I('<circle cx="9" cy="8" r="3.5"/><path d="M3 20c.6-4 3-6 6-6s5.4 2 6 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c1.7.8 2.7 2.6 3 5"/>'), 1],
+    ["pay", "Tariflar va narxlar", "Tarif limitlari, narxlar va sotuvdagi mahsulotlar", I('<path d="M3 7h18v11H3zM3 11h18M7 15h4"/>'), 1],
+    ["money", "To‘lovlar", "Tarifli akkauntlar, to‘lovlar va buyurtmalar", I('<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5h4.5a2 2 0 0 1 0 4H10"/>'), 1],
+    ["keys", "API kalitlari", "Berilgan kalitlar va ularning oxirgi ishlatilishi", I('<circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l3 3"/>'), 1]]],
+  ["Tahlil", [
+    ["activity", "Foydalanuvchilar faolligi", "Kim, qachon, nimani ochdi, qidirdi va yuklab oldi", I('<path d="M3 12h4l3-8 4 16 3-8h4"/>'), 1],
+    ["stats", "Foydalanish", "Nimalar ochiladi va qidiriladi, akkauntlar qayergacha boradi", I('<path d="M4 19 9 12l4 3 7-9"/>')],
+    ["visits", "Tashriflar", "Cloudflare hisobi: sahifa ko‘rishlar, odamlar va robotlar, jurnal sahifalari yuklamasi", I('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'), 1],
+    ["audit", "Audit jurnali", "Kim, qachon, nimani o‘zgartirgan", I('<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7M9 8h3"/>')]]]];
+const PAGES = MENU.flatMap(g => g[1]), pageOf = k => PAGES.find(p => p[0] === k), can = k => { const p = pageOf(k); return !!p && (!p[4] || ROLE === "admin"); };
+function drawMenu() {
+  $("#side").innerHTML = MENU.map(([g, L]) => { const V = L.filter(p => can(p[0])); return V.length ? (g ? `<h2>${g}</h2>` : "") + V.map(([k, n, , ic]) => `<button type="button" data-t="${k}">${ic}<span>${n}</span><span class="n" data-n="${k}" hidden></span></button>`).join("") : ""; }).join("");
+}
+function counts(t) { for (const [k, n] of [["reports", t.reports], ["exp", t.experiences], ["req", t.requests], ...("editors" in t ? [["eds", t.editors]] : [])]) { const e = document.querySelector(`[data-n="${k}"]`); if (e) { e.hidden = !n; e.innerHTML = n ? `${n}<span class="sr"> ta kutmoqda</span>` : ""; } } }
+function side(open) { const s = $("#side"), b = $("#menuBtn"); s.classList.toggle("open", open); $("#shade").hidden = !open; b.setAttribute("aria-expanded", String(open)); $("#main").inert = open; if (open) (s.querySelector("[aria-current]") || s.querySelector("button")).focus(); }
+
+async function show(t, force) {
+  if (!can(t)) t = "home";
+  if (DIRTY && !force && !await ask("Saqlanmagan o‘zgarishlar bor", "Sahifadan chiqilsa, ular yo‘qoladi.", "Chiqish", true)) { if (TAB) history.replaceState(null, "", "#" + TAB); return; }
+  DIRTY = false;
+  if (t !== TAB) $("#v").textContent = "";   /* a tab that fails must not leave the previous tab's content under its name */
+  const moved = t !== TAB && TAB; TAB = t; msg("");
+  const p = pageOf(t); $("#vt").textContent = p[1]; $("#vd").textContent = p[2]; $("#va").textContent = ""; document.title = p[1] + " — Boshqaruv paneli";
+  $$("#side button").forEach(b => b.dataset.t === t ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  if (location.hash.slice(1).split("&")[0] !== t) history.pushState(null, "", "#" + t);
+  const v = $("#v"); v.setAttribute("aria-busy", "true"); if (!v.innerHTML) v.innerHTML = `<p class="mute">Yuklanmoqda…</p>`;
+  if (moved && !force) { window.scrollTo(0, 0); $("#vt").focus({ preventScroll: true }); }
+  try { await VIEWS[t](); } catch (e) { if (TAB === t) { v.innerHTML = `<div class="card empty"><b>Ma’lumot olinmadi</b>${esc(e.message || e)}<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="b" data-again>Qayta urinish</button></div></div>`; } }
+  if (TAB === t) v.removeAttribute("aria-busy");
+}
+const param = k => new URLSearchParams(location.hash.slice(1).split("&").slice(1).join("&")).get(k);
+const go = (t, q) => { const h = "#" + t + (q ? "&" + q : ""); if (location.hash !== h) history.pushState(null, "", h); return show(t); };
+window.addEventListener("popstate", () => { const k = location.hash.slice(1).split("&")[0] || "home"; if (ROLE) show(k); });
+window.addEventListener("beforeunload", e => { if (DIRTY) e.preventDefault(); });
+
+/* search: pages, settings, accounts, journals (a journal opens its correction page) */
+const likeQ = q => "%" + q.replace(/[\\%_]/g, "\\$&") + "%";
+async function findJournals(q) {
+  const iss = /^[\dxX][\d\s-]{6,8}[\dxX]$/.test(q) ? await resolveJournal(q) : null, L = iss ? [iss] : ok(await sb.from("journals").select("id,n,ip,ie").ilike("n", likeQ(q)).limit(6));
+  return L.map(j => ({ t: j.n, s: "Jurnal: " + [j.id, j.ip || j.ie].filter(Boolean).join(", "), f: () => go("edit", "j=" + encodeURIComponent(j.id)) }));
+}
+async function findUsers(q) {
+  const s = q.replace(/^@/, ""), R = await Promise.all(["display_name", "telegram_username"].map(c => sb.from("profiles").select("id,display_name,organization,telegram_username").ilike(c, likeQ(s)).limit(5).then(ok)));
+  return [...new Map(R.flat().map(u => [u.id, u])).values()].slice(0, 5).map(u => ({ t: u.display_name || "ism yozilmagan", s: "Akkaunt: " + [u.telegram_username && "@" + u.telegram_username, u.organization].filter(Boolean).join(", "), f: () => go("users", "u=" + u.id) }));
+}
+let FIND = [], FI = -1;
+async function findAll(q) {
+  const w = q.toLowerCase().replace(/[‘’'`]/g, "").split(/\s+/).filter(Boolean), hit = s => { s = s.toLowerCase().replace(/[‘’'`]/g, ""); return w.every(x => s.includes(x)); };
+  const P = PAGES.filter(p => can(p[0]) && hit(p[1] + " " + p[2])).map(p => ({ t: p[1], s: p[2], f: () => show(p[0]) }));
+  const S = ROLE === "admin" ? (await settings()).filter(x => hit(x.label + " " + x.key)).map(x => ({ t: x.label, s: "Cheklovlar: " + x.key, f: async () => { await show("limits"); const e = document.querySelector(`[data-key="${x.key}"]`); if (e) { e.scrollIntoView({ block: "center" }); e.focus(); } } })) : [];
+  const [J, U] = q.length < 3 ? [[], []] : await Promise.all([findJournals(q).catch(() => []), ROLE === "admin" ? findUsers(q).catch(() => []) : []]);
+  return [...P, ...U, ...S.slice(0, 6), ...J].slice(0, 16);
+}
+function drawFind() { const l = $("#findList"), i = $("#find"), o = FIND.length > 0; l.hidden = !i.value.trim(); i.setAttribute("aria-expanded", String(!l.hidden)); l.innerHTML = FIND.map((x, k) => `<div role="option" id="fo${k}" data-k="${k}" aria-selected="${k === FI}">${esc(x.t)}<small>${esc(x.s)}</small></div>`).join("") || `<div class="mute" style="padding:8px 10px">Topilmadi</div>`; if (o && FI >= 0) i.setAttribute("aria-activedescendant", "fo" + FI); else i.removeAttribute("aria-activedescendant"); }
+function pick(k) { const x = FIND[k]; if (!x) return; $("#find").value = ""; FIND = []; FI = -1; drawFind(); x.f(); }
+$("#find").addEventListener("input", async e => { const q = e.target.value.trim(); FI = 0; if (q.length > 2) await new Promise(r => setTimeout(r, 220)); if (e.target.value.trim() !== q) return; const r = q ? await findAll(q).catch(() => []) : []; if (e.target.value.trim() !== q) return; FIND = r; drawFind(); });
+$("#find").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); pick(FI); } else if (e.key === "Escape") { e.target.value = ""; FIND = []; drawFind(); } else if (/^Arrow(Down|Up)$/.test(e.key) && FIND.length) { e.preventDefault(); FI = (FI + (e.key === "ArrowDown" ? 1 : FIND.length - 1)) % FIND.length; drawFind(); } });
+$("#findList").addEventListener("mousedown", e => { const o = e.target.closest("[data-k]"); if (o) { e.preventDefault(); pick(+o.dataset.k); } });
+$("#find").addEventListener("blur", () => { $("#findList").hidden = true; $("#find").setAttribute("aria-expanded", "false"); });
+
+/* one listener for clicks: the open page's own handler first (CLICK[tab]) */
+const CLICK = {};
+document.addEventListener("click", async e => {
+  const t = e.target.closest("button,[data-go]"); if (!t || t.closest("#dlg,.save")) return;
+  try {
+    if (t.id === "menuBtn") return side(t.getAttribute("aria-expanded") !== "true");
+    if (t.closest("#side")) { side(false); return await go(t.dataset.t); }
+    if (t.hasAttribute("data-again")) return await show(TAB, true);
+    if (t.dataset.go) { e.preventDefault(); const [k, q] = t.dataset.go.split("?"); return await go(k, q); }
+    if (CLICK[TAB]) await CLICK[TAB](t, e);
+  } catch (err) { msg(err.message || String(err), true); }
+});
+$("#shade").addEventListener("click", () => side(false));
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#side").classList.contains("open")) { side(false); $("#menuBtn").focus(); } });
+const narrow = window.matchMedia("(max-width:1000px)"), fit = () => { $("#menuBtn").hidden = !narrow.matches || !ROLE; if (!narrow.matches && $("#side").classList.contains("open")) side(false); }; narrow.addEventListener("change", fit);
+/* the value of a bar under the pointer */
+document.addEventListener("pointerover", e => { const b = e.target.closest && e.target.closest("[data-tip]"), p = $("#tip"); if (!b) { p.hidden = true; return; } p.textContent = b.dataset.tip; p.hidden = false; const r = b.getBoundingClientRect(), w = p.offsetWidth; p.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px"; p.style.top = Math.max(8, r.top - p.offsetHeight - 6) + "px"; });
+/* ---- first screen: one sentence on the state of the site, what waits for a person, 30 days of use, the catalogue, amounts in force ---- */
+const settings = async fresh => (CACHE.set && !fresh) ? CACHE.set : CACHE.set = ok(await sb.from("settings").select("*").order("grp").order("sort"));
+const REF_N = { mhtekm: "Eng kam ish haqi (MHTEKM)", bhm: "Bazaviy hisoblash miqdori (BHM)", otm_idx: "OTM maoshlari indeksi" };
+const refShow = (k, v) => k === "otm_idx" ? String(+v).replace(".", ",") + " %" : som(v) + " so‘m";
+const KINDS = { open_journal: "Jurnal oynasi ochildi", search: "Qidiruv", export: "Fayl yuklab olindi", appearance: "Ko‘rinish o‘zgartirildi", recommend: "Jurnal tavsiyasi", tool: "Yangi vositalar", dept: "Kafedra paneli", refs_check: "Adabiyotlar tekshiruvi", works_import: "Ishlar ORCID yoki DOI bo‘yicha olindi", works_check: "Nashrlar tekshirildi", dossier_make: "Dosye tuzildi", dossier_check: "Dosye kod bilan ochildi", sub_add: "Topshirish yozuvi qo‘shildi", cal_on: "Kalendar yoqildi", state_on: "Saqlash yoqildi", plan_open: "Tarif oynasi ochildi", lang: "Interfeys tili", smoke_test: "Texnik sinov" };
+/* pure: what the numbers say needs attention → [{k: bad|warn, t, s, go}]; o — admin_overview(), x — {today, promo, refs (rows of ref_values), notice, now} */
+function findings(o, x) {
+  const A = [], c = o.catalog || {}, m = o.monitor, age = c.lastChecked ? days(c.lastChecked.slice(0, 10), x.today) : null;
+  if (m && !m.ok) A.push({ k: "bad", t: "Sayt tekshiruvidan o‘tmagan: " + (m.failed || []).length + " ta", s: (m.failed || []).map(f => Array.isArray(f) ? f[0] : f.name || f).join("; ") });
+  if (m && m.at && x.now - Date.parse(m.at) > 6 * 36e5) A.push({ k: "warn", t: "Avtomatik tekshiruv 6 soatdan beri ishlamagan", s: "Oxirgisi: " + dt(m.at) });
+  if (age != null && age > 9 && !((x.sys || {}).jobs || []).some(j => j.job === "sync" && j.at)) A.push({ k: "warn", t: `Katalog ${age} kundan beri yangilanmagan`, s: "Haftalik sinxronlash dushanba kuni yuradi. GitHub Actions holatini tekshiring" });
+  for (const k of ["mhtekm", "bhm"]) {
+    const n = (x.refs || []).filter(r => r.key === k && r.since > x.today).sort((a, b) => a.since < b.since ? -1 : 1)[0], r = (o.ref || {})[k];
+    if (n) A.push({ k: "warn", t: `${REF_N[k]} ${dmy(n.since)} dan ${refShow(k, n.value)} bo‘ladi`, s: "Kiritilgan. Sayt shu kuni o‘zi o‘tadi", go: "ref" });
+    else if (r && days(r.d, x.today) > 330) A.push({ k: "warn", t: `${REF_N[k]} ${days(r.d, x.today)} kun oldin o‘zgargan`, s: "Yangi farmon chiqqan bo‘lishi mumkin: rasmiy manbani tekshiring", go: "ref" });
+  }
+  if (x.promo) { const d = days(x.today, x.promo); if (d >= 0 && d <= 14) A.push({ k: "warn", t: d ? `Aksiya ${d} kundan keyin tugaydi (${dmy(x.promo)})` : "Aksiya bugun tugaydi", s: "Keyin to‘lanmagan tariflar Free ga qaytadi", go: "limits" }); }
+  if (x.notice && x.notice.on && x.notice.until && x.notice.until < x.today) A.push({ k: "warn", t: "E’lon muddati tugagan", s: "Saytda ko‘rinmayapti. O‘chirib qo‘ying yoki muddatini uzaytiring", go: "site" });
+  return x.sys ? [...A, ...sysFindings(x.sys, x.now)] : A;
+}
+/* the nearest and the largest of the scheduled jobs in one line each */
+const homeJobs = Y => ["prune", "catalogues"].map(k => ((Y || {}).jobs || []).find(j => j.job === k)).filter(j => j && j.at).map(j => `<div><dt>${j.job === "prune" ? "Tungi tozalash" : "Grant va konferensiyalar"}</dt><dd style="font-size:15px">${ago(j.good || j.at)}<small>${jobState(j)[1].toLowerCase()}</small></dd></div>`).join("");
+VIEWS.home = async function () {
+  const adm = ROLE === "admin";
+  const [o, S, R, N, W, Y] = await Promise.all([rpc("admin_overview"), adm ? settings(true) : [], adm ? sb.from("ref_values").select("*").then(ok) : [], adm ? sb.from("site_config").select("*").then(ok) : [], edsWait(), adm ? rpc("admin_system").catch(() => null) : null]);
+  if (TAB !== "home") return; o.todo.editors = W; counts(o.todo);
+  const set = k => (S.find(x => x.key === k) || {}).value, pr = String(set("promo_until") || ""), promo = /^\d{8}$/.test(pr) ? `${pr.slice(0, 4)}-${pr.slice(4, 6)}-${pr.slice(6)}` : "";
+  const A = findings(o, { today: today(), promo, refs: R, notice: (N.find(x => x.key === "notice") || {}).value, now: Date.now(), sys: Y }), T = o.todo, wait = T.reports + T.experiences + T.requests + T.editors, m = o.monitor, bad = A.some(a => a.k === "bad"), c = o.catalog || {}, ty = c.types || {};
+  const D = o.daily || [], sum = D.reduce((a, d) => a + d.c, 0), half = D.slice(-7).reduce((a, d) => a + d.c, 0), prev = D.slice(-14, -7).reduce((a, d) => a + d.c, 0);
+  const TYPE = { M: "Milliy (OAK)", R: "MDH (OAK)", X: "Xorijiy (OAK)", I: "Xalqaro (Scopus, WoS)" }, row = (n, l, t, s) => `<div><span class="g">${l}<small>${s}</small></span><span class="v">${fmtN(n)}</span><button type="button" class="b sm" data-go="${t}">${n ? "Ko‘rib chiqish" : "Ochish"}</button></div>`;
+  const AC = { setting: "Cheklov", site_config: "Sayt sozlamasi", ref_value: "Hisob ko‘rsatkichi" };
+  $("#v").innerHTML = `
+  <div class="lead ${bad ? "bad" : ""}">${bad ? ICON.warn : ICON.ok}<div><b>${bad ? "Saytda nosozlik bor" : m ? `Sayt ishlayapti: ${m.total} tekshiruvning hammasidan o‘tgan` : "Panel tayyor"}</b><span>${m ? "Oxirgi tekshiruv " + ago(m.at) + ". " : ""}${wait ? `${wait} ta yozuv ko‘rib chiqishni kutmoqda.` : "Kutilayotgan yozuv yo‘q."}</span></div></div>
+  ${A.length ? `<div class="card"><h2>E’tibor bering</h2><div class="rows">${A.map(a => `<div>${st(a.k, a.k === "bad" ? "Nosozlik" : "Eslatma")}<span class="g">${esc(a.t)}<small>${esc(a.s)}</small></span>${a.go ? `<button type="button" class="b sm" data-go="${a.go}">Ochish</button>` : ""}</div>`).join("")}</div></div>` : ""}
+  <div class="grid2">
+    <div class="card"><h2>Ko‘rib chiqish kerak</h2><div class="rows">${row(T.reports, "Xato hisobotlari", "reports", "ochiq yoki qabul qilingan")}${row(T.experiences, "Mualliflar tajribasi", "exp", "tasdiqlanmagan")}${row(T.requests, "Jurnal so‘rovlari", "req", "hal qilinmagan")}${row(T.editors, "Tahririyatlar", "eds", "tasdiqlanmagan")}${row(o.overrides, "Faol tuzatishlar", "ovr", "qo‘lda kiritilgan, amalda")}</div></div>
+    <div class="card"><h2>Katalog</h2><dl class="facts"><div><dt>Versiya</dt><dd>${esc(c.version || "—")}<small>tekshirilgan ${c.lastChecked ? dt(c.lastChecked) : "—"}</small></dd></div><div><dt>Jurnallar</dt><dd>${fmtN(c.total)}<small>OAK ro‘yxati sanasi ${dmy(c.oakDate) || "—"}</small></dd></div>${homeJobs(Y)}</dl>
+      <div class="rows">${Object.keys(TYPE).filter(k => ty[k]).map(k => `<div><span class="g">${TYPE[k]}</span><span style="width:110px">${bar(ty[k], c.total)}</span><span class="v">${fmtN(ty[k])}</span></div>`).join("")}</div></div>
+  </div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h2>So‘nggi 30 kunlik faollik</h2><span class="mute">Jami ${fmtN(sum)} amal; oxirgi 7 kunda ${fmtN(half)}, undan oldingi 7 kunda ${fmtN(prev)}</span></div>
+    ${columns(D.map(d => ({ x: dmy(d.d).slice(0, 5), label: dmy(d.d), parts: [d.c] })), { label: "Kunlik amallar soni", head: ["Sana", "Amallar"] })}
+    <div class="rows">${Object.entries(o.kinds || {}).filter(([k]) => k !== "smoke_test" && k !== "lang").sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, n], _, L) => `<div><span class="g">${esc(KINDS[k] || k)}</span><span style="width:min(220px,30vw)">${bar(n, L[0][1])}</span><span class="v">${fmtN(n)}</span></div>`).join("")}</div>
+    <p class="mute" style="margin-top:12px">Anonim hisob: foydalanuvchi va IP saqlanmaydi.</p></div>
+  <div class="grid2">
+    <div class="card"><h2>Hozir amalda</h2><div class="rows">${Object.entries(o.ref || {}).map(([k, r]) => `<div><span class="g">${REF_N[k]}<small>${dmy(r.d)} dan</small></span><span class="v">${refShow(k, r.v)}</span></div>`).join("")}
+      ${adm ? `<div><span class="g">Aksiya<small>akkaunt tarifni tekin tanlaydi</small></span><span class="v">${promo && promo >= today() ? dmy(promo) + " gacha" : "yo‘q"}</span></div><div><span class="g">Akkauntlar<small>oxirgi haftada qo‘shilgani: ${o.accounts.week}</small></span><span class="v">${fmtN(o.accounts.n)}</span></div><div><span class="g">To‘lovlar, 30 kun<small>faol API kalitlari: ${o.keys}</small></span><span class="v">${som(o.paid30)} so‘m</span></div><div><span class="g">Baza hajmi</span><span class="v">${fmtB(o.db.bytes)}</span></div><div><span class="g">Tizim holati<small>rejali ishlar, yuklama, bot</small></span><button type="button" class="b sm" data-go="sys">Ochish</button></div>` : ""}</div></div>
+    ${adm ? `<div class="card"><h2>Oxirgi o‘zgarishlar</h2><div class="rows">${(o.audit || []).map(a => `<div><span class="g">${esc(auditText(a))}<small>${dt(a.created_at)}</small></span></div>`).join("") || `<p class="mute">Hali o‘zgarish yo‘q.</p>`}</div><p style="margin-top:10px"><button type="button" class="b sm" data-go="audit">Audit jurnali</button></p></div>` : ""}
+  </div>`;
+};
+/* ---- state of the service (admin_system(), 0051): scheduled jobs, published files, the load of the day, the monitor, the bot ---- */
+const JOBN = { prune: ["Muddati o‘tganlarni olib tashlash va himoyalar jadvali", "har kecha 02:37"], catalogues: ["Grantlar, konferensiyalar, Telegram va himoya e’lonlari", "seshanba, payshanba, shanba 03:43"], sync: ["To‘liq yangilash: jurnallar, ko‘rsatkichlar, kengashlar", "dushanba 09:17"],
+  backup: ["Nusxa: akkaunt va moderatsiya yozuvlari", "yakshanba 06:41"], "backup-files": ["Nusxa: yopiq fayllar", "yakshanba 06:41"], "oak-list": ["OAK ro‘yxati o‘zgarganda tez yangilash", "zarur bo‘lganda"], councils: ["Kengashlarni alohida yangilash", "qo‘lda"], "push-table": ["Jadvalga yozishni davom ettirish", "qo‘lda"] };
+const STEPN = { s_fill_missing_issn_site_of_oa: "ISSN va sayt (OpenAlex)", s_unknown_country_and_doubled_is: "mamlakat va takror ISSN", s_enrich_from_openalex_article: "maqolalar soni (OpenAlex)", s_estimate_issues_year_from_cr: "yillik sonlar (Crossref)", s_scopus_serial_title_api_cite: "Scopus ko‘rsatkichlari", s_year_by_year_history_openale: "yillar bo‘yicha tarix",
+  s_openalex_topics_per_journal: "jurnal mavzulari", s_uzbek_institutions_ranking_o: "muassasalar reytingi", s_central_asia_comparison: "Markaziy Osiyo", s_yiat_council_registry_my_oak: "kengashlar reyestri (my.oak.uz)", s_oak_scientific_councils_and: "kengash va himoya e’lonlari (oak.uz)", councils: "kengash va himoya e’lonlari (oak.uz)", s_closed_integrity_report_defe: "halollik hisoboti", s_doaj_submission_facts_fresh: "DOAJ", s_mdpi_official_medians: "MDPI",
+  s_crossref_editorial_timelines: "tahririyat muddatlari (Crossref)", s_exaly_open_metrics_cc_by_sa: "exaly", s_springer_nature_first_decisi: "Springer Nature", s_retraction_watch_crossref_da: "Retraction Watch", s_scientific_capacity_oak_open: "ilmiy salohiyat", s_open_access_policies_jisc_op: "ochiq kirish siyosati (Jisc)", s_national_journals_own_site: "milliy jurnallar saytlari",
+  s_national_sites_open: "milliy jurnallar sayti ochilishi", s_conf_plan: "konferensiyalar rejasi (gov.uz)", s_tg: "Telegram kanallari", s_conf_ext: "konferensiyalar", s_cordis: "CORDIS", s_grants: "grantlar", s_def: "himoyalar jadvali (my.oak.uz)", s_rules: "nizomlar kuzatuvi", s_uzshare_openalex: "O‘zbekiston mualliflari", s_apply_moderator_corrections: "qo‘lda kiritilgan tuzatishlar" };
+/* name → [what it is, oldest age that is still normal, in days, the job that writes it]; the rest are technical copies of the same list */
+const FILEN = { "data.json.gz": ["Jurnallar ro‘yxati", 9, "sync"], "councils.json.gz": ["Ilmiy kengashlar va himoyalar", 5, "catalogues"], "def.json.gz": ["Himoyalar jadvali va kengashlar reytingi", 3, "prune"], "grants.json.gz": ["Grantlar va tanlovlar", 5, "catalogues"], "confx.json.gz": ["Konferensiyalar", 5, "catalogues"], "tg.json.gz": ["Telegram e’lonlari", 5, "catalogues"], "decisions.json.gz": ["OAK qarorlari va e’lonlari", 9, "sync"], "hist.json.gz": ["Yillar bo‘yicha tarix", 9, "sync"], "topics.json.gz": ["Jurnal mavzulari", 9, "sync"], "inst.json.gz": ["Muassasalar", 9, "sync"], "rwdoi.json.gz": ["Qaytarib olingan maqolalar", 9, "sync"], "risk.json.gz": ["Halollik hisoboti (yopiq)", 9, "sync"], "data.tar.gz": ["Yig‘uvchilarning yopiq holati", 5, "catalogues"] };
+/* pure: the last report of a job in one word → [kind, text] */
+const jobState = j => !j.at ? ["off", "Hali xabar bermagan"] : j.ok === false ? ["bad", "Xato bilan tugagan"] : j.late ? ["bad", "Kechikdi"] : (j.failed || []).length ? ["warn", `${j.failed.length} bosqich ishlamadi`] : ["ok", "Bajarildi"];
+/* pure: [kind, text] of a published file by its age */
+const fileState = (at, max, now) => !at ? ["bad", "Yo‘q"] : (now - Date.parse(at)) / 864e5 > max ? ["warn", "Kechikdi"] : ["ok", "Yangi"];
+const stepNames = L => (L || []).map(k => STEPN[k] || k).join(", ");
+/* pure: what of admin_system() needs a person, in the form of findings() */
+function sysFindings(S, now) {
+  const A = [], b = ((S.monitor || {}).info || {}).bot, l = S.load || {};
+  for (const j of S.jobs || []) {
+    const [k, t] = jobState(j), n = (JOBN[j.job] || [j.job])[0]; if (k === "bad") A.push({ k, t: `${n}: ${t.toLowerCase()}`, s: "Oxirgi muvaffaqiyatlisi: " + (j.good ? dt(j.good) : "yozilmagan") + ". Ma’lumot avvalgi holida turadi", go: "sys" });
+    if (k === "warn") A.push({ k, t: `${n}: ${t}`, s: stepNames(j.failed) + ". Bu bosqichlarning avvalgi ma’lumoti saqlangan", go: "sys" });
+  }
+  const late = new Set((S.jobs || []).filter(j => jobState(j)[0] === "bad").map(j => j.job));   // the job is already named above: its files are not repeated
+  const F = S.files || [], old = Object.entries(FILEN).filter(([n, [, max, job]]) => { if (late.has(job)) return false; const f = F.find(x => x.n === n); return n !== "def.json.gz" || f ? fileState(f && f.at, max, now)[0] !== "ok" : false; });
+  if (F.length && old.length) A.push({ k: "warn", t: "Kechikkan ma’lumot: " + old.map(([, [n]]) => n).join(", "), s: "Rejali ishlar jadvalini tekshiring", go: "sys" });
+  const R = S.rules || {}, fresh = (R.log || []).filter(c => now - Date.parse(c.d) < 14 * 864e5);   // a change of the rules stays in sight for two weeks
+  if (fresh.length) A.push({ k: "warn", t: `Nizomlarda o‘zgarish: ${fresh[0].t}${fresh.length > 1 ? ` va yana ${fresh.length - 1} ta` : ""}`, s: "Matnni o‘qib, saytdagi talab va kalkulyatorlarni tekshiring", go: "sys" });
+  if (R.at && now - Date.parse(R.oak_at || 0) > 5 * 864e5) A.push({ k: "warn", t: "OAK hujjatlari 5 kundan beri o‘qilmadi", s: "oak.uz javob bermayapti yoki sahifa tuzilishi o‘zgargan", go: "sys" });
+  if (b && (!b.url || b.pending > 20)) A.push({ k: "bad", t: b.url ? `Telegram botda ${b.pending} ta xabar navbatda turibdi` : "Telegram bot xabar qabul qilmayapti", s: b.err || "«Database & functions» ishi botni qayta ulaydi", go: "sys" });
+  for (const [v, w, n, u] of [[l.db_mb, l.db_warn, "Baza hajmi", "MB"], [l.files_mb, l.files_warn, "Fayllar ombori", "MB"], [l.egress_mb, l.egress_warn, "Bugungi fayllar trafigi", "MB"], [l.calls, l.calls_warn, "Bugungi server chaqiruvlari", "ta"]]) if (w && v >= w) A.push({ k: "warn", t: `${n}: ${som(v)} ${u}`, s: `Ogohlantirish chegarasi ${som(w)} ${u}`, go: "limits?g=warn" });
+  return A.sort((a, b) => (a.k === "warn") - (b.k === "warn"));   // faults first
+}
+/* the state in a column of its own: the names under each other start at one line */
+const stW = (k, t) => `<span class="st ${k} stw">${esc(t)}</span>`;
+const ghRun = u => /^https:\/\/github\.com\//.test(u || "") ? `<a href="${esc(u)}" target="_blank" rel="noopener">GitHub</a>` : "";
+const lawLink = (u, t) => /^https:\/\/(?:lex\.uz|(?:my\.)?oak\.uz)\//.test(u || "") ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>` : esc(t);
+const dayOf = s => /^\d{4}-\d\d-\d\d/.test(s || "") ? s.slice(8, 10) + "." + s.slice(5, 7) + "." + s.slice(0, 4) : "";
+/* the acts the calculators and guides rest on, and what changed in them (scripts/rules_watch.py, every night) */
+function rulesCard(R) {
+  const head = `<h2>Nizomlar kuzatuvi</h2><p class="mute">OAK saytidagi hujjatlar va lex.uz har kecha ko‘riladi. O‘zgarsa, adminlarga Telegram orqali yoziladi. Saytdagi matn va kalkulyatorlar o‘zi o‘zgarmaydi.</p>`;
+  if (!R || !R.acts) return `<div class="card">${head}<p>Birinchi tekshiruv hali o‘tmagan.</p></div>`;
+  const L = R.log || [];
+  return `<div class="card">${head}<div class="rows stacked">${Object.entries(R.acts).sort((x, y) => !!y[1].dead - !!x[1].dead).map(([i, a]) => `<div>${a.dead ? stW("bad", "Kuchini yo‘qotgan") : a.at ? stW("ok", "Amalda") : stW("off", "O‘qilmadi")}<span class="g">${lawLink("https://lex.uz/docs/" + i, a.n)}<small>${esc([a.ed ? "oxirgi tahrir " + dayOf(a.ed) : "", a.at ? "ko‘rilgan " + dayOf(a.at) : ""].filter(Boolean).join("; "))}</small></span></div>`).join("")}
+    <div>${R.oak_at ? stW("ok", "Ko‘rilgan") : stW("off", "O‘qilmadi")}<span class="g">OAK saytidagi hujjatlar<small>${esc([`${R.docs || 0} ta hujjat`, R.oak_at ? dayOf(R.oak_at) : ""].filter(Boolean).join("; "))}</small></span></div></div>
+    ${L.length ? `<h3 style="margin:16px 0 4px">O‘zgarishlar</h3><div class="rows stacked">${L.slice(0, 8).map(c => `<div><span class="stw mute">${dayOf(c.d)}</span><span class="g">${lawLink(c.u, c.t)}<small>${esc(c.src + ": " + c.what)}</small></span></div>`).join("")}</div>` : `<p class="mute" style="margin-top:8px">Kuzatuv boshlanganidan beri o‘zgarish yo‘q.</p>`}</div>`;
+}
+VIEWS.sys = async function () {
+  const S = await rpc("admin_system") || {}; if (TAB !== "sys") return; CACHE.sys = S;
+  const now = Date.now(), A = sysFindings(S, now), bad = A.some(a => a.k === "bad"), m = S.monitor || {}, l = S.load || {}, b = (m.info || {}).bot, F = S.files || [], rest = F.filter(f => f.b === "catalog" && !FILEN[f.n]);
+  const load = (n, v, w, u) => `<div><span class="g">${n}<small>ogohlantirish ${som(w)} ${u} dan</small></span><span style="width:min(160px,24vw)">${bar(v, w, v >= w ? "var(--warn)" : "")}</span><span class="v">${som(v)} ${u}</span></div>`;
+  $("#va").innerHTML = `<button type="button" class="b" data-again>Yangilash</button>`;
+  $("#v").innerHTML = `<div class="lead ${bad ? "bad" : A.length ? "warn" : ""}">${A.length ? ICON.warn : ICON.ok}<div><b>${A.length ? `${A.length} ta narsa e’tibor talab qiladi` : "Hammasi joyida"}</b><span>${A.length ? esc(A[0].t) + (A.length > 1 ? `; yana ${A.length - 1} tasi quyida belgilangan` : "") : "Rejali ishlar o‘z vaqtida, ma’lumotlar yangi, yuklama odatdagidek."}</span></div></div>
+  <div class="card"><h2>Rejali ishlar</h2><p class="mute">Har ish tugaganda o‘zi xabar beradi. Kechiksa yoki xato bilan tugasa, adminlarga Telegram orqali yoziladi.</p>
+    <div class="rows stacked">${(S.jobs || []).map(j => { const [n, w] = JOBN[j.job] || [j.job, ""], f = (j.failed || []).length; return `<div>${stW(...jobState(j))}<span class="g">${esc(n)}<small>${esc([w, j.at ? "oxirgi marta " + dt(j.at) : "", f ? "ishlamagani: " + stepNames(j.failed) : ""].filter(Boolean).join("; "))}</small></span>${ghRun(j.url)}</div>`; }).join("")}</div>
+    ${(S.runs || []).length ? `<details class="tv"><summary>Oxirgi ${S.runs.length} ta ishga tushish</summary>${table(["Vaqt", "Ish", "Natija", ""], S.runs.map(r => `<tr><td style="white-space:nowrap">${dt(r.at)}</td><th scope="row">${esc((JOBN[r.job] || [r.job])[0])}</th><td>${st(...jobState(r))}${(r.failed || []).length ? `<div class="mute">${esc(stepNames(r.failed))}</div>` : ""}</td><td>${ghRun(r.url)}</td></tr>`), { label: "Ishga tushishlar" })}</details>` : ""}</div>
+  <div class="card"><h2>Ma’lumotlar yangiligi</h2><div class="rows stacked">${Object.entries(FILEN).map(([n, [t, max]]) => { const f = F.find(x => x.n === n); return `<div>${stW(...(f || n !== "def.json.gz" ? fileState(f && f.at, max, now) : ["off", "Hali yo‘q"]))}<span class="g">${t}<small>${f ? `${dt(f.at)}, ${ago(f.at)}` : "fayl topilmadi"}</small></span><span class="v">${f ? (f.size < 1e6 ? Math.max(1, Math.round(f.size / 1e3)) + " KB" : fmtB(f.size)) : "—"}</span></div>`; }).join("")}</div>
+    ${rest.length ? `<p class="mute" style="margin-top:8px">Texnik nusxalar: ${rest.length} ta, jami ${fmtB(rest.reduce((a, f) => a + (f.size || 0), 0))}.</p>` : ""}</div>
+  ${rulesCard(S.rules)}
+  <div class="grid2">
+    <div class="card"><h2>Yuklama</h2><div class="rows">${load("Server chaqiruvlari, bugun", l.calls, l.calls_warn, "ta")}${load("Fayllar trafigi, bugun", l.egress_mb, l.egress_warn, "MB")}${load("Fayllar ombori", l.files_mb, l.files_warn, "MB")}${load("Baza hajmi", l.db_mb, l.db_warn, "MB")}</div><p style="margin-top:12px"><button type="button" class="b sm" data-go="limits?g=warn">Ogohlantirish chegaralari</button></p></div>
+    <div class="card"><h2>Tekshiruvlar va bot</h2><div class="rows">
+      <div>${m.finished_at ? m.ok ? st("ok", "O‘tdi") : st("bad", "Nosozlik") : st("off", "Hali yo‘q")}<span class="g">Sayt va himoya tekshiruvi<small>${m.finished_at ? `${m.total} ta savol, ${ago(m.finished_at)}; har 2 soatda` : "birinchi ishga tushishni kutmoqda"}</small></span></div>
+      ${(m.failed || []).map(f => `<div><span class="g">${esc(f.name || f)}<small>${esc(f.detail || "")}</small></span></div>`).join("")}
+      <div>${b ? b.url && b.pending <= 20 ? st("ok", "Ishlayapti") : st("bad", "To‘xtagan") : st("off", "Noma’lum")}<span class="g">Telegram bot va ilova<small>${b ? `navbatda ${b.pending} ta xabar${b.err ? `; oxirgi xato ${dt(b.err_at)}: ${esc(b.err)}` : ""}` : "holat keyingi tekshiruvdan keyin ko‘rinadi"}</small></span></div>
+    </div></div>
+  </div>`;
+};
+/* ---- moderation: reports, experiences, requests, corrections, the «checked» mark ---- */
+const ST_N = { open: "Ochiq", accepted: "Qabul qilingan", done: "Bajarilgan", rejected: "Rad etilgan", pending: "Kutmoqda", approved: "Tasdiqlangan" };
+const chips = (L, cur, k) => `<div class="row" style="margin-bottom:12px">${L.map(s => `<button type="button" class="b sm ${s === cur ? "pri" : ""}" aria-pressed="${s === cur}" data-go="${TAB}?${k}=${s}">${ST_N[s]}</button>`).join("")}</div>`;
+const fieldSel = (id, v, attr) => `<select ${attr || `id="${id}"`} aria-label="Maydon">${Object.entries(FIELDS).map(([k, l]) => `<option value="${k}" ${k === v ? "selected" : ""}>${l} (${k})</option>`).join("")}</select>`;
+const src = u => /^https?:\/\//.test(u || "") ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\/(www\.)?/, "").slice(0, 60))}</a>` : "manba yo‘q";
+VIEWS.reports = async function () {
+  const s = ["open", "accepted", "done", "rejected"].includes(param("st")) ? param("st") : "open";
+  const rows = ok(await sb.from("reports").select("*").eq("status", s).order("created_at", { ascending: true }).limit(200)); await names(rows.map(r => r.journal_id));
+  const ed = rows.some(r => r.role === "editor") ? ok(await sb.from("journal_editors").select("user_id,journal_id").eq("status", "active").in("user_id", [...new Set(rows.filter(r => r.role === "editor").map(r => r.user_id))])) : [], sure = r => ed.some(e => e.user_id === r.user_id && e.journal_id === r.journal_id);
+  if (TAB !== "reports") return;
+  $("#v").innerHTML = chips(["open", "accepted", "done", "rejected"], s, "st") + (rows.map(r => `<article class="card" data-rid="${esc(r.id)}" data-jid="${esc(r.journal_id)}"><h2>${jlink(r.journal_id)} <span class="tag">${esc(FIELDS[r.field] || r.field || "maydon ko‘rsatilmagan")}</span>${r.role === "editor" ? ` <span class="tag">${sure(r) ? "Tahririyat, tasdiqlangan" : "O‘zini tahririyat deb ko‘rsatgan"}</span>` : ""}</h2>
+    <p class="mute">${dt(r.created_at)}, ${src(r.source_url)}</p><p style="margin-top:8px">${esc(r.message)}</p>${r.proposed_value ? `<p><b>Taklif:</b> ${esc(r.proposed_value)}</p>` : ""}${r.editor_note ? `<p class="mute">Izoh: ${esc(r.editor_note)}</p>` : ""}
+    ${s === "open" || s === "accepted" ? `<div class="fgrid" style="margin-top:12px"><label class="f">Maydon ${fieldSel("", r.field, "data-rf")}</label><label class="f">Yangi qiymat <input data-val value="${esc(r.proposed_value || "")}"></label><label class="f">Manba (https://) <input data-src type="url" value="${esc(r.source_url || "")}"></label><label class="f">Izoh <input data-note></label></div>
+    <div class="row" style="margin-top:12px"><button type="button" class="b pri" data-apply>Tuzatishni qo‘llash</button>${s === "open" ? `<button type="button" class="b" data-dec="accepted">Qabul qilish</button>` : ""}<button type="button" class="b red" data-dec="rejected">Rad etish</button></div>` : ""}</article>`).join("") || empty(s === "open" ? "Ochiq hisobot yo‘q" : "Bu holatda yozuv yo‘q", "Yangi hisobot kelsa, menyuda soni ko‘rinadi."));
+};
+CLICK.reports = async t => {
+  const c = t.closest("[data-rid]"); if (!c) return; const v = s => c.querySelector(s).value.trim();
+  if (t.hasAttribute("data-apply")) {
+    const f = v("[data-rf]"), j = c.dataset.jid;
+    await rpc("apply_correction", { p_journal: j, p_field: f, p_value: parseVal(v("[data-val]")), p_source: v("[data-src]"), p_old: await currentValue(j, f), p_note: v("[data-note]") || null, p_report: c.dataset.rid });
+    await show("reports", true); msg("Tuzatish saqlandi, hisobot yopildi.");
+  } else if (t.dataset.dec) { await rpc("decide_report", { p_report: c.dataset.rid, p_status: t.dataset.dec, p_note: v("[data-note]") || null }); await show("reports", true); msg("Hisobot holati: " + ST_N[t.dataset.dec].toLowerCase() + "."); }
+};
+VIEWS.exp = async function () {
+  const s = ["pending", "approved", "rejected"].includes(param("est")) ? param("est") : "pending";
+  const rows = ok(await sb.from("experiences").select("*").eq("status", s).order("created_at", { ascending: true }).limit(200)); await names(rows.map(r => r.journal_id));
+  if (TAB !== "exp") return;
+  $("#v").innerHTML = chips(["pending", "approved", "rejected"], s, "est") + (rows.map(r => `<article class="card"><h2>${jlink(r.journal_id)} <span class="tag">${esc(r.outcome)}</span></h2>
+    <dl class="facts" style="margin-top:10px">${[["Yuborilgan", dmy(r.submitted)], ["Birinchi javob", dmy(r.first_response) || "—"], ["Qaror", dmy(r.final_decision) || "—"], ["Nashr", dmy(r.published) || "—"], ["Raund, taqriz", `${r.rounds ?? "—"}, ${r.reports ?? "—"}`], ["Taqriz sifati, umumiy", `${r.report_quality ?? "—"}, ${r.overall ?? "—"}`], ...(r.apc_paid != null ? [["To‘langan APC", som(r.apc_paid) + " " + (r.apc_currency || "")]] : [])].map(([a, b]) => `<div><dt>${a}</dt><dd style="font-size:16px">${esc(b)}</dd></div>`).join("")}</dl>
+    ${r.comment ? `<p style="margin-top:10px">${esc(r.comment)}</p>` : ""}<div class="row" style="margin-top:12px"><input data-enote="${r.id}" placeholder="Izoh" aria-label="Izoh">${s !== "approved" ? `<button type="button" class="b pri" data-edec="approved" data-eid="${r.id}">Tasdiqlash</button>` : ""}${s !== "rejected" ? `<button type="button" class="b red" data-edec="rejected" data-eid="${r.id}">Rad etish</button>` : ""}</div></article>`).join("") || empty(s === "pending" ? "Tasdiqlash kerak bo‘lgan yozuv yo‘q" : "Bu holatda yozuv yo‘q", "Tajriba yozuvlari jurnal oynasidan yuboriladi."));
+};
+CLICK.exp = async t => { if (!t.dataset.edec) return; await rpc("decide_experience", { p_id: +t.dataset.eid, p_status: t.dataset.edec, p_note: document.querySelector(`[data-enote="${t.dataset.eid}"]`).value || null }); await show("exp", true); msg("Yozuv holati: " + ST_N[t.dataset.edec].toLowerCase() + "."); };
+/* who speaks for a journal (0050): the proof is worked out by the database, the decision is a person's */
+const ED_PROOF = { mail: ["ok", "Pochta mos", "Akkaunt pochtasi jurnalning katalogdagi pochtasi bilan bir xil."], site: ["warn", "Domen mos", "Pochta jurnal sayti domenida. Universitetda bunday pochta har bir xodim va talabada bor: sahifani ham tekshiring."], none: ["off", "Pochta mos emas", "Pochta jurnal bilan bog‘lanmagan: ko‘rsatilgan sahifani tekshiring."] };
+const edsWait = () => sb.from("journal_editors").select("user_id", { count: "exact", head: true }).eq("status", "pending").then(r => r.count || 0, () => 0);
+VIEWS.eds = async function () {
+  const s = ["pending", "active", "rejected"].includes(param("dst")) ? param("dst") : "pending", rows = await rpc("admin_editors", { p_status: s }) || [], N = { pending: "Kutmoqda", active: "Tasdiqlangan", rejected: "Rad etilgan" };
+  if (TAB !== "eds") return;
+  $("#v").innerHTML = `<div class="row" style="margin-bottom:12px">${Object.keys(N).map(k => `<button type="button" class="b sm ${k === s ? "pri" : ""}" aria-pressed="${k === s}" data-go="eds?dst=${k}">${N[k]}</button>`).join("")}</div>` + (rows.map(r => `<article class="card" data-edu="${esc(r.user)}" data-edj="${esc(r.j)}"><h2>${esc(r.n || r.j)}</h2>
+    <p class="mute">${dt(r.at)}${r.name ? ", " + esc(r.name) : ""}${r.mail ? ", " + esc(r.mail) : ", Telegram akkaunti"}</p><p style="margin-top:8px">${st(...(ED_PROOF[r.proof] || ED_PROOF.none).slice(0, 2))} <span class="mute">${(ED_PROOF[r.proof] || ED_PROOF.none)[2]}</span></p>
+    <p style="margin-top:8px"><b>${esc(r.post)}</b>, dalil: ${src(r.src)}. Katalogdagi sayt: ${src(r.site)}</p>${r.others ? `<p class="mute">Bu jurnalda tasdiqlangan boshqa vakil bor: ${r.others} ta.</p>` : ""}${r.note ? `<p class="mute">Izoh: ${esc(r.note)}</p>` : ""}${r.ok_at ? `<p class="mute">Ma’lumotni tasdiqlagan: ${dmy(r.ok_at)}</p>` : ""}
+    <div class="row" style="margin-top:12px"><input data-ednote placeholder="Izoh (rad etilsa, sababi ko‘rinadi)" aria-label="Izoh">${s !== "active" ? `<button type="button" class="b pri" data-edset="active">Tasdiqlash</button>` : ""}${s !== "rejected" ? `<button type="button" class="b red" data-edset="rejected">${s === "active" ? "Huquqni olib tashlash" : "Rad etish"}</button>` : ""}</div></article>`).join("") || empty(s === "pending" ? "Kutayotgan so‘rov yo‘q" : "Bu holatda yozuv yo‘q", "So‘rovlar milliy jurnal oynasidagi «Tahririyat kabineti»dan keladi."));
+};
+CLICK.eds = async t => {
+  const c = t.closest("[data-edu]"), s = t.dataset.edset; if (!c || !s) return;
+  await rpc("admin_editor_set", { p_user: c.dataset.edu, p_journal: c.dataset.edj, p_status: s, p_note: c.querySelector("[data-ednote]").value.trim() || null });
+  await show("eds", true); msg(s === "active" ? "Tahririyat tasdiqlandi." : "Rad etildi."); edsWait().then(n => { const o = document.querySelector('[data-n="eds"]'); if (o) { o.hidden = !n; o.textContent = n || ""; } });
+};
+VIEWS.req = async function () {
+  const rows = ok(await sb.from("journal_requests").select("*").order("created_at", { ascending: false }).limit(200)); if (TAB !== "req") return;
+  const S = { added: ["ok", "Qo‘shilgan"], rejected: ["off", "Rad etilgan"] };
+  $("#v").innerHTML = rows.map(r => `<article class="card"><h2>${esc(r.title)}</h2><p class="mute">${dmy(r.created_at)}, ISSN ${esc(r.issn || "—")}, ${src(r.url)}</p>${r.note ? `<p style="margin-top:8px">${esc(r.note)}</p>` : ""}
+    <div class="row" style="margin-top:12px">${S[r.status] ? st(...S[r.status]) : st("warn", "Hal qilinmagan")}${S[r.status] ? "" : `<button type="button" class="b pri" data-rq="added" data-rid2="${r.id}">Qo‘shildi</button><button type="button" class="b red" data-rq="rejected" data-rid2="${r.id}">Rad etish</button>`}</div></article>`).join("") || empty("So‘rov yo‘q", "Foydalanuvchi katalogda topmagan jurnalini shu yerga yuboradi.");
+};
+CLICK.req = async t => { if (!t.dataset.rq) return; ok(await sb.from("journal_requests").update({ status: t.dataset.rq }).eq("id", +t.dataset.rid2)); await show("req", true); msg("So‘rov belgilandi: " + (t.dataset.rq === "added" ? "qo‘shildi." : "rad etildi.")); };
+
+const pickJ = p => `<label class="f">Jurnal ID yoki ISSN <span class="row"><input id="${p}J" value="${esc(param("j") || "")}" style="flex:1;min-width:150px"><button type="button" class="b" data-find="${p}">Topish</button></span></label><p id="${p}Name" class="mute wide" role="status"></p>`;
+async function findJ(p) { const j = await resolveJournal($(`#${p}J`).value); $(`#${p}Name`).textContent = j ? j.n + " (" + j.id + ")" : "Jurnal topilmadi"; if (j) $(`#${p}J`).value = j.id; return j; }
+VIEWS.edit = async function () {
+  $("#v").innerHTML = `<div class="card"><div class="fgrid">${pickJ("e")}<label class="f">Maydon ${fieldSel("eF", param("f"))}</label><label class="f">Yangi qiymat <input id="eV" list="eL" placeholder="bo‘sh qoldirilsa, maydon tozalanadi"><datalist id="eL"></datalist></label><label class="f">Manba <input id="eS" type="url" placeholder="https://"></label>
+    <p class="mute wide" id="eNow" role="status"></p><label class="f wide">Izoh <textarea id="eN" rows="2"></textarea></label></div><div class="row" style="margin-top:12px"><button type="button" class="b pri" id="eGo">Tuzatishni saqlash</button>${param("back") ? `<button type="button" class="b" data-go="data?f=${esc(param("back"))}&t=${esc(param("t") || "M")}">Ro‘yxatga qaytish</button>` : ""}</div>
+    <p class="mute" style="margin-top:12px">Manba majburiy. OAK holati tarixi qo‘lda o‘zgartirilmaydi.</p></div>`;
+  const now = async () => { const f = $("#eF").value, id = $("#eJ").value.trim(); $("#eL").innerHTML = ({ apc: ["free", "paid"], rv: ["single-blind", "double-blind", "open", "editorial"] }[f] || []).map(x => `<option>${x}</option>`).join(""); if (!id || !NAMES._e) return; const v = await currentValue(NAMES._e, f); if ($("#eNow")) $("#eNow").textContent = "Hozirgi qiymat: " + (v == null || v === "" ? "yo‘q" : typeof v === "object" ? JSON.stringify(v) : v); };
+  $("#eF").onchange = now; NAMES._e = null; if (param("j")) { const j = await findJ("e"); NAMES._e = j && j.id; } await now(); VIEWS.edit.now = now;
+};
+CLICK.edit = async t => {
+  if (t.dataset.find) { const j = await findJ("e"); NAMES._e = j && j.id; return VIEWS.edit.now(); }
+  if (t.id !== "eGo") return; const j = await resolveJournal($("#eJ").value); if (!j) throw new Error("Jurnal topilmadi. ID yoki ISSN ni tekshiring.");
+  const s = $("#eS").value.trim(); if (!/^https?:\/\//.test(s)) throw new Error("Manba havolasi kerak (https://…).");
+  const f = $("#eF").value; await rpc("apply_correction", { p_journal: j.id, p_field: f, p_value: parseVal($("#eV").value), p_source: s, p_old: await currentValue(j.id, f), p_note: $("#eN").value || null });
+  $("#eV").value = ""; $("#eN").value = ""; msg(`Saqlandi: ${j.n}, ${FIELDS[f]}. Keyingi sinxronlashda saytga chiqadi.`);
+};
+VIEWS.verify = async function () {
+  const V = { issn: "ISSN Portal’da ISSN tasdiqlandi", site: "Rasmiy sayt va tahririyat tekshirildi", oak: "OAK holati va shifrlar solishtirildi", ix: "Indeks rasmiy bazada tasdiqlandi (Scopus, SJR, MJL)", apc: "APC va topshirish shartlari jurnal saytidan olindi" };
+  $("#v").innerHTML = `<div class="card"><div class="fgrid">${pickJ("v")}<label class="f">Asosiy manba <input id="vS" type="url" placeholder="https:// jurnal sayti yoki baza sahifasi"></label></div>
+    <fieldset style="border:0;padding:0;margin:14px 0"><legend class="mute">Tekshirilgan bandlar</legend>${Object.entries(V).map(([k, l]) => `<label class="row" style="padding:6px 0"><input type="checkbox" data-vc="${k}"> ${l}</label>`).join("")}</fieldset>
+    <label class="f">Izoh <textarea id="vN" rows="2"></textarea></label><div class="row" style="margin-top:12px"><button type="button" class="b pri" id="vGo">Belgini qo‘yish</button><button type="button" class="b red" id="vDel">Belgini olib tashlash</button></div>
+    <p class="mute" style="margin-top:12px">Belgi besh bandning hammasi tekshirilganda qo‘yiladi va keyingi sinxronlashda saytga chiqadi.</p></div>`;
+};
+CLICK.verify = async t => {
+  if (t.dataset.find) return findJ("v"); if (t.id !== "vGo" && t.id !== "vDel") return;
+  const j = await resolveJournal($("#vJ").value); if (!j) throw new Error("Jurnal topilmadi. ID yoki ISSN ni tekshiring."); const s = $("#vS").value.trim(); if (!/^https?:\/\//.test(s)) throw new Error("Manba havolasi kerak (https://…).");
+  let val = null; if (t.id === "vGo") { const c = $$("[data-vc]").filter(x => x.checked).map(x => x.dataset.vc); if (c.length < 5) throw new Error("Besh bandning hammasini tekshiring."); val = { d: today(), c }; }
+  await rpc("apply_correction", { p_journal: j.id, p_field: "vf", p_value: val, p_source: s, p_old: await currentValue(j.id, "vf"), p_note: $("#vN").value || null }); msg((val ? "Belgi qo‘yildi: " : "Belgi olib tashlandi: ") + j.n);
+};
+VIEWS.ovr = async function () {
+  const rows = ok(await sb.from("overrides").select("*").eq("active", true).order("created_at", { ascending: false }).limit(300)); await names(rows.map(r => r.journal_id)); if (TAB !== "ovr") return;
+  $("#v").innerHTML = rows.length ? `<div class="card">${table(["Jurnal", "Maydon", "Qiymat", "Manba", "Sana", ""], rows.map(r => `<tr><th scope="row">${jlink(r.journal_id)}</th><td>${esc(FIELDS[r.field] || r.field)}</td><td><code>${esc(typeof r.value === "string" ? r.value : JSON.stringify(r.value))}</code></td><td>${src(r.source_url)}${r.note ? `<br><span class="mute">${esc(r.note)}</span>` : ""}</td><td>${dmy(r.created_at)}</td><td><button type="button" class="b red sm" data-revert="${r.id}">Bekor qilish</button></td></tr>`), { label: "Faol tuzatishlar" })}</div>` : empty("Faol tuzatish yo‘q", "«Tuzatish kiritish» sahifasida saqlangan qiymatlar shu yerda turadi.");
+};
+CLICK.ovr = async t => { if (!t.dataset.revert || !await ask("Tuzatishni bekor qilish", "Keyingi sinxronlashda asl qiymat qaytadi.", "Bekor qilish", true)) return; await rpc("revert_override", { p_id: +t.dataset.revert }); await show("ovr", true); msg("Tuzatish bekor qilindi."); };
+/* ---- collected calls, conferences and Telegram posts: where they come from, and taking one off the site (item_hide(), 0051) ---- */
+const CALL_K = { g: "Grantlar", c: "Konferensiyalar", t: "Telegram e’lonlari", h: "Yashirilganlar" };
+const CALL_S = { eu: "EU Funding & Tenders", us: "Grants.gov", uz: "Innovatsion rivojlanish agentligi (gov.uz)", tr: "TÜBİTAK", ictp: "ICTP", intern: "Xorijiy stajirovka (ilmiy.uz)", akadem: "Akademik harakatchanlik (ilmiy.uz)", eyuf: "El-yurt umidi", plan: "Vazirlik rejasi", anjumanlar: "anjumanlar.uz", mathnet: "mathnet.ru", jinr: "JINR", confident: "ConfIDent (TIB)", manual: "Rasmiy saytlar", series: "Yetakchi seriyalar", telegram: "Telegram kanallari", cf: "Konferensiya taqvimi" };
+async function catFile(n) {
+  const r = await fetch(`${C.supabaseUrl}/functions/v1/catalog?f=${n}`, { headers: { apikey: C.supabaseAnonKey } });
+  if (r.status === 404) return null; if (!r.ok) throw new Error(`Fayl olinmadi (${n}: ${r.status})`); return r.json();
+}
+/* pure: records of the published files in one shape {id, t, s, o, a, c, u}; a and c are the first and the last day */
+function callRows(k, D) {
+  const E = x => x && Array.isArray(x.e) ? x.e : [], row = (x, s) => ({ id: String(x.i), t: x.t || "", s, o: x.o || "", a: x.d1 || x.a || "", c: x.d2 || x.d1 || x.c || "", u: x.u || "" });
+  if (k === "g") { const g = D.grants || {}; return [...["intern", "akadem", "eyuf"].flatMap(n => E(g[n]).map(x => row(x, n))), ...(g.g || []).map(x => row(x, x.s)), ...E(g.cfdl).map(x => ({ ...row(x, "cf"), a: "", c: x.c || "" }))]; }
+  if (k === "c") return [...E(D.conf).map(x => row(x, "plan")), ...E(D.confx).map(x => row(x, x.src))].sort((a, b) => a.a < b.a ? -1 : a.a > b.a ? 1 : 0);
+  return ((D.tg || {}).p || []).map(x => ({ id: `tg:${x.ch}:${x.id}`, t: x.h || "", s: "@" + x.ch, o: "", a: x.dt || "", c: x.d2 || x.d1 || "", u: `https://t.me/${x.ch}/${x.id}` }));
+}
+/* pure: what each source gave in the last run → [[name, count or null, kind, state]] */
+function callSources(k, D) {
+  const g = (D.grants || {})._meta || {}, c = (D.confx || {})._meta || {}, t = (D.tg || {})._meta || {};
+  if (k === "t") { const n = {}; ((D.tg || {}).p || []).forEach(p => n[p.ch] = (n[p.ch] || 0) + 1); return Object.entries(t.status || {}).map(([h, s]) => ["@" + h, n[h] || 0, ...(s === "ok" ? ["ok", "Ishladi"] : s === "no-preview" ? ["off", "Ochiq ko‘rinishi yo‘q"] : ["warn", String(s)])]); }
+  return Object.entries((k === "g" ? g : c).src || {}).filter(([n]) => n !== "calendar").map(([n, s]) => [CALL_S[n] || n, s.n ?? null, ...(s.err || s.ok === 0 ? ["warn", s.err === "http 403" ? "Manba rad etdi (403)" : s.err || "Javob bermadi"] : ["ok", "Ishladi"])]);
+}
+let CQ = "", CN = 50;
+const callHidden = async () => ok(await sb.from("hidden_items").select("id,title,reason,at").order("at", { ascending: false }).limit(1000));
+VIEWS.calls = async function () {
+  const k = CALL_K[param("k")] ? param("k") : "g", D = CACHE.calls || (CACHE.calls = {}), need = { g: ["grants"], c: ["conf", "confx"], t: ["tg"], h: [] }[k].filter(n => !(n in D));
+  const [H] = await Promise.all([callHidden(), ...need.map(async n => { D[n] = await catFile(n); })]); if (TAB !== "calls") return; CQ = ""; CN = 50; CACHE.hid = H;
+  $("#v").innerHTML = `<div class="row" style="margin-bottom:12px">${Object.entries(CALL_K).map(([x, l]) => `<button type="button" class="b sm ${x === k ? "pri" : ""}" aria-pressed="${x === k}" data-go="calls?k=${x}">${l}${x === "h" && H.length ? ` (${H.length})` : ""}</button>`).join("")}</div>
+    ${k === "h" ? "" : `<div class="card"><details class="tv" style="margin:0"><summary>Manbalar holati${callSources(k, D).some(s => s[2] === "warn") ? ": javob bermagani bor" : ""}</summary>${table(["Manba", ["Yozuvlar"], "Oxirgi yig‘ish"], callSources(k, D).map(([n, c, a, s]) => `<tr><th scope="row">${esc(n)}</th><td class="num">${c == null ? "—" : fmtN(c)}</td><td>${st(a, s)}</td></tr>`), { label: "Manbalar" })}<p class="mute" style="margin-top:8px">Javob bermagan manbaning avvalgi yozuvlari muddati tugaguncha saytda qoladi.</p></details></div>`}
+    <div class="card"><label style="display:block;max-width:420px"><span class="sr">Ro‘yxatdan qidirish</span><input id="cq" type="search" placeholder="Nomi, tashkilot yoki manba" style="width:100%"></label><div id="cL" style="margin-top:12px" data-k="${k}"></div></div>`;
+  $("#cq").oninput = e => { CQ = e.target.value.trim().toLowerCase(); CN = 50; drawCalls(k); }; drawCalls(k);
+};
+function drawCalls(k) {
+  const H = new Map(CACHE.hid.map(h => [h.id, h])), all = k === "h" ? CACHE.hid.map(h => ({ id: h.id, t: h.title || h.id, s: "", o: h.reason ? "Sabab: " + h.reason : "", a: h.at, c: "", u: "" })) : callRows(k, CACHE.calls);
+  const L = all.filter(x => !CQ || [x.t, x.o, x.s, CALL_S[x.s] || ""].join(" ").toLowerCase().includes(CQ)), when = x => k === "h" ? "yashirilgan " + dmy(x.a) : k === "t" ? [dmy(x.a), x.c ? "muddat " + dmy(x.c) : ""].filter(Boolean).join(", ") : k === "g" ? (x.c ? "muddat " + dmy(x.c) : "muddatsiz") : x.a ? dmy(x.a) + (x.c && x.c !== x.a ? " — " + dmy(x.c) : "") : "sanasi yo‘q";
+  $("#cL").innerHTML = `<p class="mute">${fmtN(L.length)} ta yozuv. Yashirilgan yozuv saytdagi ro‘yxatlardan va kalendardan chiqadi, yig‘ilgan ma’lumot o‘chmaydi.</p>${L.length ? `<div class="rows">${L.slice(0, CN).map(x => { const h = H.get(x.id); return `<div><span class="g">${/^https?:\/\//.test(x.u) ? `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>` : esc(x.t)}<small>${esc([CALL_S[x.s] || x.s, x.o, when(x)].filter(Boolean).join(" · "))}</small></span><button type="button" class="b sm ${h ? "" : "red"}" data-${h ? "unhide" : "hide"}="${esc(x.id)}" data-tt="${esc(x.t)}" aria-label="${h ? "Saytga qaytarish" : "Yashirish"}: ${esc(x.t)}">${h ? "Saytga qaytarish" : "Yashirish"}</button></div>`; }).join("")}</div>` : `<p class="mute" style="margin-top:8px">${k === "h" ? "Yashirilgan yozuv yo‘q." : "Topilmadi."}</p>`}
+    ${L.length > CN ? `<div class="row" style="margin-top:12px"><button type="button" class="b" data-cmore>Yana ${Math.min(50, L.length - CN)} ta</button></div>` : ""}`;
+}
+CLICK.calls = async t => {
+  const k = $("#cL").dataset.k; if (t.hasAttribute("data-cmore")) { CN += 50; return drawCalls(k); }
+  const off = t.dataset.hide, on = t.dataset.unhide; if (!off && !on) return;
+  if (off) {
+    const p = ask("Yozuvni saytdan yashirish", `<p><b>${esc(t.dataset.tt)}</b></p><label class="f" style="margin-top:10px">Sabab (audit jurnalida va shu ro‘yxatda qoladi) <input id="hR" maxlength="300" placeholder="masalan: muddati o‘tgan, tijorat reklamasi"></label>`, "Yashirish", true); if (!await p) return;
+    const r = await rpc("item_hide", { p_id: off, p_title: t.dataset.tt.slice(0, 300), p_reason: $("#hR").value.trim() || null }); if (!r || !r.ok) throw new Error(r && r.reason === "many" ? "Yashirilganlar 1000 taga yetgan: eskilarini qaytaring." : "Saqlanmadi.");
+  } else await rpc("item_show", { p_id: on });
+  CACHE.hid = await callHidden(); drawCalls(k); msg(off ? "Yashirildi. Yangi tashriflarda ko‘rinmaydi." : "Yozuv saytga qaytarildi.");
+};
+/* ---- data quality: how complete the journals of the OAK lists are, and which journals miss a field (admin_quality, admin_missing — 0040) ---- */
+const QF = { issn: "ISSN", site: "Sayt", em: "E-mail", pub: "Nashriyot", guide: "Mualliflar yo‘riqnomasi", apc: "To‘lov (APC)", rv: "Taqriz turi", f: "Chiqish chastotasi", ne: "Inglizcha nomi" }, QT = { M: "Milliy", R: "MDH", X: "Xorijiy" };
+/* pure: rows sorted from the emptiest field of national journals; share of all filled cells */
+function quality(q) {
+  const T = Object.keys(QT).filter(t => (q.n || {})[t]), N = T.reduce((a, t) => a + q.n[t], 0), rows = Object.keys(QF).filter(f => (q.fields || {})[f]).map(f => ({ f, c: T.map(t => q.fields[f][t] || 0) })).map(r => ({ ...r, all: r.c.reduce((a, b) => a + b, 0) }));
+  return { T, N, rows: rows.sort((a, b) => a.c[0] / (q.n[T[0]] || 1) - b.c[0] / (q.n[T[0]] || 1)), share: N && rows.length ? rows.reduce((a, r) => a + r.all, 0) / (N * rows.length) : 0 };
+}
+/* pure: one point a week (its last version) for national journals, oldest first; weeks start on Monday, Tashkent time */
+function weekly(H) {
+  const W = new Map(), mon = at => { const d = new Date(new Date(at).getTime() + 5 * 3600e3); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); };
+  for (const h of H) if (h.data && h.data.m && h.data.m.n) W.set(mon(h.at), h); return [...W].map(([w, h]) => ({ w, at: h.at, n: h.data.m.n, f: h.data.m.fields || {} })).slice(-12);
+}
+/* T9: what the weekly reading of the journals' own sites adds. «Hozir» is the live table; the change is counted from the last version of an earlier week */
+function weekCard(q) {
+  const W = weekly(q.history || []), n = (q.n || {}).M || 0, last = W[W.length - 1], base = W.length > 1 ? W[W.length - 2] : last; if (!n) return "";
+  const rows = Object.keys(QF).map(f => { const now = ((q.fields || {})[f] || {}).M || 0; return { f, now, d: base ? now - (base.f[f] || 0) : null }; }).sort((a, b) => a.now - b.now);
+  return `<div class="card" id="weekC"><h2>Milliy jurnallar: haftalik o‘sish</h2><p class="mute">${fmtN(n)} ta amaldagi milliy jurnal.${base ? ` O‘zgarish ${dmy(base.at)} dagi versiyaga nisbatan.` : " O‘zgarish keyingi haftalik sinxronlashdan keyin ko‘rinadi."}</p>
+    ${table(["Maydon", ["To‘ldirilgan"], ["Ulushi"], ["O‘zgarish"], ...W.slice(-6).map(w => [dmy(w.at).slice(0, 5)])], rows.map(r => `<tr><th scope="row">${QF[r.f]}</th><td class="num">${fmtN(r.now)}</td><td class="num">${pct(r.now, n)} %</td><td class="num">${r.d === null ? "—" : r.d > 0 ? "+" + fmtN(r.d) : r.d < 0 ? "−" + fmtN(-r.d) : "0"}</td>${W.slice(-6).map(w => `<td class="num">${pct(w.f[r.f] || 0, w.n)} %</td>`).join("")}</tr>`), { label: "Milliy jurnallar: haftalik o‘sish" })}</div>`;
+}
+/* T8: addresses that do not open (scripts/watch_sites.py); on the site only the confirmed ones are told */
+function deadCard(L) {
+  const why = c => ({ 404: "Sahifa topilmadi", 410: "Sahifa o‘chirilgan", dns: "Bunday sayt yo‘q" })[c] || c;
+  return `<div class="card" id="deadC"><h2>Ochilmaydigan saytlar: ${fmtN(L.length)} ta</h2><p class="mute">Har milliy jurnal sayti oyda bir marta tekshiriladi. Ikki oy ketma-ket ochilmasa, jurnal oynasida yoziladi. Javob bermagan yoki rad etgan sayt bu yerga tushmaydi: u chet eldan ochilmasligi mumkin.</p>
+    ${table(["Jurnal", "Manzil", "Javobi", "Birinchi marta", "Holati", ""], L.map(j => { NAMES[j.id] = j.n; const s = j.sd || []; return `<tr><th scope="row">${jlink(j.id)}</th><td>${src(j.site)}</td><td>${esc(why(s[1]))}</td><td>${dmy(s[0])}</td><td>${s[2] ? "Saytda yozilgan" : "Keyingi oyda qayta tekshiriladi"}</td><td class="num"><button type="button" class="b sm" data-go="edit?j=${encodeURIComponent(j.id)}&f=site">To‘g‘rilash</button></td></tr>`; }), { label: "Ochilmaydigan saytlar", none: "Hozircha yo‘q" })}</div>`;
+}
+VIEWS.data = async function () {
+  const f = QF[param("f")] ? param("f") : "", t = QT[param("t")] ? param("t") : "M"; if (f) return missing(f, t);
+  const q = await rpc("admin_quality"), Q = quality(q), H = q.history || []; if (TAB !== "data") return;
+  $("#v").innerHTML = `<div class="card"><h2>Maydonlar to‘ldirilganligi</h2><p class="mute">OAK ro‘yxatida amalda bo‘lgan ${fmtN(Q.N)} jurnal. O‘rtacha ${Math.round(100 * Q.share)} % maydon to‘ldirilgan. Katakni bosing: shu maydoni bo‘sh jurnallar ochiladi.</p>
+    ${table(["Maydon", ...Q.T.map(x => [`${QT[x]} (${fmtN(q.n[x])})`])], Q.rows.map(r => `<tr><th scope="row">${QF[r.f]}</th>${r.c.map((c, i) => { const p = pct(c, q.n[Q.T[i]]); return `<td class="c"><button type="button" style="--p:${Math.round(p * .45)}%" data-go="data?f=${r.f}&t=${Q.T[i]}" aria-label="${QF[r.f]}, ${QT[Q.T[i]]}: ${p} foiz, ${fmtN(q.n[Q.T[i]] - c)} tasi bo‘sh">${p} % <span class="mute">${q.n[Q.T[i]] - c ? fmtN(q.n[Q.T[i]] - c) + " bo‘sh" : ""}</span></button></td>`; }).join("")}</tr>`), { cls: "heat", label: "Maydonlar to‘ldirilganligi" })}
+    <p class="mute" style="margin-top:10px">Bo‘sh maydon jurnal saytida ma’lumot yo‘qligini ham bildirishi mumkin: faqat manbasi bor qiymat kiritiladi.</p></div>
+  ${weekCard(q)}${deadCard(q.dead || [])}
+  <div class="card"><h2>Versiyalar bo‘yicha o‘zgarish</h2>${H.length ? table(["Versiya", "Sana", ["Jurnallar"], ["OAK jurnallari"], ...Object.values(QF).map(x => [x])], H.slice().reverse().map(h => `<tr><th scope="row">${esc(h.version)}</th><td>${dmy(h.at)}</td><td class="num">${fmtN(h.data.total)}</td><td class="num">${fmtN(h.data.n)}</td>${Object.keys(QF).map(k => `<td class="num">${pct((h.data.fields || {})[k] || 0, h.data.n)} %</td>`).join("")}</tr>`), { label: "Versiyalar" }) : `<p class="mute" style="margin-top:8px">Tarix keyingi haftalik sinxronlashdan boshlab yig‘iladi.</p>`}</div>`;
+};
+async function missing(f, t) {
+  const o = Math.max(0, +param("o") || 0), r = await rpc("admin_missing", { p_field: f, p_type: t, p_off: o }); if (TAB !== "data") return; const ed = f === "issn" ? "ip" : f;
+  $("#va").innerHTML = `<button type="button" class="b" data-go="data">Umumiy jadval</button>`;
+  $("#v").innerHTML = `<div class="card"><h2>${QF[f]} yo‘q: ${fmtN(r.n)} ta ${QT[t].toLowerCase()} jurnal</h2><div class="row" style="margin-top:10px">${Object.keys(QT).map(x => `<button type="button" class="b sm ${x === t ? "pri" : ""}" aria-pressed="${x === t}" data-go="data?f=${f}&t=${x}">${QT[x]}</button>`).join("")}</div>
+    ${table(["Jurnal", "ISSN", ""], r.rows.map(j => { NAMES[j.id] = j.n; return `<tr><th scope="row">${jlink(j.id)}</th><td>${esc(j.issn || "—")}</td><td class="num"><button type="button" class="b sm" data-go="edit?j=${encodeURIComponent(j.id)}&f=${ed}&back=${f}&t=${t}">To‘ldirish</button></td></tr>`; }), { label: "Maydoni bo‘sh jurnallar", none: "Hammasida to‘ldirilgan" })}
+    <div class="row" style="margin-top:12px">${o ? `<button type="button" class="b" data-go="data?f=${f}&t=${t}&o=${o - 50}">Oldingi 50 ta</button>` : ""}${o + 50 < r.n ? `<button type="button" class="b" data-go="data?f=${f}&t=${t}&o=${o + 50}">Keyingi 50 ta</button>` : ""}<span class="mute">${r.n ? `${o + 1}–${Math.min(o + 50, r.n)} / ${fmtN(r.n)}` : ""}</span></div></div>`;
+}
+/* ---- official amounts: value + the day it takes effect + source (ref_values, 0040). The site takes the row in force on the day of the visit ---- */
+const REF_LIM = { mhtekm: [100000, 1e8], bhm: [50000, 5e7], otm_idx: [50, 1000] };
+/* pure: rows of one key, newest first, each with its state and the change against the one before */
+function refRows(R, key, day) {
+  const L = R.filter(r => r.key === key).sort((a, b) => a.since < b.since ? 1 : -1), cur = L.find(r => r.since <= day);
+  return L.map((r, i) => ({ ...r, st: r === cur ? "now" : r.since > day ? "next" : "past", ch: L[i + 1] ? 100 * (r.value / L[i + 1].value - 1) : null }));
+}
+/* pure: what the visitor will read after a change → [[label, before, after]] */
+function refImpact(key, a, b, sal) {
+  const one = (g, i) => { const [p, rows] = g; const r = rows[i]; return [p[0] + (r[0] ? ", " + (sal.DG[r[0]] || [""])[0] : ""), r[1]]; };
+  if (key === "bhm") return [["Xorijiy darajani tan olish yig‘imi (1 BHM)", a, b], ["Akademik almashinuv shartnomasi: eng ko‘p mablag‘ (200 BHM)", 200 * a, 200 * b]];
+  if (key === "mhtekm") return [one(sal.SAL233[0], 0), one(sal.SAL233[5], 1), one(sal.SAL233[7], 0), one(sal.SAL233[8], 0)].map(([l, k]) => [l, Math.round(k * a), Math.round(k * b)]);
+  return [[8, "Professor, DSc"], [5, "Dotsent, PhD"], [1, "Assistent"], [0, "Stajyor-o‘qituvchi"]].map(([i, l]) => [l, Math.round(sal.OTM25[i][1] * a / 10) * 100, Math.round(sal.OTM25[i][1] * b / 10) * 100]);
+}
+const signed = p => (p > 0 ? "+" : "") + p.toFixed(1).replace(".", ",") + " %";
+let RV = [];
+VIEWS.ref = async function () {
+  RV = ok(await sb.from("ref_values").select("*").order("since", { ascending: false })).map(r => ({ ...r, value: +r.value })); if (TAB !== "ref") return;
+  const S = { now: ["ok", "Amalda"], next: ["warn", "Rejalashtirilgan"], past: ["off", "Tugagan"] };
+  $("#v").innerHTML = `<div class="card"><h2>Yangi miqdor kiritish</h2><p class="mute">Farmon chiqishi bilan oldindan kiriting: sayt belgilangan kuni (Toshkent vaqti) o‘zi o‘tadi.</p>
+    <form id="rF"><div class="fgrid"><label class="f">Ko‘rsatkich <select id="rK">${Object.entries(REF_N).map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></label><label class="f"><span id="rU">Miqdor, so‘m</span> <input id="rV" inputmode="decimal" autocomplete="off" required></label><label class="f">Kuchga kirish sanasi <input id="rD" type="date" required></label><label class="f">Rasmiy manba <input id="rS" type="url" placeholder="https://" required></label><label class="f wide">Hujjat (ixtiyoriy) <input id="rN" maxlength="300" placeholder="Farmon raqami va sanasi"></label></div>
+    <div id="rP" style="margin-top:14px"></div><div class="row" style="margin-top:14px"><button type="submit" class="b pri">Miqdorni saqlash</button></div></form></div>
+  ${Object.keys(REF_N).map(k => { const L = refRows(RV, k, today()); return `<div class="card"><h2>${REF_N[k]}</h2>${k === "otm_idx" ? `<p class="mute">OTM maoshlari 2025-yilgi vazirlik jadvaliga nisbatan foizda. Yangi oshirish avvalgisiga ko‘paytiriladi: 107 % dan keyin yana 10 % oshsa, 117,7 kiriting.</p>` : ""}
+    ${table(["Holati", "Miqdor", ["O‘zgarish"], "Qaysi kundan", "Manba", ""], L.map(r => `<tr><td>${st(...S[r.st])}</td><td><b>${refShow(k, r.value)}</b></td><td class="num">${r.ch == null ? "—" : signed(r.ch)}</td><td>${dmy(r.since)}</td><td>${src(r.source_url)}${r.note ? `<br><span class="mute">${esc(r.note)}</span>` : ""}</td><td class="num">${L.length > 1 && !(r.st === "now" && !L.some(x => x.st === "past")) ? `<button type="button" class="b red sm" data-rdrop="${r.id}">O‘chirish</button>` : ""}</td></tr>`), { label: REF_N[k] })}</div>`; }).join("")}`;
+  const f = () => { const k = $("#rK").value, v = +$("#rV").value.replace(/[\s\u00a0]/g, "").replace(",", "."), cur = refRows(RV, k, today()).find(r => r.st === "now"); $("#rU").textContent = k === "otm_idx" ? "Indeks, foiz (2025 = 100)" : "Miqdor, so‘m";
+    if (!(v >= REF_LIM[k][0] && v <= REF_LIM[k][1]) || !cur) { $("#rP").innerHTML = `<p class="mute">Miqdor yozilsa, saytdagi qaysi sonlar qanday o‘zgarishi shu yerda chiqadi.</p>`; return; }
+    const ch = 100 * (v / cur.value - 1); $("#rP").innerHTML = `<div class="mute">Hozirgi ${refShow(k, cur.value)} ga nisbatan <b class="${ch < 0 ? "dn" : "up"}">${signed(ch)}</b>${Math.abs(ch) > 40 ? ". " + st("warn", "Farq katta: sonni tekshiring") : ""}</div>${table(["Saytdagi son", ["Hozir, so‘m"], ["Keyin, so‘m"]], refImpact(k, cur.value, v, BUILD.sal).map(([l, a, b]) => `<tr><th scope="row">${esc(l)}</th><td class="num">${som(a)}</td><td class="num"><b>${som(b)}</b></td></tr>`), { label: "O‘zgarish ta’siri" })}`; };
+  $("#rF").oninput = f; f();
+  $("#rF").onsubmit = async e => { e.preventDefault(); try {
+    const k = $("#rK").value, v = +$("#rV").value.replace(/[\s\u00a0]/g, "").replace(",", "."), d = $("#rD").value, [lo, hi] = REF_LIM[k]; if (!(v >= lo && v <= hi)) throw new Error(`Miqdor ${som(lo)} va ${som(hi)} oralig‘ida bo‘lishi kerak.`);
+    const same = RV.find(r => r.key === k && r.since === d); if (!await ask("Miqdorni saqlash", `<p><b>${REF_N[k]}: ${refShow(k, v)}</b>, ${dmy(d)} dan.</p><p>${d <= today() ? "Saytda darhol amal qiladi." : "Saytda shu kuni o‘zi amalga kiradi."}${same ? ` Shu sanadagi avvalgi qiymat (${refShow(k, same.value)}) almashtiriladi.` : ""}</p>`, "Miqdorni saqlash")) return;
+    const r = await rpc("ref_value_set", { p_key: k, p_value: v, p_since: d, p_source: $("#rS").value.trim(), p_note: $("#rN").value.trim() });
+    if (!r.ok) throw new Error({ since: "Sana 01.09.2019 dan keyin va ikki yildan uzoq bo‘lmasin.", source: "Manba https:// bilan boshlansin.", range: `Ruxsat etilgan oraliq: ${som(r.min)}–${som(r.max)}.` }[r.reason] || "Saqlanmadi: " + r.reason);
+    await show("ref", true); msg(`${REF_N[k]}: ${refShow(k, v)} saqlandi, ${dmy(d)} dan.`); } catch (x) { msg(x.message, true); } };
+};
+CLICK.ref = async t => { if (!t.dataset.rdrop) return; const r = RV.find(x => x.id === +t.dataset.rdrop); if (!r || !await ask("Miqdorni o‘chirish", `<p>${REF_N[r.key]}: ${refShow(r.key, r.value)}, ${dmy(r.since)} dan.</p><p>Amaldagi miqdor o‘chirilsa, sayt undan oldingisiga qaytadi.</p>`, "O‘chirish", true)) return;
+  const x = await rpc("ref_value_drop", { p_id: r.id }); if (!x.ok) throw new Error(x.reason === "last" ? "Amaldagi yagona miqdorni o‘chirib bo‘lmaydi. Avval yangisini kiriting." : "O‘chirilmadi."); await show("ref", true); msg("Miqdor o‘chirildi."); };
+/* ---- languages: on/off (site_config.langs_off), how much is translated (counted at build time), who reads them (events «lang») ---- */
+const LANG_CORE = ["uz", "ru", "en"], conf = async () => Object.fromEntries(ok(await sb.from("site_config").select("*")).map(r => [r.key, r.value]));
+const cfgSave = async (k, v) => { const r = await rpc("site_config_set", { p_key: k, p_value: v }); if (!r.ok) throw new Error({ core: "O‘zbek, rus, ingliz tillari va katalog o‘chirilmaydi.", value: "Qiymat noto‘g‘ri: matn 300 belgigacha, havola https:// bilan bo‘lsin.", text: "E’lonning o‘zbekcha matnini yozing." }[r.reason] || "Saqlanmadi: " + r.reason); return r.value; };
+VIEWS.langs = async function () {
+  const [cf, o] = await Promise.all([conf(), rpc("admin_overview")]); if (TAB !== "langs") return;
+  const off = cf.langs_off || [], U = o.langs || {}, L = BUILD.langs, on = L.filter(l => !off.includes(l.c)).length, mx = Math.max(1, ...Object.values(U)), tot = Object.values(U).reduce((a, b) => a + b, 0), B = { uz: "o‘zbekcha", ru: "ruscha", en: "inglizcha" };
+  $("#v").innerHTML = `<div class="card"><h2>${on} ta til yoqilgan, jami ${L.length} ta</h2><p class="mute">O‘chirilgan til saytdagi til menyusidan yo‘qoladi; uni tanlagan o‘quvchiga asos tili ko‘rsatiladi. Yoqilsa, tanlovi o‘zi qaytadi. O‘zbek (lotin), rus va ingliz tillari doim yoniq.</p>
+    ${table(["Til", "Asos tili", "Interfeys tarjimasi", ["Qo‘llanmalar"], "Bo‘lim sahifalari", "30 kunda o‘qilgan", "Yoqilgan"], L.map(l => `<tr><th scope="row"><span lang="${esc(l.tag)}">${esc(l.n)}</span> <span class="tag">${l.c}</span></th><td>${l.b ? B[l.b] : "—"}</td>
+      <td>${l.lines ? `<span class="row" style="flex-wrap:nowrap"><span style="width:90px">${bar(l.lines - l.same, l.lines)}</span>${fmtN(l.lines - l.same)} / ${fmtN(l.lines)}</span>` : l.c === "kaa" ? "alohida lug‘at" : l.b ? "lotin matnidan avtomatik" : "asl matn"}</td><td class="num">${l.guides ? `${l.guides} / ${BUILD.guides}` : l.b ? "—" : "asl"}</td><td>${l.seo ? st("ok", "bor") : st("off", "yo‘q")}</td>
+      <td><span class="row" style="flex-wrap:nowrap"><span style="width:70px">${bar(U[l.c] || 0, mx)}</span>${fmtN(U[l.c])}</span></td><td><input type="checkbox" class="sw" role="switch" data-f data-lc="${l.c}" ${off.includes(l.c) ? "" : "checked"} ${LANG_CORE.includes(l.c) ? "disabled" : ""} aria-label="${esc(l.n)}"></td></tr>`), { label: "Tillar" })}
+    <p class="mute" style="margin-top:12px">Interfeys tarjimasi: inglizcha matndan farq qiladigan qatorlar (dastur va baza nomlari bir xil qoladi, shuning uchun 100 % bo‘lmaydi). O‘qilgani: tashriflar soni, faqat til kodi, anonim; ${tot ? "jami " + fmtN(tot) : "hisob shu yangilanishdan boshlanadi"}. Bo‘lim sahifalari qidiruv tizimlari uchun: til o‘chirilsa ham manzili ishlayveradi va saytni asos tilida ochadi.</p></div>`;
+  saver({ root: $("#v"), what: e => L.find(l => l.c === e.dataset.lc).n, read: () => 1, save: async () => { await cfgSave("langs_off", $$("[data-lc]").filter(e => !e.checked).map(e => e.dataset.lc)); return "Tillar saqlandi. Yangi tashriflarda darhol amal qiladi."; } });
+};
+/* ---- sections of the site and the notice at its top (site_config) ---- */
+VIEWS.site = async function () {
+  const cf = await conf(), off = cf.tabs_off || [], n = cf.notice || {}, x = n.text || {}; if (TAB !== "site") return; const over = n.until && n.until < today();
+  $("#v").innerHTML = `<div class="card" id="nBox"><div class="row" style="justify-content:space-between"><h2>Sahifa tepasidagi e’lon</h2>${n.on ? over ? st("warn", "Muddati tugagan") : st("ok", "Ko‘rinmoqda") : st("off", "O‘chirilgan")}</div>
+    <div class="fgrid" style="margin-top:12px"><label class="row"><input type="checkbox" class="sw" role="switch" id="nOn" data-f ${n.on ? "checked" : ""}> E’lonni ko‘rsatish</label><label class="f">Turi <select id="nT" data-f><option value="info" ${n.tone !== "warn" ? "selected" : ""}>Xabar</option><option value="warn" ${n.tone === "warn" ? "selected" : ""}>Ogohlantirish</option></select></label><label class="f">Oxirgi kuni (ixtiyoriy) <input type="date" id="nU" data-f value="${esc(n.until || "")}"></label><label class="f">Havola (ixtiyoriy) <input type="url" id="nL" data-f placeholder="https://" value="${esc(n.url || "")}"></label></div>
+    <div class="fgrid f3" style="margin-top:12px">${[["uz", "O‘zbekcha matn (majburiy)"], ["ru", "Ruscha matn"], ["en", "Inglizcha matn"]].map(([k, l]) => `<label class="f">${l} <textarea id="n_${k}" data-f rows="3" maxlength="300" lang="${k}">${esc(x[k] || "")}</textarea></label>`).join("")}</div>
+    <div style="margin-top:14px"><p class="mute" style="margin-bottom:6px">Saytda shunday ko‘rinadi:</p><div class="pvw"><div class="nt" id="nP"></div></div></div>
+    <p class="mute" style="margin-top:10px">Boshqa tillarda asos tilidagi matn chiqadi. O‘quvchi yopgan e’lon matni o‘zgarmaguncha qayta chiqmaydi.</p></div>
+  <div class="card" id="tBox"><h2>Bo‘limlar</h2><p class="mute">Yopilgan bo‘lim menyudan va havolalardan yo‘qoladi, manzili katalogni ochadi. Ma’lumotlar o‘chmaydi.</p>
+    <div class="grid2" style="align-items:start;gap:14px 32px">${BUILD.tabs.map(([g, L]) => `<div><h3 class="mute">${esc(g)}</h3>${L.map(([k, l]) => `<label class="set"><span>${esc(l)}${k === "j" ? "<small>saytning asosi, yopilmaydi</small>" : ""}</span><input type="checkbox" class="sw" role="switch" data-f data-tk="${k}" ${off.includes(k) ? "" : "checked"} ${k === "j" ? "disabled" : ""}></label>`).join("")}</div>`).join("")}</div></div>`;
+  const pv = () => { const p = $("#nP"), u = $("#nL").value.trim(); p.className = "nt" + ($("#nT").value === "warn" ? " w" : ""); p.innerHTML = esc($("#n_uz").value.trim() || "E’lon matni") + (/^https:\/\//.test(u) ? ` <a href="${esc(u)}" target="_blank" rel="noopener">Batafsil</a>` : ""); };
+  $("#nBox").addEventListener("input", pv); pv();
+  const note = () => ({ on: $("#nOn").checked, tone: $("#nT").value, until: $("#nU").value || null, url: $("#nL").value.trim(), text: { uz: $("#n_uz").value, ru: $("#n_ru").value, en: $("#n_en").value } });
+  const NM = { nOn: "E’lon", nT: "E’lon turi", nU: "E’lonning oxirgi kuni", nL: "E’lon havolasi", n_uz: "O‘zbekcha matn", n_ru: "Ruscha matn", n_en: "Inglizcha matn" };
+  saver({ root: $("#v"), what: e => e.dataset.tk ? "Bo‘lim: " + BUILD.tabs.flatMap(g => g[1]).find(t => t[0] === e.dataset.tk)[1] : NM[e.id], show: (e, v) => e.dataset.tk ? v ? "ochiq" : "yopiq" : v === true ? "ko‘rinadi" : v === false ? "ko‘rinmaydi" : e.id === "nT" ? (v === "warn" ? "ogohlantirish" : "xabar") : e.type === "date" && v ? dmy(v) : v || "bo‘sh", read: () => 1,
+    save: async L => { if (L.some(e => e.id)) await cfgSave("notice", note()); if (L.some(e => e.dataset.tk)) await cfgSave("tabs_off", $$("[data-tk]").filter(e => !e.checked).map(e => e.dataset.tk)); return "Saqlandi. Yangi tashriflarda darhol amal qiladi."; } });
+};
+/* ---- limits (settings): each value gets the control that suits it; bounds are checked by settings_set() in the database ---- */
+const SET_G = [["view", "Ro‘yxat, ochiqlik va aksiya", "Katalog qanday beriladi va bir tashrifchi nechta jurnalni ko‘ra oladi"], ["feat", "Tarif imkoniyatlari", "Har imkoniyat qaysi tarifdan boshlab ochiladi"], ["search", "Qidiruv", ""], ["acct", "Akkaunt chegaralari", "Bitta akkaunt bir paytda nechta qurilmada ishlaydi, nechta yozuv va fayl saqlaydi"], ["act", "Faoliyat tarixi", "Rozi bo‘lgan akkauntlarning amallari qancha saqlanadi"], ["warn", "Ogohlantirishlar", "Shu chegaralardan oshsa yoki yangi so‘rov kelsa, adminlarga Telegram orqali yoziladi"], ["api", "API va Enterprise narxi", ""], ["rate", "Himoya chegaralari", "Bitta manzildan (IP) belgilangan vaqt ichida keladigan so‘rovlar. Ko‘paytirilsa, bazani ommaviy ko‘chirish osonlashadi"]];
+/* pure: the group of the page; the table keeps three kinds of values under one name */
+const setGrp = x => x.grp !== "act" ? x.grp : /^(warn_|admin_)/.test(x.key) ? "warn" : /^activity_/.test(x.key) ? "act" : "acct";
+const PLAN_STEP = [[0, "Hammaga"], [10, "Free"], [20, "Plus"], [30, "Pro"], [40, "Corporative"], [50, "Enterprise"], [100, "Yopiq"]];
+const CHOICE = { view_mode: [[0, "Brauzerda, ro‘yxat to‘liq yuklanadi"], [1, "Serverdan, ro‘yxat fonda yuklanadi"], [2, "Serverdan, ro‘yxat yuklanmaydi"]], admin_todo_tg: [[1, "Yuborilsin"], [0, "Yuborilmasin"]], open_access: [[0, "Tariflar bo‘yicha"], [1, "Hammaga ochiq (Pro darajasida)"]] };
+const ymd = v => /^\d{8}$/.test(String(v)) ? String(v).replace(/^(\d{4})(\d\d)(\d\d)$/, "$1-$2-$3") : "";
+/* pure: options of a setting or null */
+const optsOf = x => CHOICE[x.key] || (/^feat_/.test(x.key) ? PLAN_STEP : null);
+/* pure: the name without the notes about codes: the control itself shows the choices */
+const setName = x => ({ view_mode: "Ro‘yxat qanday beriladi", open_access: "Imkoniyatlar kimga ochiq", promo_until: "Aksiyaning oxirgi kuni" })[x.key] || x.label.replace(/ \((10 Free|YYYYMMDD).*?\)/, "");
+function setCtl(x) {
+  const O = optsOf(x), a = `data-f data-key="${esc(x.key)}" aria-label="${esc(x.label)}"`; if (O) return `<select ${a}>${(O.some(o => o[0] === x.value) ? O : [[x.value, "Qiymat " + x.value], ...O]).map(([v, l]) => `<option value="${v}" ${v === x.value ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+  if (x.key === "promo_until") return `<input type="date" ${a} value="${ymd(x.value)}">`; return `<input inputmode="numeric" ${a} value="${x.value}">`;
+}
+const setRead = e => e.type === "date" ? +(e.value.replace(/-/g, "") || 0) : numOrNull(e.value), setText = (e, v) => { const x = (CACHE.set || []).find(s => s.key === e.dataset.key), O = x && optsOf(x), o = O && O.find(o => String(o[0]) === String(v)); return o ? o[1] : e.type === "date" ? dmy(v) || "aksiya yo‘q" : som(String(v).replace(/\D/g, "")); };
+VIEWS.limits = async function () {
+  const [S, A] = await Promise.all([settings(true), sb.from("audit_log").select("field,old_value,new_value,created_at").eq("action", "setting").order("created_at", { ascending: false }).limit(200).then(ok)]); if (TAB !== "limits") return;
+  const last = {}; A.forEach(a => last[a.field] = last[a.field] || a); const NOTE = { promo_until: "Shu kun oxirigacha akkaunt tarifni o‘zi tekin tanlaydi. Bo‘sh: aksiya yo‘q" };
+  $("#v").innerHTML = `<div class="row" style="margin-bottom:12px">${SET_G.map(([g, t]) => `<a class="b sm" href="#limits&g=${g}" data-go="limits?g=${g}">${t}</a>`).join("")}</div>` + SET_G.map(([g, t, d]) => { const L = S.filter(x => setGrp(x) === g); return L.length ? `<div class="card" id="g-${g}"><h2>${t}</h2>${d ? `<p class="mute">${d}</p>` : ""}<div style="margin-top:6px">${L.map(x => { const O = optsOf(x), h = last[x.key]; return `<div class="set"><span>${esc(setName(x))}<small>${[NOTE[x.key] || x.note, O || x.key === "promo_until" ? "" : `Oraliq: ${som(x.min)}–${som(x.max)}`, h ? `Oxirgi o‘zgarish ${dmy(h.created_at)}, avval ${esc(setText({ dataset: { key: x.key }, type: x.key === "promo_until" ? "date" : "" }, x.key === "promo_until" ? ymd(h.old_value) : h.old_value))}` : ""].filter(Boolean).map((s, i) => i === 0 && (NOTE[x.key] || x.note) ? esc(s) : s).join(". ")}</small></span>${setCtl(x)}</div>`; }).join("")}</div></div>` : ""; }).join("");
+  saver({ root: $("#v"), what: e => setName(S.find(x => x.key === e.dataset.key)), show: setText, read: e => { const v = setRead(e), x = S.find(s => s.key === e.dataset.key); if (v == null || v < x.min || v > x.max) throw new Error(`${setName(x)}: ruxsat etilgan oraliq ${som(x.min)}–${som(x.max)}.`); return v; },
+    note: L => L.some(e => ["view_mode", "open_access"].includes(e.dataset.key)) ? `<p>${st("warn", "Muhim")} Bu sozlama butun saytning ishlashini o‘zgartiradi.</p>` : "",
+    save: async L => { for (const e of L) { const r = await rpc("settings_set", { p_key: e.dataset.key, p_value: setRead(e) }); if (!r || !r.ok) throw new Error(r && r.reason === "range" ? `Ruxsat etilgan oraliq: ${r.min}–${r.max}` : "Saqlanmadi: " + e.dataset.key); } } });
+  const g = param("g"); if (g && $("#g-" + g)) $("#g-" + g).scrollIntoView({ block: "start" });
+};
+/* ---- accounts: role, plan; a plan is granted by export_grant() or ent_set(), both audited ---- */
+const entRate = (S, k, d) => { const x = (S || []).find(r => r.key === k); return x ? +x.value : d; };
+let UL = [], UQ = {}, UD = { by: {} };
+VIEWS.users = async function () {
+  const [P, Q, , V] = await Promise.all([sb.from("profiles").select("id,display_name,organization,role,telegram_username,created_at").order("created_at", { ascending: false }).limit(1000), sb.from("export_quota").select("user_id,plan,plan_until,promo").limit(1000), settings(), rpc("admin_devices").then(r => [r || { by: {} }], () => [{ by: {} }])].map(async q => { const r = await q; return Array.isArray(r) ? r : ok(r); }));
+  if (TAB !== "users") return; UD = V[0]; UL = P; UQ = Object.fromEntries(Q.map(q => [q.user_id, q]));
+  const R = { user: 0, editor: 0, admin: 0 }; P.forEach(p => R[p.role]++);
+  $("#v").innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><h2>${fmtN(P.length)} akkaunt <span class="tag">admin ${R.admin}</span> <span class="tag">moderator ${R.editor}</span></h2><label style="flex:0 1 280px;min-width:0"><span class="sr">Akkaunt qidirish</span><input id="uq" type="search" placeholder="Ism, tashkilot yoki @telegram" style="width:100%"></label></div><div id="uT" style="margin-top:12px"></div>
+    <p class="mute" style="margin-top:10px">Moderator hisobotlar va tuzatishlar bilan ishlaydi; admin sozlamalar, tariflar va rollarni ham boshqaradi. O‘z rolingizni o‘zgartira olmaysiz. Bitta akkaunt bir paytda ko‘pi bilan ${UD.max || 3} ta qurilmada ishlaydi.</p></div>`;
+  const one = param("u") && P.find(p => p.id === param("u")); if (one) $("#uq").value = one.telegram_username ? "@" + one.telegram_username : one.display_name || "";
+  $("#uq").oninput = drawUsers; drawUsers();
+};
+function drawUsers() {
+  const q = $("#uq").value.trim().toLowerCase().replace(/^@/, ""), L = UL.filter(r => !q || [r.display_name, r.organization, r.telegram_username].join(" ").toLowerCase().includes(q));
+  $("#uT").innerHTML = table(["Ism", "Tashkilot", "Telegram", "Tarif", "Qurilmalar", "Qo‘shilgan", "Rol", ""], L.slice(0, 200).map(r => { const v = UD.by[r.id], p = UQ[r.id], live = p && (!p.plan_until || new Date(p.plan_until) > new Date());
+    return `<tr><th scope="row">${esc(r.display_name || "ism yozilmagan")}</th><td>${esc(r.organization || "—")}</td><td>${r.telegram_username ? "@" + esc(r.telegram_username) : "—"}</td><td>${esc(PLAN_NAMES[live ? p.plan : "free"] || p.plan)}${live && p.promo ? ` <span class="tag">aksiya</span>` : ""}${live && p.plan_until ? `<br><span class="mute">${dmy(p.plan_until)} gacha</span>` : ""}</td><td style="white-space:nowrap">${v ? `${v.n} ta<br><span class="mute">${ago(v.last)}</span>` : "—"}</td><td>${dmy(r.created_at)}</td>
+      <td><select data-role="${r.id}" aria-label="Rol: ${esc(r.display_name || "")}" ${r.id === USER.id ? "disabled" : ""}>${[["user", "foydalanuvchi"], ["editor", "moderator"], ["admin", "admin"]].map(([k, l]) => `<option value="${k}" ${k === r.role ? "selected" : ""}>${l}</option>`).join("")}</select></td><td><div class="row"><button type="button" class="b sm" data-grant="${r.id}">Tarif berish</button><button type="button" class="b sm" data-go="activity?u=${r.id}" aria-label="Faollik: ${esc(r.display_name || "ism yozilmagan")}">Faollik</button>${v && r.id !== USER.id ? `<button type="button" class="b sm" data-out="${r.id}" aria-label="Qurilmalardan chiqarish: ${esc(r.display_name || "ism yozilmagan")}">Chiqarish</button>` : ""}</div></td></tr>`; }), { label: "Akkauntlar", none: "Topilmadi" }) + (L.length > 200 ? `<p class="mute">Birinchi 200 tasi. Qidiruvni aniqlashtiring.</p>` : "");
+}
+document.addEventListener("change", async e => {
+  const s = e.target; if (!s.dataset || !s.dataset.role) return; const u = UL.find(x => x.id === s.dataset.role), old = u.role;
+  if (!await ask("Rolni o‘zgartirish", `<p><b>${esc(u.display_name || "Akkaunt")}</b>: ${esc(s.selectedOptions[0].textContent)}</p>${s.value === "admin" ? `<p>${st("warn", "Muhim")} Admin barcha sozlama, tarif va akkauntlarni boshqaradi.</p>` : ""}`, "Rolni o‘zgartirish")) { s.value = old; return; }
+  try { await rpc("set_role", { p_user: u.id, p_role: s.value }); u.role = s.value; msg("Rol yangilandi."); } catch (x) { s.value = old; msg(x.message, true); }
+});
+CLICK.users = async t => {
+  if (t.dataset.out) {
+    const u = UL.find(x => x.id === t.dataset.out); if (!await ask("Hamma qurilmadan chiqarish", `<p><b>${esc(u.display_name || "Akkaunt")}</b>: ${UD.by[u.id].n} ta qurilma. Ma’lumotlari va tarifi saqlanadi, kirish uchun qaytadan tasdiqlaydi.</p>`, "Chiqarish", true)) return;
+    const n = await rpc("admin_signout", { p_user: u.id }); await show("users", true); return msg(`${n} ta qurilma chiqarildi: ${u.display_name || ""}`);
+  }
+  if (!t.dataset.grant) return; const u = UL.find(x => x.id === t.dataset.grant), S = await settings(), rs = entRate(S, "ent_uzs_search", 200), rf = entRate(S, "ent_uzs_file", 20000);
+  const p = ask("Tarif berish: " + (u.display_name || u.telegram_username || "akkaunt"), `<label class="f">Tarif <select id="gP">${["free", "plus", "pro", "org", "ent"].map(x => `<option value="${x}">${PLAN_NAMES[x]}</option>`).join("")}</select></label>
+    <div class="fgrid" data-std><label class="f">Oyiga fayl (bo‘sh: tarif bo‘yicha) <input id="gM" inputmode="numeric"></label><label class="f">Qo‘shimcha eksport <input id="gC" inputmode="numeric" value="0"></label></div>
+    <div class="fgrid" data-ent hidden><label class="f">Oyiga qidiruv <input id="oS" inputmode="numeric" value="5000"></label><label class="f">Oyiga fayl <input id="oF" inputmode="numeric" value="20"></label><label class="f">Oxirgi kuni <input id="oU" type="date" min="${today()}"></label><p class="wide" id="oPrice"></p></div>
+    <label class="f">Izoh (shartnoma, sabab) <input id="gN" maxlength="200"></label><p class="mute" id="gI"></p>`, "Tarifni berish");
+  const f = () => { const e = $("#gP").value === "ent"; $("[data-std]").hidden = e; $("[data-ent]").hidden = !e; $("#gI").textContent = e ? "Tarif belgilangan kuni tugaydi." : "Tarif muddatsiz beriladi: qo‘lda o‘zgartirilguncha amal qiladi."; const q = +$("#oS").value, k = +$("#oF").value; $("#oPrice").textContent = q >= 0 && k >= 0 ? `Narxi: ${som(rs * q + rf * k)} so‘m/oy (${som(rs)} × qidiruv + ${som(rf)} × fayl)` : ""; };
+  $("#dlgB").oninput = f; f(); const yes = await p; $("#dlgB").oninput = null; if (!yes) return; const plan = $("#gP").value, note = $("#gN").value.trim() || null;
+  if (plan !== "ent") { await rpc("export_grant", { p_user: u.id, p_plan: plan, p_weekly: numOrNull($("#gM").value), p_add_credits: numOrNull($("#gC").value) ?? 0, p_note: note }); await show("users", true); return msg(`${PLAN_NAMES[plan]} tarifi berildi: ${u.display_name || ""}`); }
+  const q = numOrNull($("#oS").value), k = numOrNull($("#oF").value), d = $("#oU").value; if (q == null || k == null || !d) throw new Error("Enterprise uchun qidiruv, fayl va oxirgi kun kerak.");
+  const r = await rpc("ent_set", { p_user: u.id, p_searches: q, p_files: k, p_until: new Date(d + "T23:59:59+05:00").toISOString(), p_note: note }); await show("users", true); msg(`Enterprise yoqildi: ${som(r.searches)} qidiruv, ${r.monthly} fayl, ${som(r.uzs_per_month)} so‘m/oy, ${dmy(d)} gacha.`);
+};
+/* ---- tariffs and products — administrators only. Prices are the owner's decision: this page writes them to export_plans and
+   export_products; nothing is sold until a product is switched on and Payme is connected. ---- */
+VIEWS.pay = async function () {
+  const [plans, prods] = await Promise.all([sb.from("export_plans").select("*").order("sort").then(ok), sb.from("export_products").select("*").order("sort").then(ok), settings()]); if (TAB !== "pay") return;
+  const inp = (p, k, w, l) => `<input data-f data-plan="${esc(p.plan)}" data-k="${k}" inputmode="numeric" style="width:${w}px;text-align:end" value="${p[k] ?? ""}" aria-label="${esc(PLAN_NAMES[p.plan] || p.plan)}: ${l}">`, PN = { downloads: "fayl", searches: "qidiruv", lifetime: "jami qidiruv", uzs: "narx", api_keys: "API kalitlari", api_ips: "IP majburiy", active: "sotuvda" };
+  const price = Object.fromEntries(plans.map(p => [p.plan, p.uzs])), off = prods.filter(p => p.kind === "plan" && p.uzs != null && price[p.plan] != null && p.uzs !== price[p.plan] * (p.months || 1));
+  $("#v").innerHTML = `<div class="card"><h2>Tariflar</h2><p class="mute">Limitlar oylik, har oyning 1-sanasida yangilanadi. Bo‘sh katak: cheklovsiz yoki kelishuv bo‘yicha. Enterprise narxi formula bilan hisoblanadi: «Cheklovlar» sahifasi.</p>
+    ${table(["Tarif", ["Fayl"], ["Qidiruv"], ["Jami qidiruv"], ["Narx, so‘m"], ["API kalitlari"], "IP majburiy"], plans.map(p => `<tr><th scope="row">${esc(PLAN_NAMES[p.plan] || p.plan)}</th><td class="num">${inp(p, "downloads", 80, "fayl")}</td><td class="num">${inp(p, "searches", 90, "qidiruv")}</td><td class="num">${p.plan === "anon" ? inp(p, "lifetime", 90, "jami qidiruv") : ""}</td><td class="num">${p.plan === "anon" ? "" : inp(p, "uzs", 110, "narx")}</td><td class="num">${p.plan === "anon" ? "" : inp(p, "api_keys", 64, "API kalitlari")}</td><td>${p.plan === "anon" ? "" : `<input type="checkbox" class="sw" role="switch" data-f data-plan="${esc(p.plan)}" data-k="api_ips" ${p.api_ips ? "checked" : ""} aria-label="${esc(PLAN_NAMES[p.plan])}: kalit faqat ko‘rsatilgan tarmoqdan ishlaydi">`}</td></tr>`), { label: "Tariflar" })}</div>
+  <div class="card"><h2>Mahsulotlar</h2><p class="mute">Payme ulanmaguncha mahsulot yoqilsa ham to‘lov o‘tmaydi.</p>${off.length ? `<p style="margin-top:8px">${st("warn", "Narx mos emas")} ${off.map(p => `${esc(p.title)}: ${som(p.uzs)}, tarifda ${som(price[p.plan] * (p.months || 1))} so‘m`).join("; ")}</p>` : ""}
+    ${table(["Nomi", "Nima beradi", ["Narx, so‘m"], "Sotuvda"], prods.map(p => `<tr><th scope="row">${esc(p.title)} <span class="tag">${esc(p.code)}</span></th><td>${p.kind === "plan" ? esc((PLAN_NAMES[p.plan] || p.plan) + ", " + p.months + " oy") : esc(p.credits + " ta eksport")}</td><td class="num"><input data-f data-prod="${esc(p.code)}" data-k="uzs" inputmode="numeric" style="width:110px;text-align:end" value="${p.uzs ?? ""}" aria-label="${esc(p.title)}: narx"></td><td><input type="checkbox" class="sw" role="switch" data-f data-prod="${esc(p.code)}" data-k="active" ${p.active ? "checked" : ""} aria-label="${esc(p.title)}: sotuvda"></td></tr>`), { label: "Mahsulotlar" })}</div>`;
+  const rd = e => e.type === "checkbox" ? e.checked : e.dataset.k === "api_keys" ? numOrNull(e.value) ?? 0 : numOrNull(e.value);
+  saver({ root: $("#v"), read: rd, what: e => (e.dataset.plan ? PLAN_NAMES[e.dataset.plan] : prods.find(p => p.code === e.dataset.prod).title) + ": " + PN[e.dataset.k],
+    note: L => L.some(e => e.dataset.k === "uzs" || (e.dataset.k === "active" && e.checked)) ? `<p>${st("warn", "Muhim")} Narx va sotuv holati saytdagi tariflar jadvalida darhol ko‘rinadi.</p>` : "",
+    save: async L => {
+      const by = {}; L.forEach(e => { const k = e.dataset.plan ? "plan:" + e.dataset.plan : "prod:" + e.dataset.prod; (by[k] = by[k] || {})[e.dataset.k] = rd(e); });
+      for (const [k, v] of Object.entries(by)) if (k.startsWith("prod:") && v.active && (v.uzs !== undefined ? v.uzs : (prods.find(p => p.code === k.slice(5)) || {}).uzs) == null) throw new Error("Sotuvga qo‘yish uchun narx kerak: " + prods.find(p => p.code === k.slice(5)).title);
+      for (const [k, v] of Object.entries(by)) { const [kind, id] = [k.slice(0, 4), k.slice(5)], r = ok(await (kind === "plan" ? sb.from("export_plans").update(v).eq("plan", id).select("plan") : sb.from("export_products").update(v).eq("code", id).select("code"))); if (!r.length) throw new Error("Saqlanmadi (admin huquqi kerak): " + id); }
+    } });
+};
+const whoIs = async ids => { ids = [...new Set(ids.filter(Boolean))]; const w = {}; for (let k = 0; k < ids.length; k += 100) ok(await sb.from("profiles").select("id,display_name,telegram_username").in("id", ids.slice(k, k + 100))).forEach(r => w[r.id] = r.display_name || (r.telegram_username ? "@" + r.telegram_username : "")); return id => id ? `${esc(w[id] || "ism yozilmagan")} <span class="tag">${esc(id.slice(0, 8))}</span>` : `<span class="mute">o‘chirilgan akkaunt</span>`; };
+VIEWS.money = async function () {
+  const [quota, pays, orders] = await Promise.all([sb.from("export_quota").select("user_id,plan,plan_until,monthly,searches,promo,credits,note,updated_at").order("updated_at", { ascending: false }).limit(200), sb.from("payments").select("id,user_id,provider,product,amount,currency,status,created_at").order("id", { ascending: false }).limit(100), sb.from("orders").select("id,user_id,product,amount_uzs,state,created_at").order("id", { ascending: false }).limit(50)].map(async q => ok(await q)));
+  const u = await whoIs([...quota, ...pays, ...orders].map(r => r.user_id)); if (TAB !== "money") return; const paid = pays.filter(p => p.status === "paid" && p.currency === "UZS").reduce((a, p) => a + p.amount, 0);
+  const PS = { paid: ["ok", "To‘langan"], refunded: ["off", "Qaytarilgan"] }, OS = { new: ["warn", "Ochilgan"], paid: ["ok", "To‘langan"], cancelled: ["off", "Bekor qilingan"] }, b = (S, k) => S[k] ? st(...S[k]) : `<span class="tag">${esc(k)}</span>`;
+  $("#v").innerHTML = `<div class="card"><h2>Tarifli akkauntlar: ${quota.length}</h2>${table(["Akkaunt", "Tarif", "Muddat", ["Fayl/oy"], ["Qidiruv/oy"], ["Kredit"], "Izoh"], quota.map(q => { const over = q.plan_until && new Date(q.plan_until) < new Date(); return `<tr><th scope="row">${u(q.user_id)}</th><td>${esc(PLAN_NAMES[q.plan] || q.plan)}${q.promo ? ` <span class="tag">aksiya</span>` : ""}</td><td>${q.plan_until ? dmy(q.plan_until) : "muddatsiz"}${over ? " " + st("warn", "muddati o‘tgan") : ""}</td><td class="num">${q.monthly ?? "tarif"}</td><td class="num">${q.searches ?? "tarif"}</td><td class="num">${q.credits}</td><td>${esc(q.note || "")}</td></tr>`; }), { label: "Tarifli akkauntlar" })}<p class="mute" style="margin-top:10px">Tarif berish: «Foydalanuvchilar» sahifasi.</p></div>
+  <div class="card"><h2>To‘lovlar</h2><p class="mute">Oxirgi ${pays.length} ta yozuv, to‘langani ${som(paid)} so‘m</p>${table(["№", "Sana", "Akkaunt", "Provayder", "Mahsulot", ["Summa"], "Holat"], pays.map(p => `<tr><td>${p.id}</td><td>${dt(p.created_at)}</td><td>${u(p.user_id)}</td><td>${esc(p.provider)}</td><td>${esc(p.product)}</td><td class="num">${som(p.amount)} ${esc(p.currency)}</td><td>${b(PS, p.status)}</td></tr>`), { label: "To‘lovlar", none: "Hali to‘lov yo‘q" })}</div>
+  <div class="card"><h2>Buyurtmalar</h2>${table(["№", "Sana", "Akkaunt", "Mahsulot", ["Summa, so‘m"], "Holat"], orders.map(o => `<tr><td>${o.id}</td><td>${dt(o.created_at)}</td><td>${u(o.user_id)}</td><td>${esc(o.product)}</td><td class="num">${som(o.amount_uzs)}</td><td>${b(OS, o.state)}</td></tr>`), { label: "Buyurtmalar", none: "Hali buyurtma yo‘q" })}</div>`;
+};
+const aiName = a => ({ "claude.ai": "Claude", "claude.com": "Claude", "chatgpt.com": "ChatGPT", local: "Kompyuterdagi dastur" })[a] || a;
+VIEWS.keys = async function () {
+  const [K, G] = await Promise.all([rpc("api_key_list", { p_all: true }).then(x => x || []), rpc("oauth_list", { p_all: true }).then(x => x && x.list || [])]), u = await whoIs([...K, ...G].map(k => k.user)); if (TAB !== "keys") return;
+  $("#v").innerHTML = `<div class="card"><h2>${K.filter(k => !k.revoked_at).length} ta faol kalit, jami ${K.length}</h2><p class="mute">Kalitning o‘zi saqlanmaydi, faqat xeshi. Har so‘rov akkauntning oylik qidiruv limitidan sarflanadi.</p>${table(["Akkaunt", "Tarif", "Nomi", "Boshlanishi", "IP tarmoqlar", "Yaratilgan", "Oxirgi so‘rov", ""], K.map(k => `<tr><th scope="row">${u(k.user)}</th><td>${esc(PLAN_NAMES[k.plan] || k.plan)}</td><td>${esc(k.name)}</td><td><code>${esc(k.prefix)}…</code></td><td>${(k.ips || []).map(esc).join("<br>") || "har qanday"}</td><td>${dmy(k.created_at)}</td><td>${dmy(k.last_used) || "—"}</td><td>${k.revoked_at ? st("off", "bekor qilingan " + dmy(k.revoked_at)) : `<button type="button" class="b red sm" data-akrevoke="${k.id}" data-akname="${esc(k.name)}">Bekor qilish</button>`}</td></tr>`), { label: "API kalitlari", none: "Hali kalit berilmagan" })}</div>
+  <div class="card"><h2>SI yordamchilari: ${G.length} ta ulanish</h2><p class="mute">Claude va ChatGPT kalitsiz ulanadi: akkaunt egasi saytda ruxsat beradi. Yordamchi faqat jurnal qidiradi, akkauntdagi yozuvlarni ko‘rmaydi. Har so‘rov akkauntning oylik qidiruv limitidan sarflanadi. Eng past tarif, soni va muddati: «Limitlar».</p>${table(["Akkaunt", "Yordamchi", "Ulangan", "Oxirgi so‘rov", ""], G.map(g => `<tr><th scope="row">${u(g.user)}</th><td>${esc(aiName(g.app))}</td><td>${dmy(g.created_at)}</td><td>${dmy(g.last_used) || "—"}</td><td><button type="button" class="b red sm" data-oauthoff="${g.id}" data-app="${esc(g.app)}">Uzish</button></td></tr>`), { label: "SI yordamchilari", none: "Hali ulanish yo‘q" })}</div>`;
+};
+CLICK.keys = async t => {
+  if (t.dataset.oauthoff) { if (!await ask("SI yordamchisini uzish", `<p>${esc(aiName(t.dataset.app))} shu akkaunt nomidan qidira olmay qoladi. Egasi uni qayta ulashi mumkin.</p>`, "Uzish", true)) return; if (!await rpc("oauth_revoke", { p_id: +t.dataset.oauthoff })) throw new Error("Uzilmadi."); await show("keys", true); return msg("Yordamchi uzildi."); }
+  if (!t.dataset.akrevoke || !await ask("API kalitini bekor qilish", `<p>«${esc(t.dataset.akname)}» kaliti darhol ishlamay qoladi. Bu qaytarilmaydi.</p>`, "Kalitni bekor qilish", true)) return; if (!await rpc("api_key_revoke", { p_id: +t.dataset.akrevoke })) throw new Error("Bekor qilinmadi."); await show("keys", true); msg("API kaliti bekor qilindi."); };
+/* ---- use of the site: what is opened and searched, how far accounts get; visits counted by Cloudflare ---- */
+VIEWS.stats = async function () {
+  const s = await rpc("admin_stats", { days: 30 }) || {}; await names((s.top_journals || []).map(x => x.ref)); if (TAB !== "stats") return; const ev = s.events_by_kind || {}, D = s.daily || [], list = (L, f) => L.length ? `<div class="rows">${L.map(x => `<div><span class="g">${f(x)}</span><span style="width:90px">${bar(x.c, L[0].c)}</span><span class="v">${fmtN(x.c)}</span></div>`).join("")}</div>` : `<p class="mute" style="margin-top:8px">Hali yozuv yo‘q.</p>`;
+  $("#v").innerHTML = `<div class="card"><dl class="facts" style="margin:0"><div><dt>Foydalanuvchilar</dt><dd>${fmtN(s.users)}</dd></div><div><dt>Telegram ulangan</dt><dd>${fmtN(s.telegram_linked)}</dd></div><div><dt>Kuzatuvlar</dt><dd>${fmtN(s.watches)}</dd></div><div><dt>Ochiq hisobotlar</dt><dd>${fmtN(s.reports_open)}</dd></div></dl></div>
+  <div class="card"><h2>Kunlik faollik</h2>${D.length ? columns(D.map(x => ({ x: dmy(x.d).slice(0, 5), label: dmy(x.d), parts: [x.c] })), { label: "Kunlik faollik", head: ["Sana", "Amallar"] }) : `<p class="mute">Hali yozuv yo‘q.</p>`}</div>
+  <div class="grid2"><div class="card"><h2>Amallar turi, 30 kun</h2>${list(Object.entries(ev).filter(([k]) => k !== "smoke_test").sort((a, b) => b[1] - a[1]).map(([k, c]) => ({ k, c })), x => esc(KINDS[x.k] || x.k))}</div>
+    <div class="card"><h2>Eng ko‘p ochilgan jurnallar</h2>${list(s.top_journals || [], x => jlink(x.ref))}</div><div class="card"><h2>Eng ko‘p qidirilgan so‘zlar</h2>${list(s.top_queries || [], x => esc(x.ref))}</div>
+    <div class="card" id="miss"><h2>Topilmagan qidiruvlar</h2><p class="mute">Yuklanmoqda…</p></div>
+    <div class="card" id="tools"><h2>Yangi vositalar</h2><p class="mute">Yuklanmoqda…</p></div>
+    <div class="card" id="funnel"><h2>Foydalanish bosqichlari</h2><p class="mute">Yuklanmoqda…</p></div></div><p class="mute">Anonim hodisalar: foydalanuvchi va IP saqlanmaydi. Akkauntlar bo‘yicha tarix «Foydalanuvchilar faolligi» sahifasida.</p>`;
+  toolCard().catch(e => { const b = $("#tools"); if (b) b.innerHTML = `<h2>Yangi vositalar</h2><p class="mute">${esc(e.message || e)}</p>`; });
+  missCard().catch(e => { const b = $("#miss"); if (b) b.innerHTML = `<h2>Topilmagan qidiruvlar</h2><p class="mute">${esc(e.message || e)}</p>`; });
+  funnelCard().catch(e => { const b = $("#funnel"); if (b) b.innerHTML = `<h2>Foydalanish bosqichlari</h2><p class="mute">${esc(e.message || e)}</p>`; });
+};
+/* searches of the last 30 days that find nothing in today's catalogue (admin_search_misses, 0048), and the use of the new tools (admin_tools, 0051) */
+const TOOLN = { sem: "Annotatsiyadan jurnal", spt: "Mavzudan shifr", ask: "Manbali savol-javob", three: "3 savol bilan tanlash", scan: "Shtrix-kod", site: "Sayt tekshiruvi", sched: "Himoyalar jadvali", fake: "Manba borligini tekshirish", tg: "Telegram ilovasi ochilgan", mcp: "SI yordamchisi orqali so‘rov (MCP)" };
+/* every new tool, the unused ones too: after 60 days an unused tool is looked at again */
+async function toolCard() {
+  const box = $("#tools"); if (!box) return; if (ROLE !== "admin") { box.hidden = true; return; }
+  const T = await rpc("admin_tools", { p_days: 30 }) || {}, L = [...new Set([...Object.keys(TOOLN), ...Object.keys(T)])].map(k => ({ k, ...(T[k] || { n: 0, prev: 0 }) })).sort((a, b) => b.n - a.n), top = L[0].n;
+  box.innerHTML = `<h2>Yangi vositalar, 30 kun</h2><p class="mute">Qavsda undan oldingi 30 kun.</p><div class="rows">${L.map(x => `<div><span class="g">${esc(TOOLN[x.k] || x.k)}<small>${x.last ? "oxirgi marta " + dmy(x.last) : "hali ishlatilmagan"}</small></span><span style="width:90px">${bar(x.n, top)}</span><span class="v">${fmtN(x.n)} (${fmtN(x.prev)})</span></div>`).join("")}</div>`;
+}
+async function missCard() {
+  const box = $("#miss"); if (!box) return; if (ROLE !== "admin") { box.hidden = true; return; }
+  const m = await rpc("admin_search_misses", { p_days: 30 }) || {}, L = m.misses || [];
+  box.innerHTML = `<h2>Topilmagan qidiruvlar, 30 kun</h2><p class="mute">${fmtN(m.checked)} xil qidiruvdan ${fmtN(L.length)} tasi bugungi katalogda hech narsa topmaydi. Yo‘q jurnalni qo‘shing yoki nomning boshqa yozilishini tekshiring.</p>
+    ${L.length ? `<div class="rows">${L.map(x => `<div><span class="g" style="overflow-wrap:anywhere">${esc(x.q)}</span><span class="v">${fmtN(x.n)} · ${dmy(x.last)}</span></div>`).join("")}</div>` : `<p class="mute">Hammasi topilgan.</p>`}`;
+}
+/* how far accounts get: counts only (admin_funnel, 0037) */
+async function funnelCard() {
+  const box = $("#funnel"); if (!box) return; if (ROLE !== "admin") { box.hidden = true; return; }
+  const f = await rpc("admin_funnel") || {}, ev = f.events || {}, top = f.accounts || 0;
+  const step = [["accounts", "Akkauntlar"], ["chosen", "Tarif tanlagan"], ["promo_plan", "Aksiya tarifida"], ["paid_plan", "To‘langan yoki berilgan tarifda"], ["saving", "Akkauntda saqlashni yoqqan"], ["with_works", "Ishlar ro‘yxati bor"], ["dossier_users", "Dosye tuzgan"], ["diary", "Topshirishlar daftari"], ["calendars", "Kalendar obunasi"]];
+  box.innerHTML = `<h2>Foydalanish bosqichlari</h2><div class="rows">${step.map(([k, l]) => `<div><span class="g">${l}</span><span style="width:90px">${bar(f[k] || 0, top)}</span><span class="v">${fmtN(f[k])}</span></div>`).join("")}</div><p class="mute" style="margin-top:8px">Moderator va adminlarsiz. Jami dosyelar: ${f.dossiers ?? 0}.</p>`;
+}
+/* Site traffic (functions/traffic): Cloudflare counts requests at the edge — no script on the site, no cookies. */
+VIEWS.visits = async function () { $("#v").innerHTML = `<div id="traffic"><p class="mute">Yuklanmoqda…</p></div>`; await trafficCard(); };
+const note = (h, t) => `<div class="card empty"><b>${h}</b>${t}</div>`;
+async function trafficCard() {
+  const { data } = await sb.auth.getSession(), r = await fetch(`${C.supabaseUrl}/functions/v1/traffic`, { headers: { apikey: C.supabaseAnonKey, Authorization: `Bearer ${data.session?.access_token || ""}` } }), box = $("#traffic"); if (!box) return;
+  if (r.status === 403) { box.innerHTML = note("Faqat adminlar uchun", ""); return; }
+  if (r.status === 404) { box.innerHTML = note("Funksiya hali joylanmagan", "«Database &amp; functions» ishidan keyin paydo bo‘ladi."); return; }
+  const T = await r.json().catch(() => ({}));
+  if (T.configured === false) { box.innerHTML = note("Sozlanmagan", "GitHub Secrets’ga <code>CF_ANALYTICS_TOKEN</code> (Cloudflare API token: Zone, Analytics, Read, faqat ilmiy.org zonasi) va <code>CF_ZONE_ID</code> qo‘shilib, «Database &amp; functions» yuritilsa ko‘rinadi."); return; }
+  if (T.error || !r.ok) { box.innerHTML = note("Cloudflare javob bermadi", esc(T.error || r.status)); return; }
+  const D = T.days || [], t = T.tot || {}, uq = D.length ? Math.max(...D.map(x => x.uniq)) : 0, CC = T.countries || [];
+  box.innerHTML = `<div class="card"><h2>Sahifa ko‘rishlar, ${dmy(T.from)} — ${dmy(T.to)}</h2><dl class="facts"><div><dt>Sahifa ko‘rishlar</dt><dd>${fmtN(t.pv)}</dd></div><div><dt>Kunlik noyob tashrifchilar</dt><dd>${fmtN(uq)}<small>eng ko‘p kun</small></dd></div><div><dt>So‘rovlar</dt><dd>${fmtN(t.req)}</dd></div><div><dt>Keshdan berilgan</dt><dd>${t.req ? Math.round(100 * t.cached / t.req) : 0} %</dd></div><div><dt>Trafik</dt><dd>${fmtB(t.bytes || 0)}</dd></div><div><dt>Bloklangan tahdidlar</dt><dd>${fmtN(t.threats)}</dd></div></dl>
+    ${D.length ? columns(D.map(x => ({ x: dmy(x.d).slice(0, 5), label: dmy(x.d), parts: [x.pv] })), { label: "Kunlik sahifa ko‘rishlar", head: ["Sana", "Sahifa ko‘rishlar"], bare: true }) : ""}
+    <details class="tv"><summary>Raqamlar jadvali: ko‘rishlar, noyob tashrifchilar, so‘rovlar</summary>${table(["Sana", ["Sahifa ko‘rishlar"], ["Noyob"], ["So‘rovlar"]], D.slice().reverse().map(x => `<tr><th scope="row">${dmy(x.d)}</th><td class="num">${fmtN(x.pv)}</td><td class="num">${fmtN(x.uniq)}</td><td class="num">${fmtN(x.req)}</td></tr>`), { label: "Kunlar" })}</details></div>
+    ${uaBlock(T.ua)}
+    ${jpBlock(T.jp)}
+    <div class="card"><h2>Mamlakatlar</h2><div class="rows">${CC.map(([c, n]) => `<div><span class="g">${esc(land(c))}</span><span style="width:min(240px,34vw)">${bar(n, CC[0][1])}</span><span class="v">${fmtN(n)}</span></div>`).join("")}</div></div>
+    <p class="mute">Cloudflare chekkada hisoblaydi: saytda skript va cookie yo‘q. Noyob tashrifchi kunlik taxmin (IP bo‘yicha), kunlar yig‘indisi emas; robotlar ham kiradi. Yangilangan: ${dt(T.at)}.</p>`;
+}
+function uaBlock(U) {
+  if (!U) return "";
+  if (!(U.days || []).length) return note("Odamlar va robotlar", `Cloudflare bu ma’lumotni bermadi${U.err ? `: ${esc(U.err)}` : ""}.`);
+  const D = U.days, sum = k => D.reduce((a, x) => a + (x[k] || 0), 0), H = sum("h"), B = sum("b"), M = sum("dc"), T = H + B + M, G = U.asn ? [["h", "Odamlar", "var(--people)", H], ["dc", "Ma’lumot markazlari", "var(--dc)", M], ["b", "Robotlar", "var(--bots)", B]] : [["h", "Odamlar", "var(--people)", H], ["b", "Robotlar", "var(--bots)", B]];
+  const list = (L, t, f = land) => L.length ? `<div><h3>${t}</h3><div class="rows">${L.map(([c, n]) => `<div><span class="g">${esc(f(c))}</span><span class="v">${fmtN(n)}</span></div>`).join("")}</div></div>` : "";
+  return `<div class="card"><h2>Odamlar va robotlar, oxirgi ${D.length} kun</h2><dl class="facts">${G.map(([, l, , n]) => `<div><dt>${l}</dt><dd>${fmtN(n)}<small>${pct(n, T)} %</small></dd></div>`).join("")}</dl>
+    <p style="margin-top:12px">${G.map(([, l, c]) => `<span class="key" style="--k:${c}">${l}</span>`).join("")}</p>${columns(D.map(x => ({ x: dmy(x.d).slice(0, 5), label: dmy(x.d), parts: G.map(g => x[g[0]] || 0) })), { label: "Odamlar va robotlar", head: ["Sana", ...G.map(g => g[1])], colors: G.map(g => g[2]) })}
+    <div class="grid2">${list(U.hc || [], "Odamlar: mamlakatlar")}${U.asn ? list(U.dcc || [], "Ma’lumot markazlari: mamlakatlar") : ""}${list(U.bc || [], "Robotlar: mamlakatlar")}${U.asn ? list(U.dcn || [], "Eng faol ma’lumot markazi tarmoqlari", x => x) : ""}</div>
+    <p class="mute">Robot: brauzer belgisida (User-Agent) o‘zini robot, AI crawler yoki vosita deb aytgan yoxud belgisiz so‘rov. ${U.asn ? "Ma’lumot markazlari: brauzerga o‘xshagan, lekin hosting yoki bulut tarmog‘idan kelgan so‘rov, deyarli doim avtomat. " : "Tarmoq (ASN) ma’lumoti bu tarifda berilmadi, shuning uchun ma’lumot markazlaridagi robotlar «odamlar»ga tushadi. "}Qolgani odam; o‘zini oddiy foydalanuvchi qilib ko‘rsatgan robotlar baribir shu ustunda qoladi.</p></div>`;
+}
+/* /jurnal/* runs the site's Worker: requests against the plan's daily limit, and who sends them */
+function jpBlock(J) {
+  if (!J || !(J.days || []).length) return "";
+  return `<div class="card"><h2>Jurnal sahifalari yuklamasi</h2><p class="mute">Cloudflare Worker, bepul tarif: kuniga ${fmtN(J.lim)} so‘rov, 00:00 UTC da yangilanadi. Limit tugasa faqat jurnal sahifalari to‘xtaydi.</p>${table(["Sana (UTC)", ["So‘rovlar"], ["Limitdan"], ""], J.days.map(x => { const p = Math.round(100 * x.n / J.lim); return `<tr><th scope="row">${dmy(x.d)}</th><td class="num">${fmtN(x.n)}</td><td class="num">${p} %</td><td style="min-width:150px">${bar(x.n, J.lim, p >= 80 ? "var(--bad)" : "")}${p >= 80 ? st("bad", "limitga yaqin") : ""}</td></tr>`; }), { label: "Jurnal sahifalari yuklamasi" })}
+    <details class="tv"><summary>Kim so‘rayapti (${J.days.length} kun)</summary>${table(["Belgi", ["So‘rovlar"]], J.top.map(([k, n]) => `<tr><td style="overflow-wrap:anywhere">${esc(k)}</td><td class="num">${fmtN(n)}</td></tr>`), { label: "Kim so‘rayapti" })}</details></div>`;
+}
+/* ---- activity: what each account opened, searched and downloaded, with times (db 0041). Administrators only; an account is recorded after it
+   agreed, and opening one person's history is written to the audit log. Sign-in, catalogue files, plans, payments and reports are the service's own
+   records and are shown for every account. ---- */
+const AK = { ...KINDS, visit: "Saytga kirdi", tab: "Bo‘limni ochdi", open_journal: "Jurnalni ochdi", search: "Katalogdan qidirdi", find: "Bo‘limda qidirdi", filter: "Filtr qo‘ydi", export: "Katalogdan fayl oldi", download: "Fayl yuklab oldi", out: "Boshqa saytga o‘tdi", guide: "Qo‘llanmani ochdi", open: "Bandni ochdi", signup: "Akkaunt ochdi", signin: "Oxirgi kirish", payment: "To‘lov qildi", plan: "Tarif tanladi", report: "Xato haqida yozdi", compare: "Jurnallarni taqqosladi", recommend: "Jurnal tavsiyasini oldi", fmt_check: "Dissertatsiya faylini tekshirdi", lang: "Tilni tanladi", appearance: "Ko‘rinishni o‘zgartirdi" };
+const AG = [["", "Hammasi"], ["search", "Qidiruvlar"], ["open", "Ochilganlar"], ["file", "Yuklab olishlar"], ["else", "Boshqalar"]];
+const AGC = { search: "a-s", open: "a-o", file: "a-f", else: "a-e" };
+const actGroup = k => ["search", "find", "filter"].includes(k) ? "search" : ["open_journal", "open", "guide", "tab", "out"].includes(k) ? "open" : ["export", "download", "fmt_template"].includes(k) ? "file" : "else";
+const DEV = { m: "telefon", t: "planshet", d: "kompyuter" }, TABN = k => ((BUILD.tabs || []).flatMap(g => g[1]).find(t => t[0] === k) || [k, k])[1];
+/* pure: the second half of a line, plain text; a journal becomes a link in actLine() */
+function actRef(x) {
+  const r = x.ref || "", i = r.indexOf(": ");
+  if (x.kind === "visit") { const [d, l] = r.split("|"); return [DEV[d], l && l.toUpperCase()].filter(Boolean).join(", "); }
+  if (x.kind === "tab") return TABN(r);
+  if ((x.kind === "find" || x.kind === "open") && i > 0) return TABN(r.slice(0, i)) + ": " + r.slice(i + 2);
+  if (x.kind === "export") return r + ", " + fmtN(x.n) + " ta jurnal";
+  if (x.kind === "payment") return r + ", " + som(x.n);
+  if (x.kind === "plan") return PLAN_NAMES[r] || r;
+  return r;
+}
+/* pure: rows (newest first) → days → visits; a pause longer than 30 minutes starts another visit */
+function actDays(rows) {
+  const D = []; let day = null, v = null;
+  for (const x of rows) {
+    const d = new Date(x.ts).toLocaleDateString("sv-SE", { timeZone: TZ }), t = Date.parse(x.ts);
+    if (!day || day.d !== d) { D.push(day = { d, v: [] }); v = null; }
+    if (!v || v.a - t > 18e5) day.v.push(v = { a: t, b: t, rows: [] });
+    v.a = t; v.rows.push(x);
+  }
+  return D;
+}
+const hm = t => new Date(t).toLocaleTimeString("ru-RU", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }), hms = t => new Date(t).toLocaleTimeString("ru-RU", { timeZone: TZ });
+const actName = u => u ? u.name || (u.tg ? "@" + u.tg : "ism yozilmagan") : "o‘chirilgan akkaunt";
+const actCons = u => u.on === true ? st("ok", "yoziladi") : st("off", u.on === false ? "rad etgan" : "javob bermagan");
+function actLine(x, who) {
+  const ids = x.kind === "compare" ? (x.ref || "").split(",") : ["open_journal", "report"].includes(x.kind) && x.ref ? [x.ref] : null;
+  return `<li><time datetime="${esc(x.ts)}">${hms(x.ts)}</time><span class="adot ${AGC[actGroup(x.kind)]}" aria-hidden="true"></span><div>${who ? `<button type="button" class="lk" data-who="${x.uid}">${esc(actName(AU_.by[x.uid]))}</button> ` : ""}<b>${esc(AK[x.kind] || x.kind)}</b>${ids ? " " + ids.map(jlink).join(", ") : actRef(x) ? ` <span class="aref">${esc(actRef(x))}</span>` : ""}</div></li>`;
+}
+let AU_ = { days: 30, s: null, by: {}, rows: [], g: "", q: "", who: "", end: false };
+VIEWS.activity = async function () {
+  const A = AU_; A.who = /^[0-9a-f-]{36}$/.test(param("u") || "") ? param("u") : ""; A.g = ""; A.q = "";
+  A.s = await rpc("admin_activity_users", { p_days: A.days }); A.by = Object.fromEntries(A.s.users.map(u => [u.id, u])); await actLoad(); if (TAB === "activity") drawActivity();
+};
+async function actLoad(more) {
+  const A = AU_, from = new Date(Date.now() - (A.days - 1) * 864e5).toLocaleDateString("sv-SE", { timeZone: TZ }), l = more && A.rows[A.rows.length - 1];
+  const r = await rpc("admin_activity", { p: { user: A.who || null, group: A.g || null, q: A.q || null, from, before: l ? l.ts : null, key: l ? l.key : null } });
+  await names(r.flatMap(x => x.kind === "compare" ? (x.ref || "").split(",") : ["open_journal", "report"].includes(x.kind) ? [x.ref] : [])); A.rows = more ? A.rows.concat(r) : r; A.end = r.length < 200;
+}
+function drawActivity() {
+  const A = AU_, S = A.s, c = S.consent, u = A.who ? A.by[A.who] : null, sum = k => S.users.reduce((a, x) => a + x[k], 0), act = S.users.filter(x => x.n);
+  $("#va").innerHTML = `<label class="row">Davr <select id="aD">${[7, 30, 90, 180].map(d => `<option value="${d}" ${d === A.days ? "selected" : ""}>${d} kun</option>`).join("")}</select></label>`;
+  const head = A.who ? `<div class="card"><div class="row" style="justify-content:space-between"><h2>${esc(actName(u))}</h2><button type="button" class="b sm" data-go="activity">Barcha akkauntlar</button></div>
+      ${u ? `<dl class="facts"><div><dt>Amallar</dt><dd>${fmtN(u.n)}</dd></div><div><dt>Qidiruvlar</dt><dd>${fmtN(u.s)}</dd></div><div><dt>Ochilganlar</dt><dd>${fmtN(u.o)}</dd></div><div><dt>Yuklab olishlar</dt><dd>${fmtN(u.f)}</dd></div><div><dt>Faol kunlar</dt><dd>${fmtN(u.days)}</dd></div></dl><p class="mute" style="margin-top:10px">${[u.org, u.tg ? "@" + u.tg : "", "oxirgi amal: " + ago(u.last)].filter(Boolean).map(esc).join(", ")}. Tarix: ${actCons(u)}</p>` : `<p class="mute">Bu davrda yozuv yo‘q.</p>`}</div>`
+    : `<div class="card"><dl class="facts" style="margin:0"><div><dt>Faol akkauntlar</dt><dd>${fmtN(act.length)}<small>${fmtN(S.users.length)} tadan</small></dd></div><div><dt>Qidiruvlar</dt><dd>${fmtN(sum("s"))}</dd></div><div><dt>Ochilganlar</dt><dd>${fmtN(sum("o"))}</dd></div><div><dt>Yuklab olishlar</dt><dd>${fmtN(sum("f"))}</dd></div><div><dt>Tarixi yoqilgan</dt><dd>${fmtN(c.yes)}<small>o‘chirgan ${fmtN(c.no)}, javobsiz ${fmtN(c.ask)}</small></dd></div></dl></div>
+      <div class="card"><h2>Kunlik amallar</h2>${columns(S.daily.map(x => ({ x: dmy(x.d).slice(0, 5), label: dmy(x.d), parts: [x.c] })), { label: "Kunlik amallar", head: ["Sana", "Amallar"] })}</div>
+      <div class="card"><h2>Akkauntlar</h2><div id="aT">${actUsers()}</div></div>`;
+  $("#v").innerHTML = head + `<div class="card"><div class="row" style="justify-content:space-between;gap:10px"><h2>${A.who ? "Amallar tarixi" : "So‘nggi amallar"}</h2><form id="aF" class="row" role="search"><label><span class="sr">Tarixdan qidirish</span><input type="search" id="aQ" value="${esc(A.q)}" placeholder="So‘z, jurnal raqami, fayl nomi"></label><button class="b sm">Qidirish</button></form></div>
+    <div class="row" role="group" aria-label="Amal turi" style="margin-top:10px">${AG.map(([k, l]) => `<button type="button" class="b sm" data-ag="${k}" aria-pressed="${k === A.g}">${k ? `<span class="adot ${AGC[k]}" aria-hidden="true"></span>` : ""}${l}</button>`).join("")}</div><div id="aL">${actFeed()}</div></div>
+    <p class="mute">Qidiruv, ochilgan sahifa va fayllar faqat rozi bo‘lgan akkauntlarda yoziladi; kirish vaqti, katalogdan olingan fayl, tarif, to‘lov va xato hisobotlari hammada bor. Yozuvlar ${fmtN(S.keep)} kun saqlanadi. Bitta akkaunt tarixini ochish audit jurnaliga yoziladi.</p>`;
+  $("#aD").onchange = async e => { A.days = +e.target.value; try { await show("activity", true); $("#aD").focus(); } catch (x) { msg(x.message, true); } };
+  $("#aF").onsubmit = async e => { e.preventDefault(); A.q = $("#aQ").value.trim(); try { await actLoad(); $("#aL").innerHTML = actFeed(); } catch (x) { msg(x.message, true); } };
+}
+function actUsers() {
+  const L = AU_.s.users, mx = Math.max(1, ...L.map(x => x.n));
+  return table(["Akkaunt", "Oxirgi amal", ["Amallar"], ["Qidiruv"], ["Ochgan"], ["Yuklagan"], ["Kunlar"], "Tarix"], L.slice(0, 300).map(u => `<tr><th scope="row"><button type="button" class="lk" data-who="${u.id}">${esc(actName(u))}</button>${u.role !== "user" ? ` <span class="tag">${u.role === "admin" ? "admin" : "moderator"}</span>` : ""}${u.org ? `<br><span class="mute">${esc(u.org)}</span>` : ""}</th><td style="white-space:nowrap">${u.last ? dt(u.last) : "—"}</td><td class="num">${fmtN(u.n)}${bar(u.n, mx)}</td><td class="num">${fmtN(u.s)}</td><td class="num">${fmtN(u.o)}</td><td class="num">${fmtN(u.f)}</td><td class="num">${fmtN(u.days)}</td><td>${actCons(u)}</td></tr>`), { label: "Akkauntlar faolligi", none: "Akkaunt yo‘q" });
+}
+function actFeed() {
+  const A = AU_; if (!A.rows.length) return `<p class="mute" style="margin-top:12px">Bu davrda mos yozuv yo‘q.</p>`;
+  return actDays(A.rows).map(d => `<h3 class="aday">${dmy(d.d)}</h3>${A.who ? d.v.map(v => `<p class="avis">${hm(v.a) === hm(v.b) ? hm(v.b) : hm(v.a) + "–" + hm(v.b)}, ${v.rows.length} ta amal</p><ol class="afeed">${v.rows.map(x => actLine(x)).join("")}</ol>`).join("") : `<ol class="afeed">${d.v.flatMap(v => v.rows).map(x => actLine(x, true)).join("")}</ol>`}`).join("") + (A.end ? "" : `<div class="row" style="margin-top:12px"><button type="button" class="b" id="aMore">Yana 200 ta</button></div>`);
+}
+CLICK.activity = async t => {
+  if (t.dataset.who) return go("activity", "u=" + t.dataset.who);
+  if (t.dataset.ag !== undefined) { AU_.g = t.dataset.ag; $$("[data-ag]").forEach(b => b.setAttribute("aria-pressed", String(b === t))); await actLoad(); $("#aL").innerHTML = actFeed(); return; }
+  if (t.id === "aMore") { t.disabled = true; await actLoad(true); $("#aL").innerHTML = actFeed(); }
+};
+/* ---- audit log: every change in words, filter by kind, CSV of what is loaded ---- */
+const ACT = { item_hide: "Yozuv yashirildi", item_show: "Yozuv saytga qaytarildi", signout: "Qurilmalardan chiqarildi", setting: "Cheklov", site_config: "Sayt sozlamasi", ref_value: "Hisob ko‘rsatkichi", ref_value_drop: "Hisob ko‘rsatkichi o‘chirildi", export_plans_update: "Tarif", export_plans_insert: "Tarif qo‘shildi", export_products_update: "Mahsulot", export_products_insert: "Mahsulot qo‘shildi", plan_choose: "Tarif tanlandi", editor_active: "Tahririyat tasdiqlandi", editor_rejected: "Tahririyat rad etildi", editor_confirm: "Tahririyat ma’lumotni tasdiqladi", export_grant: "Tarif berildi", ent_set: "Enterprise berildi", org_set: "Corporative berildi", set_role: "Rol", correction: "Tuzatish", revert: "Tuzatish bekor qilindi", report_accepted: "Hisobot qabul qilindi", report_rejected: "Hisobot rad etildi", report_done: "Hisobot yopildi", experience_approved: "Tajriba tasdiqlandi", experience_rejected: "Tajriba rad etildi", payment: "To‘lov", api_key_ips: "API kaliti tarmoqlari", api_key_create: "API kaliti yaratildi", api_key_revoke: "API kaliti bekor qilindi", activity_view: "Akkaunt tarixi ochildi" };
+const CFG_N = { langs_off: "O‘chirilgan tillar", tabs_off: "Yopilgan bo‘limlar", notice: "E’lon" };
+const FLD = { uzs: "narx", downloads: "fayl", searches: "qidiruv", lifetime: "jami qidiruv", api_keys: "API kalitlari", api_ips: "IP majburiy", active: "sotuvda", value: "qiymat", since: "sana", plan: "tarif", until: "muddat", role: "rol", monthly: "oylik fayl", devices: "qurilma", on: "ko‘rinishi", text: "matn", tone: "turi", url: "havola", stars: "Stars", title: "nomi" };
+const short = v => v == null ? "yo‘q" : typeof v === "object" ? (Array.isArray(v) ? v.join(", ") || "yo‘q" : JSON.stringify(v)) : typeof v === "number" ? som(v) : v === true ? "ha" : v === false ? "yo‘q" : /^\d{4}-\d\d-\d\d/.test(v) ? dmy(v) : String(v);
+/* pure: [[name, before, after]] — of two objects only the fields that differ */
+function auditDiff(a) {
+  const o = a.old_value, n = a.new_value, obj = x => x && typeof x === "object" && !Array.isArray(x);
+  if (obj(o) || obj(n)) return [...new Set([...Object.keys(o || {}), ...Object.keys(n || {})])].filter(k => JSON.stringify((o || {})[k]) !== JSON.stringify((n || {})[k])).map(k => [k, (o || {})[k], (n || {})[k]]);
+  return [["", o, n]];
+}
+function auditText(a) {
+  const f = a.field, s = (CACHE.set || []).find(x => x.key === f), name = a.action === "setting" ? (s ? setName(s) : f) : CFG_N[f] || REF_N[f] || FIELDS[f] || PLAN_NAMES[f] || f || "", D = auditDiff(a), one = D.length === 1 && !D[0][0];
+  return `${ACT[a.action] || a.action}${name ? ": " + name.trim() : ""}${one && (D[0][1] != null || D[0][2] != null) ? `, ${short(D[0][1])} → ${short(D[0][2])}` : a.action === "ref_value" && a.new_value ? `, ${refShow(f, a.new_value.value)} (${dmy(a.new_value.since)} dan)` : D.length && D.length < 4 && D[0][0] ? ", " + D.map(d => `${FLD[d[0]] || d[0]} ${short(d[1])} → ${short(d[2])}`).join("; ") : ""}`;
+}
+let AU = [], AF = "";
+VIEWS.audit = async function () { AU = ok(await sb.from("audit_log").select("*").order("id", { ascending: false }).limit(200)); await Promise.all([names(AU.map(r => r.journal_id)), ROLE === "admin" ? settings() : 0]); if (TAB === "audit") drawAudit(); };
+function drawAudit() {
+  const K = [...new Set(AU.map(r => r.action))], L = AU.filter(r => !AF || r.action === AF);
+  $("#va").innerHTML = `<button type="button" class="b" id="acsv" ${L.length ? "" : "disabled"}>CSV yuklab olish</button>`;
+  $("#v").innerHTML = `<div class="card"><div class="row"><label class="row">Amal turi <select id="af"><option value="">Hammasi (${AU.length})</option>${K.map(k => `<option value="${esc(k)}" ${k === AF ? "selected" : ""}>${esc(ACT[k] || k)} (${AU.filter(r => r.action === k).length})</option>`).join("")}</select></label></div>
+    ${table(["Vaqt", "Nima o‘zgargan", "Avval", "Keyin", "Manba"], L.map(r => { const D = auditDiff(r), many = D.length > 1 || D[0]?.[0]; return `<tr><td style="white-space:nowrap">${dt(r.created_at)}</td><th scope="row">${esc(auditText({ ...r, old_value: null, new_value: r.action === "ref_value" ? r.new_value : null }))}${r.journal_id ? `<br>${jlink(r.journal_id)}` : ""}</th><td>${many ? D.map(d => `<div><span class="mute">${esc(FLD[d[0]] || d[0])}:</span> ${esc(short(d[1]))}</div>`).join("") : esc(short(D[0]?.[1]))}</td><td>${many ? D.map(d => `<div><span class="mute">${esc(FLD[d[0]] || d[0])}:</span> <b>${esc(short(d[2]))}</b></div>`).join("") : `<b>${esc(short(D[0]?.[2]))}</b>`}</td><td>${r.source_url ? src(r.source_url) : "—"}</td></tr>`; }), { label: "Audit jurnali", none: "Hali o‘zgarish yo‘q" })}
+    ${AU.length && AU.length % 200 === 0 ? `<div class="row" style="margin-top:12px"><button type="button" class="b" id="amore">Yana 200 ta</button></div>` : ""}</div>`;
+  $("#af").onchange = e => { AF = e.target.value; drawAudit(); $("#af").focus(); };
+}
+CLICK.audit = async t => {
+  if (t.id === "amore") { const r = ok(await sb.from("audit_log").select("*").order("id", { ascending: false }).lt("id", AU[AU.length - 1].id).limit(200)); await names(r.map(x => x.journal_id)); AU.push(...r); drawAudit(); if (!r.length) msg("Boshqa yozuv yo‘q."); }
+  if (t.id === "acsv") csv(`audit-${today()}.csv`, ["vaqt", "amal", "jurnal", "maydon", "avval", "keyin", "manba"], AU.filter(r => !AF || r.action === AF).map(r => [r.created_at, r.action, r.journal_id, r.field, JSON.stringify(r.old_value), JSON.stringify(r.new_value), r.source_url]));
+};
+/* ---- closed integrity report (scripts/enrich_risk.py) — admins only; data via the `risk` edge function ---- */
+const RL = { attention: ["E’tibor talab", "bad"], low: ["Past", "warn"], honest: ["Faqat halol xato", "off"], none: ["Signal yo‘q", "ok"], na: ["Namuna kichik yoki tekshirilmagan", "off"] };
+const RC = { misconduct: "qoidabuzarlik", concern: "halollik shubhasi", honest: "halol xato", other: "boshqa" };
+let RISK = null, RF = { lvl: "signal", q: "" };
+async function loadRisk() {
+  if (RISK) return RISK; const { data } = await sb.auth.getSession(), r = await fetch(`${C.supabaseUrl}/functions/v1/risk`, { headers: { apikey: C.supabaseAnonKey, Authorization: `Bearer ${data.session?.access_token || ""}` } });
+  if (!r.ok) throw new Error(r.status === 503 ? "Hisobot hali tayyor emas: birinchi sinxronlashdan keyin paydo bo‘ladi." : r.status === 403 ? "Faqat adminlar uchun." : `Xato ${r.status}`); return RISK = await r.json();
+}
+VIEWS.risk = async function () {
+  const R = await loadRisk(), M = R._meta, lv = M.levels || {}; if (TAB !== "risk") return;
+  $("#v").innerHTML = `<div class="lead warn">${ICON.warn}<div><b>Yopiq hisobot</b><span>Bog‘lanish xulosa emas, tekshirish uchun dalil: ismlar to‘qnashishi yoki maqola halol xato sababli qaytarilgan bo‘lishi mumkin. Ism-familiyalar saqlanmaydi, e’lon raqami va DOI berilgan.</span></div></div>
+    <div class="card"><dl class="facts" style="margin:0"><div><dt>E’tibor talab</dt><dd>${lv.attention || 0}</dd></div><div><dt>Past</dt><dd>${lv.low || 0}</dd></div><div><dt>Bog‘langan himoyalar</dt><dd>${fmtN(M.linked_defences)}</dd></div><div><dt>Himoya e’lonlari</dt><dd>${fmtN(M.defences)}<small>ism kaliti bor: ${fmtN(M.hashed)}</small></dd></div><div><dt>Qaytarib olingan maqolalar</dt><dd>${fmtN(M.rw_uz)}<small>O‘zbekiston bilan bog‘liq</small></dd></div></dl></div>
+    <div class="row" style="margin-bottom:12px"><span id="rL" class="row"></span><input id="rq" type="search" aria-label="Kengash qidirish" placeholder="kengash raqami yoki muassasa" value="${esc(RF.q)}" style="flex:1 1 200px"><button type="button" class="b" id="rcsv">CSV yuklab olish</button></div><div id="rB"></div>
+    <p class="mute">Sana ${dmy(M.date)}. Qoida: ism va joy, hamda vaqt yoki soha mos kelsa; bir muallif bir necha himoyachiga mos kelsa hisobga olinmaydi; «e’tibor talab» kamida 2 maqola talab qiladi; namuna chegarasi ${M.min_n} himoya. Manba: Retraction Watch (Crossref ochiq bazasi), oak.uz himoya e’lonlari.</p>
+    ${R.inst && R.inst.length ? `<div class="card" style="margin-top:14px"><h2>Muassasalar bo‘yicha (ism moslashsiz)</h2><div class="rows">${R.inst.slice(0, 30).map(([i, n]) => `<div><span class="g">${esc(i)}</span><span class="v">${n}</span></div>`).join("")}</div></div>` : ""}`;
+  $("#rq").oninput = e => { RF.q = e.target.value; clearTimeout(VIEWS._rt); VIEWS._rt = setTimeout(drawRisk, 200); }; drawRisk();
+};
+function riskRows() {
+  const ord = { attention: 0, low: 1, honest: 2, none: 3, na: 4 }, q = RF.q.trim().toLowerCase();
+  return Object.entries(RISK.councils).map(([ck, c]) => ({ ck, ...c })).filter(c => (RF.lvl === "all" || (RF.lvl === "signal" ? ["attention", "low"].includes(c.lvl) : c.lvl === RF.lvl)) && (!q || `${c.k} ${c.i}`.toLowerCase().includes(q))).sort((a, b) => ord[a.lvl] - ord[b.lvl] || (b.dm || 0) - (a.dm || 0) || (b.d || 0) - (a.d || 0));
+}
+function drawRisk() {
+  if (!$("#rB")) return; const rows = riskRows();
+  $("#rL").innerHTML = [["signal", "Signal borlar"], ["attention", "E’tibor talab"], ["low", "Past"], ["honest", "Halol xato"], ["none", "Signal yo‘q"], ["na", "Tekshirilmagan"], ["all", "Hammasi"]].map(([k, l]) => `<button type="button" class="b sm ${RF.lvl === k ? "pri" : ""}" aria-pressed="${RF.lvl === k}" data-rl="${k}">${l}</button>`).join("");
+  $("#rB").innerHTML = rows.slice(0, 300).map(c => `<article class="card"><h2>${esc(c.k)} ${st(RL[c.lvl][1], RL[c.lvl][0])}</h2><p class="mute">${esc(c.i || "—")}</p>
+      <p style="margin-top:8px">Himoyalar: ${c.n} (ism kaliti: ${c.h})${c.d ? `; bog‘langan: <b>${c.d}</b> (${(100 * c.rate).toFixed(1).replace(".", ",")} %); qoidabuzarlik: <b>${c.dm}</b>; halollik shubhasi: <b>${c.dc || 0}</b>; halol xato: ${c.dh}; maqolalar: ${c.p}${c.amb ? `; noaniq, hisobga olinmagan: ${c.amb}` : ""}` : ""}</p>
+      ${c.rs && c.rs.length ? `<p class="mute">Sabablar: ${c.rs.map(([r, n]) => `${esc(r)} (${n})`).join(", ")}</p>` : ""}
+      ${c.ev && c.ev.length ? `<details class="tv"><summary>Dalillar: ${c.ev.length}</summary>${table(["E’lon", "Ixtisoslik", "Maqola", "Qaytarib olish", "Turi", "Mezonlar"], c.ev.map(e => `<tr><td>№ ${esc(e.a)}<br>${dmy(e.ad)}, ${esc(e.g)}</td><td>${esc((e.as || []).join(", "))}</td><td>${e.doi ? `<a href="https://doi.org/${esc(e.doi)}" target="_blank" rel="noopener">${esc(e.doi)}</a>` : "—"}, ${dmy(e.pd)}<br>${esc(e.j)}</td><td>${e.rdoi ? `<a href="https://doi.org/${esc(e.rdoi)}" target="_blank" rel="noopener">${dmy(e.rd)}</a>` : dmy(e.rd)}, RW ${esc(e.rw)}<br>${esc((e.r || []).join("; "))}</td><td>${RC[e.c]}${e.amb ? "<br><b>noaniq</b>" : ""}</td><td>${esc((e.m || []).join(" + "))}</td></tr>`), { label: "Dalillar" })}</details>` : ""}</article>`).join("") || empty("Bu filtrda kengash yo‘q", "Boshqa darajani tanlang yoki qidiruvni tozalang.");
+  if (rows.length > 300) $("#rB").insertAdjacentHTML("beforeend", `<p class="mute">Birinchi 300 tasi. To‘liq ro‘yxat CSV faylda.</p>`);
+}
+CLICK.risk = async t => {
+  if (t.dataset.rl) { RF.lvl = t.dataset.rl; drawRisk(); const f = document.querySelector(`[data-rl="${RF.lvl}"]`); if (f) f.focus(); }
+  if (t.id === "rcsv") csv(`kengashlar-halollik-${RISK._meta.date}.csv`, ["kengash", "muassasa", "daraja", "himoyalar", "bog‘langan_himoyalar", "qoidabuzarlik", "halollik_shubhasi", "halol_xato", "maqolalar", "ulush", "elon_id", "elon_sana", "ixtisoslik", "rw_id", "doi", "retraksiya_doi", "retraksiya_sana", "sabab", "turi", "noaniq", "mezonlar"],
+    riskRows().flatMap(c => (c.ev && c.ev.length ? c.ev : [{}]).map(e => [c.k, c.i, RL[c.lvl][0], c.n, c.d || 0, c.dm || 0, c.dc || 0, c.dh || 0, c.p || 0, c.rate || 0, e.a, e.ad, (e.as || []).join(" "), e.rw, e.doi, e.rdoi, e.rd, (e.r || []).join("; "), RC[e.c] || "", e.amb ? "ha" : "", (e.m || []).join("+")])));
+};
+async function boot() {
+  const { data } = await sb.auth.getSession(); USER = data.session?.user || null;
+  if (!USER) { $("#who").textContent = "Kirilmagan"; $("#gate").hidden = false; return; }
+  ROLE = await rpc("my_role"); $("#who").textContent = [USER.email && !/@telegram/.test(USER.email) ? USER.email : "", { admin: "admin", editor: "moderator" }[ROLE] || "huquq yo‘q"].filter(Boolean).join(", ");
+  if (!["editor", "admin"].includes(ROLE)) { ROLE = null; $("#gate").hidden = false; $("#gate").textContent = "Sizda moderator huquqi yo‘q. Uni admin «Foydalanuvchilar» sahifasida beradi."; return; }
+  $("#app").hidden = false; $("#side").hidden = false; $("#findBox").hidden = false; drawMenu(); fit();
+  const k = location.hash.slice(1).split("&")[0]; await show(can(k) ? k : "home");
+  if (TAB !== "home") Promise.all([rpc("admin_overview"), edsWait()]).then(([o, n]) => counts({ ...o.todo, editors: n })).catch(() => {});
+}
+boot().catch(e => { $("#gate").hidden = false; $("#gate").textContent = "Panel ochilmadi: " + (e.message || e) + ". Sahifani yangilang."; });
+</script>
+</body></html>

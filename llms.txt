@@ -1,0 +1,34 @@
+# Ilmiy faoliyat
+
+> Reference for researchers in Uzbekistan: journals on the OAK list and in Scopus and Web of Science, scientific councils and specialty passports, degree and title requirements, pay supplements, grants and conferences. Every figure links to its source.
+
+## Sections
+- [Journal catalogue](https://ilmiy.org/en/bolim/katalog): A catalogue of journals on the OAK (Uzbekistan) list and those indexed in Scopus and Web of Science.
+- [Journal checker](https://ilmiy.org/en/bolim/tekshiruv): Check a journal’s status on the OAK list, in Scopus and in Web of Science by ISSN or title.
+- [OAK decisions](https://ilmiy.org/en/bolim/qarorlar): Decisions of the OAK Presidium on the journal list: journals added and removed, with dates and source links.
+- [Publication plan](https://ilmiy.org/en/bolim/nashr-rejasi): Build a publication plan for degree requirements: the number of articles, suitable journals and deadlines.
+- [Databases and OAK rules](https://ilmiy.org/en/bolim/bazalar): How the OAK list, Scopus and Web of Science overlap, the split by field of science and a summary of the OAK rules.
+- [Academic degrees (PhD, DSc)](https://ilmiy.org/en/bolim/ilmiy-darajalar): Requirements for the PhD and DSc degrees: number and type of publications, defence documents, deadlines, formatting and recognition of foreign degrees, each with a link to the official text (lex.uz).
+- [Academic titles](https://ilmiy.org/en/bolim/ilmiy-unvonlar): Requirements and exceptions for the titles of associate professor, professor and senior researcher, with the clauses of the official regulation; a title tracker.
+- [Scientific councils and specialties](https://ilmiy.org/en/bolim/ilmiy-kengashlar): Degree-awarding councils (PhD, DSc), independent councils, the flow of defence announcements and the 2025 list of specialties with passports.
+- [Pay supplement for degrees and publications (Resolution 1030)](https://ilmiy.org/en/bolim/ustama-1030): A calculator for the supplement under Resolution No.
+- [Grants](https://ilmiy.org/en/bolim/grantlar): Open grant calls: the Innovative Development Agency, Horizon Europe and other EU programmes, Grants.gov, each marked whether Uzbekistan is eligible and why.
+- [Scientific conferences](https://ilmiy.org/en/bolim/konferensiyalar): The ministry’s annual plan of scientific events, official event sites and monitored sources: date, field, region, prestige and risk flags, and an .ics calendar file.
+- [Academic exchange](https://ilmiy.org/en/bolim/akademik-almashinuv): A short guide to internships, academic mobility and international exchange programmes with links to official sources.
+- [University panel](https://ilmiy.org/en/bolim/otm-paneli): Analysis of a university’s publications and journals from open bibliometric sources (OpenAlex).
+- [Research capacity](https://ilmiy.org/en/bolim/ilmiy-salohiyat): Capacity by field of science: journals, councils and defences, where opportunities are many and where few.
+- [University ranking](https://ilmiy.org/en/bolim/otm-reytingi): A comparison of Uzbek universities on open bibliometric indicators; the method is published.
+- [Guides](https://ilmiy.org/en/bolim/qollanmalar): Guides to preparing an article and choosing a journal, including a sample article in the IMRaD structure.
+- [Legislation](https://ilmiy.org/en/bolim/qonunchilik): A list of the regulations on degrees, titles, supplements and grants, with lex.uz links and revision dates.
+- [News](https://ilmiy.org/en/bolim/yangiliklar): A feed of catalogue changes: newly added journals, status changes and OAK announcements.
+
+## Reference pages
+- [Specialties and passports](https://ilmiy.org/en/ixtisoslik/)
+- [Scientific councils (Uzbek)](https://ilmiy.org/kengash/)
+
+## About
+- [About and methodology](https://ilmiy.org/legal/about)
+- [Terms of use](https://ilmiy.org/legal/terms)
+
+The journal catalogue itself is available in the interactive site and, for subscribers, through a keyed API; it is not offered as a bulk file.
+Contact: info@ilmiy.org
